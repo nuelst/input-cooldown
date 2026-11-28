@@ -67,8 +67,8 @@ The default messages are in English. Translate them with `messages`:
 ```tsx
 <Cooldown.Announcer
   messages={{
-    counting: cd => `Você pode pedir um novo código em ${cd.remaining} segundos.`,
-    ready: 'Você já pode pedir um novo código.',
+    counting: cd => `Pode pedir um novo código dentro de ${cd.remaining} segundos.`,
+    ready: 'Já pode pedir um novo código.',
   }}
 />
 ```
