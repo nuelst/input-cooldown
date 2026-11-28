@@ -1,0 +1,45 @@
+export const meta = {
+  title: 'Cómo funciona',
+  lead: 'La mayoría de los temporizadores de reenvío cuentan con setInterval. Estos son los bugs que eso provoca y cómo input-cooldown evita cada uno.',
+}
+
+## Tiempo absoluto, no un contador
+
+Solo se guarda cuándo empezó el cooldown y cuándo termina:
+
+```json
+{ "startedAt": 1764331200000, "endsAt": 1764331230000, "attempt": 1 }
+```
+
+Los segundos restantes son siempre `endsAt - Date.now()`. Los temporizadores retrasados, las pestañas limitadas y las recargas no lo desfasan, porque no se acumula nada.
+
+## Ticks alineados al segundo
+
+En lugar de `setInterval(1000)`, el siguiente tick se programa para el momento exacto en que cambia el número mostrado (`remainingMs % 1000`). El texto nunca salta del 3 al 1.
+
+## Las pestañas ocultas siguen contando
+
+Un cooldown de reenvío refleja un límite en el servidor, que cuenta tiempo real. Pausarlo con la pestaña oculta mostraría "espera 20s" cuando el servidor ya acepta la petición. Por eso el tiempo sigue corriendo, pero con la pestaña oculta el store programa un único timeout para el final y no vuelve a renderizar. Con `visibilitychange` se pone al día.
+
+## Persistencia y sincronización
+
+- El estado va a `localStorage` con la clave `input-cooldown:<storageKey>`.
+- Todos los accesos están protegidos. En modo privado, con la cuota llena o con el almacenamiento bloqueado, pasa a memoria y el botón sigue funcionando.
+- Las demás pestañas reciben los cambios con el evento `storage`. Los componentes de la misma página comparten un bus en memoria.
+- El estado antiguo se descarta `expiresAfter` segundos (900 por defecto) después de terminar el cooldown. Quien inicia sesión la semana siguiente no empieza en el último paso del backoff.
+
+## Cambios en el reloj
+
+Si el usuario atrasa el reloj del sistema, `endsAt - now` crecería. El tiempo restante se limita a `endsAt - startedAt`, el cooldown completo.
+
+## Estados
+
+```text
+hydrating → idle ─trigger→ loading ─ok→ counting → ready ─trigger→ loading …
+                              └─error→ error   (puede reintentar ya, el intento no cuenta)
+                    counting con attempt = maxAttempts → exhausted
+```
+
+<Callout tone="warn">
+  El estado en el cliente solo mejora la experiencia. Aplica siempre el límite también en el servidor.
+</Callout>
