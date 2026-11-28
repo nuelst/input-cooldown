@@ -1,0 +1,100 @@
+{
+  "meta": {
+    "title": "input-cooldown | 适用于 React 的无样式、无漂移的重新发送按钮",
+    "description": "适用于 React 的无样式（headless）、无漂移的重新发送按钮。刷新后依然保留，跨标签页同步，并遵循服务器的 Retry-After。"
+  },
+  "header": {
+    "docs": "文档",
+    "github": "GitHub",
+    "language": "语言",
+    "theme": "主题",
+    "light": "浅色",
+    "dark": "深色",
+    "system": "跟随系统"
+  },
+  "footer": "MIT 许可证。灵感来自 <link>input-otp</link>。",
+  "nav": {
+    "basics": "基础",
+    "api": "API",
+    "guides": "指南",
+    "gettingStarted": "快速开始",
+    "howItWorks": "工作原理",
+    "useCooldown": "useCooldown()",
+    "components": "组件",
+    "core": "核心与存储",
+    "server": "由服务器决定冷却时间",
+    "styling": "样式",
+    "accessibility": "无障碍",
+    "ssr": "SSR 与 Next.js"
+  },
+  "docs": {
+    "documentation": "文档",
+    "onThisPage": "本页内容",
+    "previous": "上一页",
+    "next": "下一页",
+    "pagination": "分页",
+    "menu": "菜单",
+    "prop": "属性",
+    "type": "类型",
+    "default": "默认值"
+  },
+  "code": {
+    "copy": "复制代码",
+    "copied": "已复制"
+  },
+  "landing": {
+    "tagline": "适用于 React 的无样式、无漂移的重新发送按钮。",
+    "companion": "<link>input-otp</link> 的好搭档。",
+    "documentation": "文档",
+    "installation": "安装",
+    "usage": "用法",
+    "usageText": "包裹你的重新发送按钮。倒计时在刷新后依然保留，跨标签页同步，而且永不漂移。",
+    "duration": "时长",
+    "durationText": "传入秒数，或传入数组让每次尝试的等待时间递增。配合 <code>maxAttempts</code> 可在几次发送后停止。",
+    "server": "由服务器决定",
+    "serverText": "限流由服务器说了算。在 <code>onResend</code> 中返回 <code>'{ retryAfter }'</code>，按钮就会照做。",
+    "headless": "无样式",
+    "headlessText": "不附带任何样式。通过 <code>data-state</code> 和 <code>aria-disabled</code> 设置样式，或用 hook 构建任意界面。",
+    "sync": "同步",
+    "syncText": "使用相同 <code>storageKey</code> 的冷却会在页面内和各标签页之间共享状态。",
+    "why": "为什么不用 setInterval？",
+    "whyDrift": "<strong>漂移。</strong>定时器会延迟，在后台标签页中还会被节流。input-cooldown 保存的是绝对时间 <code>endsAt</code>。",
+    "whyReloads": "<strong>刷新。</strong>刷新页面会重置大多数计时器，让用户可以反复点击按钮。这里的状态会被持久化。",
+    "whyHidden": "<strong>隐藏的标签页。</strong>时间照常流逝（和服务器一样），但不会重新渲染。",
+    "whySsr": "<strong>SSR。</strong><code>hydrating</code> 状态让服务器和客户端的 HTML 保持一致。",
+    "whyA11y": "<strong>屏幕阅读器。</strong>状态变化只播报一次，而不是每秒播报。",
+    "howItWorks": "工作原理"
+  },
+  "demo": {
+    "heroLabel": "请输入发送到 {email} 的验证码",
+    "otpLabel": "一次性验证码",
+    "resendCode": "重新发送验证码",
+    "resendIn": "<time></time> 后可重新发送",
+    "resendInShort": "<time></time> 后重发",
+    "resend": "重新发送",
+    "sending": "发送中…",
+    "failed": "发送失败，请重试",
+    "noAttempts": "已无剩余次数",
+    "hint": "刷新页面或在新标签页中打开，倒计时会继续。",
+    "reset": "重置",
+    "attempt": "第 {count} 次",
+    "durationLabel": "时长",
+    "fixed": "固定",
+    "backoff": "递增",
+    "serverLabel": "服务器响应",
+    "networkError": "网络错误",
+    "styleLabel": "样式",
+    "link": "链接",
+    "button": "按钮",
+    "ring": "进度环",
+    "syncNote": "两个组件，一个 <code>storageKey</code>。点击任意一个即可。在不同浏览器标签页之间同样有效。",
+    "loginForm": "登录表单",
+    "settingsPage": "设置页面"
+  },
+  "announcer": {
+    "counting": "{seconds} 秒后可以重新获取验证码。",
+    "ready": "现在可以重新获取验证码了。",
+    "error": "验证码发送失败，请重试。",
+    "exhausted": "已没有剩余的尝试次数。"
+  }
+}
