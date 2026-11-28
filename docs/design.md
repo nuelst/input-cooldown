@@ -146,7 +146,7 @@ packages/input-cooldown/
   src/cooldown.tsx                         componentes compostos
   test/                                    vitest + jsdom (24 testes)
 apps/playground/                           Vite + input-otp + servidor fake com 429
-apps/website/                              site de docs (Next.js, export estático)
+apps/website/                              site de docs (Next.js + next-intl, 5 idiomas)
 ```
 
 O site segue a arquitetura de informação do Sonner e do input-otp:
@@ -158,6 +158,23 @@ O site segue a arquitetura de informação do Sonner e do input-otp:
   à direita, navegação anterior/próxima e seletor de tema light/system/dark.
 - O código é destacado no build com shiki (temas claro e escuro por variável
   CSS), então não há JavaScript de highlight no cliente.
+
+### Internacionalização
+
+- Idiomas: inglês (padrão, na raiz), `pt` (pt-PT), `es`, `fr` e `zh`
+  (chinês simplificado). URLs: `/getting-started`, `/pt/getting-started`…
+- **next-intl** para os textos curtos da interface (`apps/website/messages/*.json`)
+  e um middleware que deteta o idioma do browser e redireciona `/` → `/pt`.
+- **MDX por idioma** para o conteúdo das docs
+  (`apps/website/src/content/<idioma>/<página>.mdx`). Uma página que falte
+  num idioma cai para o inglês em vez de dar 404.
+- Cada página tem `<html lang>` correto e links `hreflang`.
+- Por causa do middleware, o site deixou de ser export estático: as páginas
+  continuam pré-geradas no build, mas o deploy é um projeto Next.js normal
+  (na Vercel, sem Output Directory personalizado).
+- **Adicionar um idioma:** acrescentar o código em `src/i18n/routing.ts`,
+  criar `messages/<código>.json` com as mesmas chaves do `en.json` e
+  traduzir os MDX em `src/content/<código>/`.
 
 ## 6. Roadmap
 
