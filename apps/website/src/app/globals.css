@@ -1,3 +1,22 @@
+@import 'tailwindcss';
+
+/* Tokens live in plain CSS variables (light/dark below); Tailwind maps them to utilities. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-subtle: var(--bg-subtle);
+  --color-fg: var(--fg);
+  --color-muted: var(--fg-muted);
+  --color-faint: var(--fg-faint);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  --font-sans: var(--sans);
+  --font-mono: var(--mono);
+}
+
 /* ---------------------------------------------------------------- tokens */
 :root {
   --bg: #ffffff;
@@ -16,8 +35,8 @@
   --code-bg: #f7f7f8;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 16px rgb(0 0 0 / 0.04);
   --radius: 10px;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+  --sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --mono: var(--font-geist-mono), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -66,12 +85,12 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--fg);
-  font: 15px/1.65 var(--font-sans);
+  font: 15px/1.65 var(--sans);
   -webkit-font-smoothing: antialiased;
 }
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
-code, pre { font-family: var(--font-mono); font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+code, pre { font-family: var(--mono); font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
 code { font-size: 0.86em; }
 :not(pre) > code {
   background: var(--bg-subtle);
@@ -139,7 +158,7 @@ code { font-size: 0.86em; }
   border-radius: 8px;
   background: var(--bg);
   color: var(--fg);
-  font: 500 14px var(--font-sans);
+  font: 500 14px var(--sans);
   cursor: pointer;
   transition: background 0.15s, opacity 0.15s, border-color 0.15s;
   white-space: nowrap;
@@ -157,7 +176,7 @@ code { font-size: 0.86em; }
   padding: 0;
   background: none;
   color: var(--accent);
-  font: 500 14px var(--font-sans);
+  font: 500 14px var(--sans);
   cursor: pointer;
 }
 .link-trigger:hover { text-decoration: underline; }
@@ -184,7 +203,7 @@ code { font-size: 0.86em; }
 @keyframes pulse { 50% { opacity: 0.5; } }
 
 .status-pill {
-  font: 500 12px var(--font-mono);
+  font: 500 12px var(--mono);
   padding: 2px 8px;
   border-radius: 999px;
   background: var(--bg-subtle);
@@ -233,7 +252,7 @@ code { font-size: 0.86em; }
   border: 1px solid var(--border-strong);
   border-radius: 8px;
   background: var(--bg);
-  font: 500 22px var(--font-mono);
+  font: 500 22px var(--mono);
   transition: box-shadow 0.15s, border-color 0.15s;
 }
 .slot[data-active] { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
@@ -262,7 +281,7 @@ code { font-size: 0.86em; }
   border-radius: 999px;
   background: var(--bg);
   color: var(--fg-muted);
-  font: 500 13px var(--font-sans);
+  font: 500 13px var(--sans);
   cursor: pointer;
 }
 .chip:hover { color: var(--fg); border-color: var(--border-strong); }
@@ -279,7 +298,7 @@ code { font-size: 0.86em; }
   border-radius: var(--radius);
   background: var(--bg-subtle);
 }
-.demo-meta { font: 12px var(--font-mono); color: var(--fg-faint); }
+.demo-meta { font: 12px var(--mono); color: var(--fg-faint); }
 .demo-note { margin: 0; font-size: 13px; color: var(--fg-faint); }
 .sync { gap: 12px; }
 .sync-card {
@@ -300,7 +319,7 @@ code { font-size: 0.86em; }
 /* ------------------------------------------------------------------ code */
 .code { margin: 16px 0; min-width: 0; }
 .code-title {
-  font: 12px var(--font-mono);
+  font: 12px var(--mono);
   color: var(--fg-muted);
   padding: 8px 14px;
   border: 1px solid var(--border);
@@ -317,7 +336,7 @@ code { font-size: 0.86em; }
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--code-bg) !important;
-  font: 13px/1.6 var(--font-mono);
+  font: 13px/1.6 var(--mono);
   tab-size: 2;
 }
 .shiki span { color: var(--shiki-light); }
@@ -506,7 +525,7 @@ code { font-size: 0.86em; }
   border: 0;
   background: none;
   color: inherit;
-  font: 500 13px var(--font-sans);
+  font: 500 13px var(--sans);
   cursor: pointer;
   padding-right: 2px;
   outline: none;
@@ -518,6 +537,6 @@ code { font-size: 0.86em; }
 }
 /* Chinese: add CJK fonts to the sans stack only (code keeps the mono stack) */
 html:lang(zh-Hans) {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC',
-    'Microsoft YaHei', sans-serif;
+  --sans: var(--font-geist-sans), 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei',
+    ui-sans-serif, system-ui, sans-serif;
 }
