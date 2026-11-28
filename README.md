@@ -1,0 +1,52 @@
+# input-cooldown
+
+Headless, drift-free **resend / cooldown** primitive for React. The companion
+to [`input-otp`](https://github.com/guilhermerodz/input-otp).
+
+- Stores an absolute `endsAt`, so no `setInterval` drift
+- Survives reloads (localStorage, safe in private mode)
+- Syncs across tabs and across components with the same `storageKey`
+- Hidden tabs keep real time but stop re-rendering
+- SSR-safe (`hydrating` status, no hydration mismatch)
+- Server is the source of truth (`Retry-After` → `{ retryAfter }`)
+- Backoff schedule and `maxAttempts`
+- Accessible: `aria-disabled`, a live region that speaks only on status changes
+- Zero dependencies; vanilla core at `input-cooldown/core`
+
+```tsx
+import { Cooldown } from 'input-cooldown'
+
+<Cooldown.Root
+  storageKey={`otp:${email}`}
+  duration={[30, 60, 120]}
+  maxAttempts={5}
+  autoStart
+  onResend={async () => {
+    const res = await fetch('/api/otp/resend', { method: 'POST' })
+    if (res.status === 429) return { retryAfter: Number(res.headers.get('Retry-After')) }
+    if (!res.ok) throw new Error('Failed')
+  }}
+>
+  <Cooldown.Trigger>
+    {cd => (cd.status === 'counting' ? <>Resend in <Cooldown.Value /></> : 'Resend code')}
+  </Cooldown.Trigger>
+  <Cooldown.Announcer />
+</Cooldown.Root>
+```
+
+Or use the hook directly: `const cd = useCooldown({ storageKey, ... })`.
+Style with `[data-state="counting" | "ready" | ...]` and `[aria-disabled]`.
+
+## Development
+
+```sh
+pnpm install
+pnpm test        # vitest
+pnpm type-check
+pnpm build       # packages/input-cooldown/dist
+pnpm dev         # playground (Vite) with input-otp
+pnpm dev:website # docs site (Next.js) on :3050
+pnpm build:website  # static export to apps/website/out
+```
+
+Design notes (pt-BR): [docs/design.md](https://github.com/nuelst/input-cooldown/blob/main/docs/design.md).
