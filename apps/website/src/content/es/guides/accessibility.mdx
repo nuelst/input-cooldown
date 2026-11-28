@@ -1,0 +1,20 @@
+export const meta = {
+  title: 'Accesibilidad',
+  lead: 'Es fácil que una cuenta atrás resulte ruidosa o inaccesible para las tecnologías de apoyo. Estos son los comportamientos por defecto.',
+}
+
+## aria-disabled, no disabled
+
+Un botón `disabled` sale del orden de tabulación y los lectores de pantalla lo saltan, así que el usuario nunca sabe que existe un reenvío. El trigger usa `aria-disabled`. Sigue siendo enfocable e ignora los clics mientras no puede reenviar.
+
+## Anunciar cambios, no segundos
+
+Una región live que se actualiza cada segundo satura los lectores de pantalla. `Cooldown.Value` no es una región live. `Cooldown.Announcer` habla una vez cuando empieza la cuenta, cuando el botón está listo, cuando hay un error y cuando se acaban los intentos.
+
+## Nombre legible
+
+Pon `Cooldown.Value` dentro del trigger. Así su nombre accesible incluye el tiempo restante, por ejemplo "Reenviar en 0:12", cuando el usuario lo enfoca.
+
+## Envío en curso
+
+Mientras `onResend` se ejecuta, el trigger define `aria-busy` e ignora los clics, así que un doble clic nunca envía dos veces.

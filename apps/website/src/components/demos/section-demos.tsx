@@ -6,15 +6,17 @@ import {
   useCooldown,
   type CooldownApi,
 } from 'input-cooldown'
+import { useTranslations } from 'next-intl'
 import { useEffect, useMemo, useState } from 'react'
 
-import { Demo, fakeSend, StatusPill, type ServerMode } from './shared'
+import { Demo, fakeSend, StatusPill, TriggerLabel, type ServerMode } from './shared'
 
 /* ----------------------------------------------------------- Duration */
 
 export type DurationVariant = 'fixed' | 'backoff'
 
 export function DurationDemo({ code }: { code: Record<DurationVariant, string> }) {
+  const t = useTranslations('demo')
   const [variant, setVariant] = useState<DurationVariant>('backoff')
   const storage = useMemo(() => createMemoryStorage(), [variant])
   const cd = useCooldown({
@@ -25,10 +27,10 @@ export function DurationDemo({ code }: { code: Record<DurationVariant, string> }
   })
   return (
     <Demo
-      label="Duration"
+      label={t('durationLabel')}
       options={[
-        { value: 'fixed', label: 'Fixed' },
-        { value: 'backoff', label: 'Backoff' },
+        { value: 'fixed', label: t('fixed') },
+        { value: 'backoff', label: t('backoff') },
       ]}
       value={variant}
       onChange={setVariant}
@@ -39,7 +41,7 @@ export function DurationDemo({ code }: { code: Record<DurationVariant, string> }
           {c => <TriggerLabel cd={c} />}
         </Cooldown.Trigger>
       </Cooldown.Root>
-      <span className="demo-meta">attempt {cd.attempt}</span>
+      <span className="demo-meta">{t('attempt', { count: cd.attempt })}</span>
     </Demo>
   )
 }
@@ -47,6 +49,7 @@ export function DurationDemo({ code }: { code: Record<DurationVariant, string> }
 /* ------------------------------------------------------------- Server */
 
 export function ServerDemo({ code }: { code: Record<ServerMode, string> }) {
+  const t = useTranslations('demo')
   const [mode, setMode] = useState<ServerMode>('429')
   const storage = useMemo(() => createMemoryStorage(), [])
   const cd = useCooldown({
@@ -60,11 +63,11 @@ export function ServerDemo({ code }: { code: Record<ServerMode, string> }) {
   })
   return (
     <Demo
-      label="Server response"
+      label={t('serverLabel')}
       options={[
         { value: 'ok', label: '200 OK' },
         { value: '429', label: '429 Retry-After: 12' },
-        { value: 'error', label: 'Network error' },
+        { value: 'error', label: t('networkError') },
       ]}
       value={mode}
       onChange={setMode}
@@ -77,7 +80,7 @@ export function ServerDemo({ code }: { code: Record<ServerMode, string> }) {
       </Cooldown.Root>
       <StatusPill status={cd.status} />
       <button type="button" className="text-button" onClick={cd.reset}>
-        Reset
+        {t('reset')}
       </button>
     </Demo>
   )
@@ -88,6 +91,7 @@ export function ServerDemo({ code }: { code: Record<ServerMode, string> }) {
 export type StyleVariant = 'link' | 'button' | 'ring'
 
 export function StylingDemo({ code }: { code: Record<StyleVariant, string> }) {
+  const t = useTranslations('demo')
   const [variant, setVariant] = useState<StyleVariant>('ring')
   const storage = useMemo(() => createMemoryStorage(), [])
   const cd = useCooldown({
@@ -98,11 +102,11 @@ export function StylingDemo({ code }: { code: Record<StyleVariant, string> }) {
   })
   return (
     <Demo
-      label="Style"
+      label={t('styleLabel')}
       options={[
-        { value: 'link', label: 'Link' },
-        { value: 'button', label: 'Button' },
-        { value: 'ring', label: 'Progress ring' },
+        { value: 'link', label: t('link') },
+        { value: 'button', label: t('button') },
+        { value: 'ring', label: t('ring') },
       ]}
       value={variant}
       onChange={setVariant}
@@ -124,7 +128,13 @@ export function StylingDemo({ code }: { code: Record<StyleVariant, string> }) {
             {c => (
               <>
                 <ProgressRing cd={c} />
-                {c.status === 'counting' ? <Cooldown.Value format={s => `${s}s`} /> : c.status === 'loading' ? 'Sending…' : 'Resend'}
+                {c.status === 'counting' ? (
+                  <Cooldown.Value format={s => `${s}s`} />
+                ) : c.status === 'loading' ? (
+                  t('sending')
+                ) : (
+                  t('resend')
+                )}
               </>
             )}
           </Cooldown.Trigger>
@@ -173,15 +183,15 @@ function ProgressRing({ cd }: { cd: CooldownApi }) {
 /* --------------------------------------------------------------- Sync */
 
 export function SyncDemo() {
+  const t = useTranslations('demo')
   return (
     <div className="demo">
       <div className="demo-preview sync">
-        <SyncButton label="Login form" />
-        <SyncButton label="Settings page" />
+        <SyncButton label={t('loginForm')} />
+        <SyncButton label={t('settingsPage')} />
       </div>
       <p className="demo-note">
-        Two components, one <code>storageKey</code>. Click either one. The same
-        works across browser tabs.
+        {t.rich('syncNote', { code: chunks => <code>{chunks}</code> })}
       </p>
     </div>
   )
@@ -206,25 +216,3 @@ function SyncButton({ label }: { label: string }) {
   )
 }
 
-/* ------------------------------------------------------------ helpers */
-
-function TriggerLabel({ cd }: { cd: CooldownApi }) {
-  switch (cd.status) {
-    case 'hydrating':
-      return <span className="skeleton">Resend code</span>
-    case 'loading':
-      return <>Sending…</>
-    case 'counting':
-      return (
-        <>
-          Resend in <Cooldown.Value />
-        </>
-      )
-    case 'error':
-      return <>Failed, try again</>
-    case 'exhausted':
-      return <>No attempts left</>
-    default:
-      return <>Resend code</>
-  }
-}

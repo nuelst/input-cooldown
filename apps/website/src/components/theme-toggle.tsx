@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
 
 type Theme = 'light' | 'dark' | 'system'
@@ -15,6 +16,7 @@ function apply(theme: Theme) {
 export const themeScript = `try{var t=localStorage.getItem('${STORAGE_KEY}');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}`
 
 export function ThemeToggle() {
+  const t = useTranslations('header')
   const [theme, setTheme] = useState<Theme>('system')
 
   useEffect(() => {
@@ -28,14 +30,15 @@ export function ThemeToggle() {
 
   const options: Theme[] = ['light', 'system', 'dark']
   return (
-    <div className="theme-toggle" role="radiogroup" aria-label="Theme">
+    <div className="theme-toggle" role="radiogroup" aria-label={t('theme')}>
       {options.map(o => (
         <button
           key={o}
           type="button"
           role="radio"
           aria-checked={theme === o}
-          title={o}
+          title={t(o)}
+          aria-label={t(o)}
           onClick={() => {
             setTheme(o)
             apply(o)

@@ -1,5 +1,11 @@
 'use client'
 
+import {
+  Cooldown,
+  type CooldownAnnouncerProps,
+  type CooldownApi,
+} from 'input-cooldown'
+import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 
 export type ServerMode = 'ok' | '429' | 'error'
@@ -58,4 +64,34 @@ export function StatusPill({ status }: { status: string }) {
       {status}
     </span>
   )
+}
+
+/** Announcer messages in the current language. */
+export function useAnnouncerMessages(): CooldownAnnouncerProps['messages'] {
+  const t = useTranslations('announcer')
+  return {
+    counting: cd => t('counting', { seconds: cd.remaining }),
+    ready: t('ready'),
+    error: t('error'),
+    exhausted: t('exhausted'),
+  }
+}
+
+/** The trigger label for every status, in the current language. */
+export function TriggerLabel({ cd, long = false }: { cd: CooldownApi; long?: boolean }) {
+  const t = useTranslations('demo')
+  switch (cd.status) {
+    case 'hydrating':
+      return <span className="skeleton">{t('resendCode')}</span>
+    case 'loading':
+      return <>{t('sending')}</>
+    case 'counting':
+      return <>{t.rich(long ? 'resendIn' : 'resendInShort', { time: () => <Cooldown.Value /> })}</>
+    case 'error':
+      return <>{t('failed')}</>
+    case 'exhausted':
+      return <>{t('noAttempts')}</>
+    default:
+      return <>{t('resendCode')}</>
+  }
 }

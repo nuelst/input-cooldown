@@ -1,0 +1,100 @@
+{
+  "meta": {
+    "title": "input-cooldown | Un bouton de renvoi headless et sans dérive pour React",
+    "description": "Un bouton de renvoi headless et sans dérive pour React. Résiste aux rechargements, se synchronise entre onglets et suit le Retry-After du serveur."
+  },
+  "header": {
+    "docs": "Docs",
+    "github": "GitHub",
+    "language": "Langue",
+    "theme": "Thème",
+    "light": "Clair",
+    "dark": "Sombre",
+    "system": "Système"
+  },
+  "footer": "Licence MIT. Inspiré par <link>input-otp</link>.",
+  "nav": {
+    "basics": "Bases",
+    "api": "API",
+    "guides": "Guides",
+    "gettingStarted": "Prise en main",
+    "howItWorks": "Fonctionnement",
+    "useCooldown": "useCooldown()",
+    "components": "Composants",
+    "core": "Core et stockage",
+    "server": "Cooldown piloté par le serveur",
+    "styling": "Styles",
+    "accessibility": "Accessibilité",
+    "ssr": "SSR et Next.js"
+  },
+  "docs": {
+    "documentation": "Documentation",
+    "onThisPage": "Sur cette page",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "pagination": "Pagination",
+    "menu": "Menu",
+    "prop": "Prop",
+    "type": "Type",
+    "default": "Défaut"
+  },
+  "code": {
+    "copy": "Copier le code",
+    "copied": "Copié"
+  },
+  "landing": {
+    "tagline": "Un bouton de renvoi headless et sans dérive pour React.",
+    "companion": "Le compagnon d'<link>input-otp</link>.",
+    "documentation": "Documentation",
+    "installation": "Installation",
+    "usage": "Utilisation",
+    "usageText": "Enveloppez votre bouton de renvoi. Le compte à rebours résiste aux rechargements, se synchronise entre onglets et ne dérive jamais.",
+    "duration": "Durée",
+    "durationText": "Passez un nombre de secondes, ou un tableau pour allonger l'attente à chaque tentative. Combinez-le avec <code>maxAttempts</code> pour arrêter après quelques envois.",
+    "server": "Piloté par le serveur",
+    "serverText": "C'est le serveur qui fixe la limite. Renvoyez <code>'{ retryAfter }'</code> depuis <code>onResend</code> et le bouton s'y conforme.",
+    "headless": "Headless",
+    "headlessText": "Aucun style fourni. Ciblez <code>data-state</code> et <code>aria-disabled</code>, ou construisez ce que vous voulez avec le hook.",
+    "sync": "Synchronisé",
+    "syncText": "Tous les cooldowns qui partagent le même <code>storageKey</code> partagent leur état sur la page et entre onglets.",
+    "why": "Pourquoi pas un setInterval ?",
+    "whyDrift": "<strong>Dérive.</strong> Les intervalles prennent du retard et sont bridés dans les onglets en arrière-plan. input-cooldown stocke un <code>endsAt</code> absolu.",
+    "whyReloads": "<strong>Rechargements.</strong> Un rafraîchissement remet la plupart des minuteurs à zéro et permet de cliquer sans fin. Celui-ci est persisté.",
+    "whyHidden": "<strong>Onglets masqués.</strong> Le temps continue de s'écouler, comme sur le serveur, mais rien n'est re-rendu.",
+    "whySsr": "<strong>SSR.</strong> Un statut <code>hydrating</code> garde le HTML du serveur identique à celui du client.",
+    "whyA11y": "<strong>Lecteurs d'écran.</strong> Les changements de statut sont annoncés une fois, pas chaque seconde.",
+    "howItWorks": "Fonctionnement"
+  },
+  "demo": {
+    "heroLabel": "Saisissez le code envoyé à {email}",
+    "otpLabel": "Code à usage unique",
+    "resendCode": "Renvoyer le code",
+    "resendIn": "Renvoyer le code dans <time></time>",
+    "resendInShort": "Renvoyer dans <time></time>",
+    "resend": "Renvoyer",
+    "sending": "Envoi…",
+    "failed": "Échec, réessayez",
+    "noAttempts": "Plus de tentatives",
+    "hint": "Rechargez la page ou ouvrez-la dans un autre onglet. Le compte à rebours continue.",
+    "reset": "Réinitialiser",
+    "attempt": "tentative {count}",
+    "durationLabel": "Durée",
+    "fixed": "Fixe",
+    "backoff": "Backoff",
+    "serverLabel": "Réponse du serveur",
+    "networkError": "Erreur réseau",
+    "styleLabel": "Style",
+    "link": "Lien",
+    "button": "Bouton",
+    "ring": "Anneau de progression",
+    "syncNote": "Deux composants, un seul <code>storageKey</code>. Cliquez sur l'un ou l'autre. Cela marche aussi entre onglets.",
+    "loginForm": "Formulaire de connexion",
+    "settingsPage": "Page des paramètres"
+  },
+  "announcer": {
+    "counting": "Vous pourrez demander un nouveau code dans {seconds} secondes.",
+    "ready": "Vous pouvez demander un nouveau code.",
+    "error": "Impossible d'envoyer le code. Réessayez.",
+    "exhausted": "Plus aucune tentative."
+  }
+}

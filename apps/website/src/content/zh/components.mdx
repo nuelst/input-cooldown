@@ -1,0 +1,78 @@
+export const meta = {
+  title: '组件',
+  lead: '无样式的组成部分，组合方式类似 Radix 的原语。每个部分的 children 也都可以是渲染函数。',
+}
+
+```tsx
+<Cooldown.Root storageKey="otp" onResend={send}>
+  <Cooldown.Trigger>
+    {cd => (cd.status === 'counting' ? <>请等待 <Cooldown.Value /></> : '重新发送')}
+  </Cooldown.Trigger>
+  <Cooldown.Announcer />
+</Cooldown.Root>
+```
+
+## Cooldown.Root
+
+为内部各部分提供状态。传入 [useCooldown 的选项](/use-cooldown) 让它自己管理状态，或者传入 `cooldown` 共享一个你已创建的冷却。
+
+<PropsTable
+  rows={[
+    { name: '...options', type: 'UseCooldownOptions', description: '与 useCooldown() 相同。' },
+    { name: 'cooldown', type: 'CooldownApi', description: '一个已有的冷却。不能与选项同时使用。' },
+    { name: 'children', type: 'ReactNode | (cd) => ReactNode', description: '内容，或渲染函数。' },
+  ]}
+/>
+
+## Cooldown.Trigger
+
+一个原生的 `<button type="button">`。支持所有按钮属性并转发 ref。点击会调用 `trigger()`，除非你在自己的 `onClick` 中调用了 `preventDefault()`。
+
+<PropsTable
+  rows={[
+    { name: 'children', type: 'ReactNode | (cd) => ReactNode', description: '按钮文字，或渲染函数。' },
+    { name: 'disabled', type: 'boolean', description: '像冷却一样阻止点击（仍可获得焦点）。' },
+  ]}
+/>
+
+| 属性 | 取值 |
+| --- | --- |
+| `data-state` | 当前状态 |
+| `data-remaining` | 计时期间的剩余秒数 |
+| `aria-disabled` | 无法重新发送时为 `true` |
+| `aria-busy` | 发送中为 `true` |
+
+## Cooldown.Value
+
+一个显示剩余时间的 `<span>`，使用等宽数字。
+
+<PropsTable
+  rows={[
+    { name: 'format', type: '(seconds: number) => ReactNode', default: 'formatRemaining', description: '默认输出 m:ss，例如 0:09。' },
+  ]}
+/>
+
+## Cooldown.Announcer
+
+一个视觉上隐藏的 polite 实时区域。只在状态变化时播报，绝不会每秒播报。
+
+<PropsTable
+  rows={[
+    { name: 'messages', type: 'Partial<Record<Status, string | ((cd) => string) | null>>', description: '按状态覆盖或静音（null）播报内容。' },
+  ]}
+/>
+
+默认的播报内容是英文。用 `messages` 进行翻译：
+
+```tsx
+<Cooldown.Announcer
+  messages={{
+    counting: cd => `${cd.remaining} 秒后可以重新获取验证码。`,
+    ready: '现在可以重新获取验证码了。',
+  }}
+/>
+```
+
+## useCooldownContext()
+
+读取最近的 Root 的状态，用于构建自定义部分。

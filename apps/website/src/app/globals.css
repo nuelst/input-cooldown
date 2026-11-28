@@ -474,3 +474,50 @@ code { font-size: 0.86em; }
   .prev-next { grid-template-columns: 1fr; }
   .pn.next { grid-column: 1; }
 }
+
+/* ------------------------------------------------------------- language */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.lang-switcher {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--fg-muted);
+}
+.lang-switcher:hover { color: var(--fg); border-color: var(--border-strong); }
+.lang-switcher:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lang-switcher[data-pending] { opacity: 0.6; }
+.lang-switcher select {
+  appearance: none;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 500 13px var(--font-sans);
+  cursor: pointer;
+  padding-right: 2px;
+  outline: none;
+}
+.lang-switcher select option { color: var(--fg); background: var(--bg); }
+@media (max-width: 560px) {
+  .hide-sm { display: none; }
+  .logo-text { display: none; }
+}
+/* Chinese: add CJK fonts to the sans stack only (code keeps the mono stack) */
+html:lang(zh-Hans) {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC',
+    'Microsoft YaHei', sans-serif;
+}

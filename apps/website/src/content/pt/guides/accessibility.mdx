@@ -1,0 +1,20 @@
+export const meta = {
+  title: 'Acessibilidade',
+  lead: 'É fácil fazer uma contagem decrescente barulhenta ou inacessível para tecnologias de apoio. Estes são os comportamentos por omissão.',
+}
+
+## aria-disabled, não disabled
+
+Um botão `disabled` sai da ordem de tabulação e os leitores de ecrã saltam-no, por isso o utilizador nunca sabe que existe um reenvio. O trigger usa `aria-disabled`. Continua focável e ignora cliques enquanto não pode reenviar.
+
+## Anunciar mudanças, não segundos
+
+Uma região live que se atualiza a cada segundo inunda os leitores de ecrã. O `Cooldown.Value` não é uma região live. O `Cooldown.Announcer` fala uma vez quando a contagem começa, quando o botão fica pronto, em caso de erro e quando as tentativas acabam.
+
+## Nome legível
+
+Coloque o `Cooldown.Value` dentro do trigger. O nome acessível passa a incluir o tempo que falta, por exemplo "Reenviar em 0:12", quando o utilizador lhe dá foco.
+
+## Envio em curso
+
+Enquanto o `onResend` corre, o trigger define `aria-busy` e ignora cliques, por isso um duplo clique nunca envia duas vezes.

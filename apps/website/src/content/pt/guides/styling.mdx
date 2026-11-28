@@ -1,0 +1,47 @@
+export const meta = {
+  title: 'Estilos',
+  lead: 'O pacote não traz CSS. Use os atributos que ele define.',
+}
+
+## CSS simples
+
+```css
+.resend[aria-disabled='true'] { opacity: 0.5; cursor: not-allowed; }
+.resend[data-state='loading'] { cursor: progress; }
+.resend[data-state='error'] { color: var(--red); }
+```
+
+## Tailwind
+
+```tsx
+<Cooldown.Trigger
+  className="text-sm font-medium text-blue-600
+             aria-disabled:text-neutral-400 aria-disabled:cursor-not-allowed
+             data-[state=error]:text-red-600"
+/>
+```
+
+## Progresso suave
+
+O `remaining` muda uma vez por segundo. Para uma barra ou um anel, anime de `startedAt` até `endsAt` com `requestAnimationFrame`. Nenhum render extra chega ao store.
+
+```tsx
+function Progress() {
+  const { status, startedAt, endsAt } = useCooldownContext()
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (status !== 'counting' || !startedAt || !endsAt) return
+    let raf = 0
+    const loop = () => {
+      const p = (Date.now() - startedAt) / (endsAt - startedAt)
+      ref.current?.style.setProperty('--p', String(Math.min(1, p)))
+      if (p < 1) raf = requestAnimationFrame(loop)
+    }
+    loop()
+    return () => cancelAnimationFrame(raf)
+  }, [status, startedAt, endsAt])
+
+  return <div ref={ref} className="bar" style={{ transform: 'scaleX(var(--p))' }} />
+}
+```

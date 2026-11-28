@@ -1,0 +1,64 @@
+export const meta = {
+  title: '核心与存储',
+  lead: 'store 不依赖 React。从 input-cooldown/core 导入即可在任何框架中使用，也可以接入你自己的存储。',
+}
+
+## createCooldownStore()
+
+选项与 useCooldown() 相同，并实现了 `useSyncExternalStore` 的约定。
+
+```ts
+import { createCooldownStore } from 'input-cooldown/core'
+
+const store = createCooldownStore({ storageKey: 'otp', duration: 30, onResend: send })
+
+const unsubscribe = store.subscribe(() => {
+  const { status, remaining, canResend } = store.getSnapshot()
+  button.textContent = status === 'counting' ? `${remaining} 秒后重发` : '重新发送'
+  button.ariaDisabled = String(!canResend)
+})
+button.onclick = () => store.trigger()
+```
+
+只有在至少存在一个订阅者时，定时器和监听器才会运行。全部取消订阅后，store 进入空闲状态。
+
+## 存储适配器
+
+<PropsTable
+  rows={[
+    { name: 'createLocalStorage(prefix?)', type: 'StorageAdapter', default: "'input-cooldown:'", description: '默认适配器。localStorage 出错时退回到内存。' },
+    { name: 'createMemoryStorage()', type: 'StorageAdapter', description: '仅限当前页面。适合测试和演示。' },
+  ]}
+/>
+
+## 自定义适配器
+
+实现 `get`、`set`、`remove`，以及可选的 `subscribe`。下面这个使用 `sessionStorage`，所以每个标签页的状态互相独立：
+
+```ts
+import type { StorageAdapter } from 'input-cooldown/core'
+
+export const sessionAdapter: StorageAdapter = {
+  get: key => {
+    try {
+      return JSON.parse(sessionStorage.getItem(key) ?? 'null')
+    } catch {
+      return null
+    }
+  },
+  set: (key, value) => sessionStorage.setItem(key, JSON.stringify(value)),
+  remove: key => sessionStorage.removeItem(key),
+}
+```
+
+每次渲染都要传入同一个适配器实例（在模块顶层定义）。新的适配器意味着新的 store。
+
+## 工具函数
+
+<PropsTable
+  rows={[
+    { name: 'formatRemaining(s)', type: 'string', description: '75 → "1:15"。' },
+    { name: 'durationFor(duration, attempt)', type: 'number', description: '退避序列中某次尝试对应的秒数。' },
+    { name: 'remainingMs(state, now)', type: 'number', description: '剩余毫秒数，已防范系统时钟变化。' },
+  ]}
+/>

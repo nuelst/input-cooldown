@@ -1,0 +1,64 @@
+export const meta = {
+  title: 'Core e armazenamento',
+  lead: 'O store não tem React. Importe-o de input-cooldown/core para o usar com qualquer framework, ou ligue o seu próprio armazenamento.',
+}
+
+## createCooldownStore()
+
+As mesmas opções do useCooldown(). Expõe o contrato do `useSyncExternalStore`.
+
+```ts
+import { createCooldownStore } from 'input-cooldown/core'
+
+const store = createCooldownStore({ storageKey: 'otp', duration: 30, onResend: send })
+
+const unsubscribe = store.subscribe(() => {
+  const { status, remaining, canResend } = store.getSnapshot()
+  button.textContent = status === 'counting' ? `Reenviar em ${remaining}s` : 'Reenviar'
+  button.ariaDisabled = String(!canResend)
+})
+button.onclick = () => store.trigger()
+```
+
+Os temporizadores e listeners só correm enquanto houver pelo menos um subscritor. Sem subscritores, o store fica parado.
+
+## Adaptadores de armazenamento
+
+<PropsTable
+  rows={[
+    { name: 'createLocalStorage(prefix?)', type: 'StorageAdapter', default: "'input-cooldown:'", description: 'O padrão. Passa para memória quando o localStorage falha.' },
+    { name: 'createMemoryStorage()', type: 'StorageAdapter', description: 'Só nesta página. Bom para testes e demos.' },
+  ]}
+/>
+
+## Adaptador próprio
+
+Implemente `get`, `set`, `remove` e, opcionalmente, `subscribe`. Este usa `sessionStorage`, por isso o estado é por separador:
+
+```ts
+import type { StorageAdapter } from 'input-cooldown/core'
+
+export const sessionAdapter: StorageAdapter = {
+  get: key => {
+    try {
+      return JSON.parse(sessionStorage.getItem(key) ?? 'null')
+    } catch {
+      return null
+    }
+  },
+  set: (key, value) => sessionStorage.setItem(key, JSON.stringify(value)),
+  remove: key => sessionStorage.removeItem(key),
+}
+```
+
+Passe a mesma instância do adaptador em todos os renders (defina-a ao nível do módulo). Um adaptador novo significa um store novo.
+
+## Utilitários
+
+<PropsTable
+  rows={[
+    { name: 'formatRemaining(s)', type: 'string', description: '75 → "1:15".' },
+    { name: 'durationFor(duration, attempt)', type: 'number', description: 'Segundos para uma dada tentativa de uma sequência de backoff.' },
+    { name: 'remainingMs(state, now)', type: 'number', description: 'Milissegundos que faltam, protegidos contra mudanças no relógio.' },
+  ]}
+/>

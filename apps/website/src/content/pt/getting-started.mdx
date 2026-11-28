@@ -1,0 +1,81 @@
+export const meta = {
+  title: 'Primeiros passos',
+  lead: 'O input-cooldown é um botão de reenvio headless para React. Guarda o estado, sincroniza entre separadores e deixa o servidor decidir quanto tempo esperar.',
+}
+
+## Instalação
+
+```bash title="Terminal"
+npm install input-cooldown
+```
+
+React 18 ou mais recente. Sem outras dependências.
+
+## Renderizar um cooldown
+
+O `Cooldown.Root` guarda o estado. O `Cooldown.Trigger` é um botão nativo que chama o `onResend` e depois inicia a contagem.
+
+```tsx title="resend-code.tsx"
+import { Cooldown } from 'input-cooldown'
+
+export function ResendCode() {
+  return (
+    <Cooldown.Root storageKey="otp:signup" duration={30} onResend={sendCode}>
+      <Cooldown.Trigger>
+        {cd =>
+          cd.status === 'counting'
+            ? <>Reenviar em <Cooldown.Value /></>
+            : 'Reenviar código'
+        }
+      </Cooldown.Trigger>
+      <Cooldown.Announcer />
+    </Cooldown.Root>
+  )
+}
+```
+
+<Callout>
+  O `storageKey` identifica o cooldown. Inclua o destinatário, por exemplo `` `otp:${email}` ``, para que mudar de email comece do zero.
+</Callout>
+
+## Com o input-otp
+
+Numa página de verificação, o primeiro código já foi enviado antes de a página abrir. Use `autoStart` para a contagem começar logo.
+
+```tsx title="verify.tsx"
+import { OTPInput } from 'input-otp'
+import { Cooldown } from 'input-cooldown'
+
+export function Verify({ email }: { email: string }) {
+  return (
+    <form>
+      <OTPInput maxLength={6} render={/* os seus slots */} />
+
+      <Cooldown.Root
+        storageKey={`otp:${email}`}
+        duration={[30, 60, 120]}
+        maxAttempts={5}
+        autoStart
+        onResend={() => api.resend(email)}
+      >
+        <Cooldown.Trigger>
+          {cd => (cd.status === 'counting' ? <>Reenviar em <Cooldown.Value /></> : 'Reenviar código')}
+        </Cooldown.Trigger>
+        <Cooldown.Announcer />
+      </Cooldown.Root>
+    </form>
+  )
+}
+```
+
+## Usar o hook
+
+Precisa do estado fora do botão, por exemplo para desativar um formulário? Crie-o com o [useCooldown()](/use-cooldown) e passe-o para baixo.
+
+```tsx
+const cooldown = useCooldown({ storageKey: 'otp', onResend: sendCode })
+
+<Cooldown.Root cooldown={cooldown}>
+  <Cooldown.Trigger>Reenviar</Cooldown.Trigger>
+</Cooldown.Root>
+```

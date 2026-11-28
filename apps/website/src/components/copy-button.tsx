@@ -1,14 +1,16 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
 export function CopyButton({ value }: { value: string }) {
+  const t = useTranslations('code')
   const [copied, setCopied] = useState(false)
   return (
     <button
       type="button"
       className="copy"
-      aria-label={copied ? 'Copied' : 'Copy code'}
+      aria-label={copied ? t('copied') : t('copy')}
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(value)

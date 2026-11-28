@@ -1,22 +1,26 @@
-import Link from 'next/link'
+import { useTranslations } from 'next-intl'
 
+import { Link } from '@/i18n/navigation'
 import { site } from '@/lib/site'
 
+import { LanguageSwitcher } from './language-switcher'
 import { ThemeToggle } from './theme-toggle'
 
 export function SiteHeader({ docs = false }: { docs?: boolean }) {
+  const t = useTranslations('header')
   return (
     <header className={docs ? 'site-header docs' : 'site-header'}>
       <div className="site-header-inner">
         <Link href="/" className="logo">
           <Logo />
-          {site.name}
+          <span className="logo-text">{site.name}</span>
         </Link>
         <nav className="header-links">
-          <Link href="/getting-started/">Docs</Link>
-          <a href={site.github} target="_blank" rel="noreferrer">
-            GitHub
+          <Link href="/getting-started">{t('docs')}</Link>
+          <a href={site.github} target="_blank" rel="noreferrer" className="hide-sm">
+            {t('github')}
           </a>
+          <LanguageSwitcher />
           <ThemeToggle />
         </nav>
       </div>
@@ -34,14 +38,17 @@ export function Logo() {
 }
 
 export function SiteFooter() {
+  const t = useTranslations()
   return (
     <footer className="site-footer">
       <p>
-        MIT licensed. Inspired by{' '}
-        <a href="https://github.com/guilhermerodz/input-otp" target="_blank" rel="noreferrer">
-          input-otp
-        </a>
-        .
+        {t.rich('footer', {
+          link: chunks => (
+            <a href="https://github.com/guilhermerodz/input-otp" target="_blank" rel="noreferrer">
+              {chunks}
+            </a>
+          ),
+        })}
       </p>
     </footer>
   )

@@ -1,0 +1,100 @@
+{
+  "meta": {
+    "title": "input-cooldown | Un botón de reenvío headless y sin desfase para React",
+    "description": "Un botón de reenvío headless y sin desfase para React. Sobrevive a recargas, se sincroniza entre pestañas y respeta el Retry-After del servidor."
+  },
+  "header": {
+    "docs": "Docs",
+    "github": "GitHub",
+    "language": "Idioma",
+    "theme": "Tema",
+    "light": "Claro",
+    "dark": "Oscuro",
+    "system": "Sistema"
+  },
+  "footer": "Licencia MIT. Inspirado en <link>input-otp</link>.",
+  "nav": {
+    "basics": "Básico",
+    "api": "API",
+    "guides": "Guías",
+    "gettingStarted": "Primeros pasos",
+    "howItWorks": "Cómo funciona",
+    "useCooldown": "useCooldown()",
+    "components": "Componentes",
+    "core": "Core y almacenamiento",
+    "server": "Cooldown definido por el servidor",
+    "styling": "Estilos",
+    "accessibility": "Accesibilidad",
+    "ssr": "SSR y Next.js"
+  },
+  "docs": {
+    "documentation": "Documentación",
+    "onThisPage": "En esta página",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "pagination": "Paginación",
+    "menu": "Menú",
+    "prop": "Prop",
+    "type": "Tipo",
+    "default": "Por defecto"
+  },
+  "code": {
+    "copy": "Copiar código",
+    "copied": "Copiado"
+  },
+  "landing": {
+    "tagline": "Un botón de reenvío headless y sin desfase para React.",
+    "companion": "El complemento de <link>input-otp</link>.",
+    "documentation": "Documentación",
+    "installation": "Instalación",
+    "usage": "Uso",
+    "usageText": "Envuelve tu botón de reenvío. La cuenta atrás sobrevive a recargas, se sincroniza entre pestañas y nunca se desfasa.",
+    "duration": "Duración",
+    "durationText": "Pasa un número de segundos, o un array para aumentar la espera en cada intento. Combínalo con <code>maxAttempts</code> para parar tras unos cuantos envíos.",
+    "server": "Definido por el servidor",
+    "serverText": "El límite lo pone el servidor. Devuelve <code>'{ retryAfter }'</code> desde <code>onResend</code> y el botón lo respeta.",
+    "headless": "Headless",
+    "headlessText": "Sin estilos incluidos. Usa <code>data-state</code> y <code>aria-disabled</code>, o construye lo que quieras con el hook.",
+    "sync": "Sincronizado",
+    "syncText": "Todos los cooldowns con el mismo <code>storageKey</code> comparten estado en la página y entre pestañas.",
+    "why": "¿Por qué no un setInterval?",
+    "whyDrift": "<strong>Desfase.</strong> Los intervalos se retrasan y se limitan en pestañas en segundo plano. input-cooldown guarda un <code>endsAt</code> absoluto.",
+    "whyReloads": "<strong>Recargas.</strong> Un refresh reinicia la mayoría de los temporizadores y permite pulsar el botón sin parar. Este se guarda.",
+    "whyHidden": "<strong>Pestañas ocultas.</strong> El tiempo sigue corriendo, como en el servidor, pero no se vuelve a renderizar nada.",
+    "whySsr": "<strong>SSR.</strong> Un estado <code>hydrating</code> mantiene igual el HTML del servidor y el del cliente.",
+    "whyA11y": "<strong>Lectores de pantalla.</strong> Los cambios de estado se anuncian una vez, no cada segundo.",
+    "howItWorks": "Cómo funciona"
+  },
+  "demo": {
+    "heroLabel": "Introduce el código enviado a {email}",
+    "otpLabel": "Código de un solo uso",
+    "resendCode": "Reenviar código",
+    "resendIn": "Reenviar código en <time></time>",
+    "resendInShort": "Reenviar en <time></time>",
+    "resend": "Reenviar",
+    "sending": "Enviando…",
+    "failed": "Error, inténtalo de nuevo",
+    "noAttempts": "No quedan intentos",
+    "hint": "Recarga la página o ábrela en otra pestaña. La cuenta atrás sigue.",
+    "reset": "Reiniciar",
+    "attempt": "intento {count}",
+    "durationLabel": "Duración",
+    "fixed": "Fija",
+    "backoff": "Backoff",
+    "serverLabel": "Respuesta del servidor",
+    "networkError": "Error de red",
+    "styleLabel": "Estilo",
+    "link": "Enlace",
+    "button": "Botón",
+    "ring": "Anillo de progreso",
+    "syncNote": "Dos componentes, un <code>storageKey</code>. Pulsa cualquiera. Lo mismo funciona entre pestañas del navegador.",
+    "loginForm": "Formulario de acceso",
+    "settingsPage": "Página de ajustes"
+  },
+  "announcer": {
+    "counting": "Puedes pedir un nuevo código en {seconds} segundos.",
+    "ready": "Ya puedes pedir un nuevo código.",
+    "error": "No se pudo enviar el código. Inténtalo de nuevo.",
+    "exhausted": "No quedan más intentos."
+  }
+}

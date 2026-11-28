@@ -2,11 +2,14 @@
 
 import { Cooldown, useCooldown } from 'input-cooldown'
 import { OTPInput, type SlotProps } from 'input-otp'
+import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
-import { fakeSend, StatusPill } from './shared'
+import { fakeSend, StatusPill, TriggerLabel, useAnnouncerMessages } from './shared'
 
 export function HeroDemo() {
+  const t = useTranslations('demo')
+  const messages = useAnnouncerMessages()
   const [otp, setOtp] = useState('')
   const cooldown = useCooldown({
     storageKey: 'site:hero',
@@ -19,12 +22,12 @@ export function HeroDemo() {
 
   return (
     <div className="hero-demo">
-      <p className="hero-demo-label">Enter the code sent to you@example.com</p>
+      <p className="hero-demo-label">{t('heroLabel', { email: 'you@example.com' })}</p>
       <OTPInput
         maxLength={6}
         value={otp}
         onChange={setOtp}
-        aria-label="One-time code"
+        aria-label={t('otpLabel')}
         containerClassName="otp"
         render={({ slots }) => (
           <div className="slots">
@@ -41,33 +44,16 @@ export function HeroDemo() {
       <div className="hero-demo-row">
         <Cooldown.Root cooldown={cooldown}>
           <Cooldown.Trigger className="link-trigger">
-            {cd => {
-              switch (cd.status) {
-                case 'hydrating':
-                  return <span className="skeleton">Resend code</span>
-                case 'loading':
-                  return 'Sending…'
-                case 'counting':
-                  return (
-                    <>
-                      Resend code in <Cooldown.Value />
-                    </>
-                  )
-                case 'exhausted':
-                  return 'No attempts left'
-                default:
-                  return 'Resend code'
-              }
-            }}
+            {cd => <TriggerLabel cd={cd} long />}
           </Cooldown.Trigger>
-          <Cooldown.Announcer />
+          <Cooldown.Announcer messages={messages} />
         </Cooldown.Root>
         <StatusPill status={cooldown.status} />
       </div>
       <p className="hero-demo-hint">
-        Reload the page or open it in another tab. The countdown keeps going.{' '}
+        {t('hint')}{' '}
         <button type="button" className="text-button" onClick={cooldown.reset}>
-          Reset
+          {t('reset')}
         </button>
       </p>
     </div>

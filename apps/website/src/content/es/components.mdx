@@ -1,0 +1,78 @@
+export const meta = {
+  title: 'Componentes',
+  lead: 'Partes sin estilos que se componen como las primitivas de Radix. Todas aceptan también una función de render como children.',
+}
+
+```tsx
+<Cooldown.Root storageKey="otp" onResend={send}>
+  <Cooldown.Trigger>
+    {cd => (cd.status === 'counting' ? <>Espera <Cooldown.Value /></> : 'Reenviar')}
+  </Cooldown.Trigger>
+  <Cooldown.Announcer />
+</Cooldown.Root>
+```
+
+## Cooldown.Root
+
+Proporciona el estado a las partes que contiene. Pasa las [opciones de useCooldown](/use-cooldown) para que gestione el estado, o `cooldown` para compartir uno que ya creaste.
+
+<PropsTable
+  rows={[
+    { name: '...options', type: 'UseCooldownOptions', description: 'Las mismas que useCooldown().' },
+    { name: 'cooldown', type: 'CooldownApi', description: 'Un cooldown existente. No se combina con las opciones.' },
+    { name: 'children', type: 'ReactNode | (cd) => ReactNode', description: 'Contenido, o una función de render.' },
+  ]}
+/>
+
+## Cooldown.Trigger
+
+Un `<button type="button">` nativo. Acepta todas las props de botón y reenvía la ref. Un clic llama a `trigger()`, salvo que llames a `preventDefault()` en tu `onClick`.
+
+<PropsTable
+  rows={[
+    { name: 'children', type: 'ReactNode | (cd) => ReactNode', description: 'Texto, o una función de render.' },
+    { name: 'disabled', type: 'boolean', description: 'Lo bloquea como lo haría un cooldown (sigue siendo enfocable).' },
+  ]}
+/>
+
+| Atributo | Valores |
+| --- | --- |
+| `data-state` | el estado actual |
+| `data-remaining` | segundos restantes, durante la cuenta |
+| `aria-disabled` | `true` cuando no puede reenviar |
+| `aria-busy` | `true` durante el envío |
+
+## Cooldown.Value
+
+Un `<span>` con el tiempo restante, en cifras tabulares.
+
+<PropsTable
+  rows={[
+    { name: 'format', type: '(seconds: number) => ReactNode', default: 'formatRemaining', description: 'Por defecto muestra m:ss, por ejemplo 0:09.' },
+  ]}
+/>
+
+## Cooldown.Announcer
+
+Una región live educada (polite) y oculta visualmente. Habla cuando cambia el estado, nunca cada segundo.
+
+<PropsTable
+  rows={[
+    { name: 'messages', type: 'Partial<Record<Status, string | ((cd) => string) | null>>', description: 'Sustituye o silencia (null) los mensajes de cada estado.' },
+  ]}
+/>
+
+Los mensajes por defecto están en inglés. Tradúcelos con `messages`:
+
+```tsx
+<Cooldown.Announcer
+  messages={{
+    counting: cd => `Puedes pedir un nuevo código en ${cd.remaining} segundos.`,
+    ready: 'Ya puedes pedir un nuevo código.',
+  }}
+/>
+```
+
+## useCooldownContext()
+
+Lee el estado del Root más cercano, para construir partes propias.

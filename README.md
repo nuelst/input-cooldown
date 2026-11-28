@@ -46,7 +46,8 @@ pnpm type-check
 pnpm build       # packages/input-cooldown/dist
 pnpm dev         # playground (Vite) with input-otp
 pnpm dev:website # docs site (Next.js) on :3050
-pnpm build:website  # static export to apps/website/out
+pnpm build:website  # production build of the docs site
 ```
 
+Docs are available in English, Português, Español, Français and 中文.
 Design notes (pt-BR): [docs/design.md](https://github.com/nuelst/input-cooldown/blob/main/docs/design.md).

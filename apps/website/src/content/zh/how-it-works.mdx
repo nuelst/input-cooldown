@@ -1,0 +1,45 @@
+export const meta = {
+  title: '工作原理',
+  lead: '大多数重新发送计时器都用 setInterval 倒数。下面列出这样做会带来的问题，以及 input-cooldown 如何逐一避免。',
+}
+
+## 绝对时间，而不是计数器
+
+只保存冷却开始和结束的时间：
+
+```json
+{ "startedAt": 1764331200000, "endsAt": 1764331230000, "attempt": 1 }
+```
+
+剩余秒数始终是 `endsAt - Date.now()`。延迟的定时器、被节流的标签页和页面刷新都不会造成漂移，因为没有任何东西在累加。
+
+## 与整秒对齐的 tick
+
+不使用 `setInterval(1000)`，而是把下一次 tick 安排在显示的数字恰好变化的时刻（`remainingMs % 1000`）。显示的数字永远不会从 3 直接跳到 1。
+
+## 隐藏的标签页仍在计时
+
+重新发送的冷却对应的是服务器上的限流，而服务器按真实时间计算。如果在标签页隐藏时暂停，界面会显示“请等待 20 秒”，而服务器其实已经可以接受请求。所以时间照常流逝；但标签页隐藏时，store 只为结束时刻安排一次 timeout，不会重新渲染。在 `visibilitychange` 时再追上进度。
+
+## 持久化与同步
+
+- 状态保存在 `localStorage` 的 `input-cooldown:<storageKey>` 键下。
+- 每次访问都有保护。在无痕模式、配额已满或存储被禁用时，会退回到内存，按钮依然可用。
+- 其他标签页通过 `storage` 事件接收变化。同一页面内的组件共享一个内存总线。
+- 冷却结束 `expiresAfter` 秒（默认 900）后，旧状态会被清除。下周再登录的人不会从退避序列的最后一步开始。
+
+## 系统时钟变化
+
+如果用户把系统时钟往回调，`endsAt - now` 会变大。剩余时间会被限制在 `endsAt - startedAt`，也就是完整的冷却时长。
+
+## 状态
+
+```text
+hydrating → idle ─trigger→ loading ─成功→ counting → ready ─trigger→ loading …
+                              └─失败→ error   （可立即重试，不计入次数）
+                    counting 且 attempt = maxAttempts → exhausted
+```
+
+<Callout tone="warn">
+  客户端状态只用于改善体验。请务必在服务器端同样执行限流。
+</Callout>
