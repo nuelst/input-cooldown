@@ -1,36 +1,6 @@
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 
-function slug(s: string) {
-  return s
-    .toLowerCase()
-    .replace(/[`()<>.]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/(^-|-$)/g, '')
-}
-
-export function H2({ children, id }: { children: string; id?: string }) {
-  const anchor = id ?? slug(children)
-  return (
-    <h2 id={anchor}>
-      <a href={`#${anchor}`} className="anchor">
-        {children}
-      </a>
-    </h2>
-  )
-}
-
-export function H3({ children, id }: { children: string; id?: string }) {
-  const anchor = id ?? slug(children)
-  return (
-    <h3 id={anchor}>
-      <a href={`#${anchor}`} className="anchor">
-        {children}
-      </a>
-    </h3>
-  )
-}
-
 export function DocHeader({ title, lead }: { title: string; lead: ReactNode }) {
   return (
     <header className="doc-header">
