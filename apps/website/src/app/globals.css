@@ -343,18 +343,15 @@ code { font-size: 0.86em; }
   font-weight: 600;
   color: var(--fg);
 }
-.sidebar ul, .toc ul { list-style: none; margin: 0; padding: 0; }
-.sidebar a, .toc a {
+.sidebar ul { list-style: none; margin: 0; padding: 0; }
+.sidebar a {
   display: block;
   padding: 4px 0;
   color: var(--fg-muted);
   font-size: 14px;
 }
-.sidebar a:hover, .toc a:hover { color: var(--fg); text-decoration: none; }
+.sidebar a:hover { color: var(--fg); text-decoration: none; }
 .sidebar a[aria-current='page'] { color: var(--accent); font-weight: 500; }
-.toc a { font-size: 13px; }
-.toc li[data-level='3'] a { padding-left: 12px; }
-.toc a[aria-current='true'] { color: var(--fg); }
 
 .mobile-nav { display: none; }
 
