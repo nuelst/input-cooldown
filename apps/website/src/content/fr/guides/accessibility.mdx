@@ -1,0 +1,20 @@
+export const meta = {
+  title: 'Accessibilité',
+  lead: "Un compte à rebours devient vite bruyant ou inaccessible pour les technologies d'assistance. Voici les comportements par défaut.",
+}
+
+## aria-disabled, pas disabled
+
+Un bouton `disabled` sort de l'ordre de tabulation et les lecteurs d'écran l'ignorent : l'utilisateur ne sait jamais qu'un renvoi existe. Le trigger utilise `aria-disabled`. Il reste focalisable et ignore les clics tant que le renvoi est impossible.
+
+## Annoncer les changements, pas les secondes
+
+Une région live mise à jour chaque seconde submerge les lecteurs d'écran. `Cooldown.Value` n'est pas une région live. `Cooldown.Announcer` parle une fois au début du décompte, quand le bouton est prêt, en cas d'erreur et quand les tentatives sont épuisées.
+
+## Un nom lisible
+
+Placez `Cooldown.Value` dans le trigger. Son nom accessible inclut alors le temps restant, par exemple « Renvoyer dans 0:12 », quand l'utilisateur lui donne le focus.
+
+## Envoi en cours
+
+Pendant l'exécution de `onResend`, le trigger définit `aria-busy` et ignore les clics : un double clic n'envoie jamais deux fois.

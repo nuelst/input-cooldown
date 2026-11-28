@@ -1,0 +1,45 @@
+export const meta = {
+  title: 'Cooldown piloté par le serveur',
+  lead: "C'est le serveur qui applique la vraie limite. Laissez-le indiquer au client combien de temps attendre.",
+}
+
+## Renvoyer retryAfter depuis onResend
+
+```tsx
+<Cooldown.Root
+  storageKey={`otp:${email}`}
+  duration={30}
+  onResend={async () => {
+    const res = await fetch('/api/otp/resend', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    })
+    if (res.status === 429) {
+      return { retryAfter: Number(res.headers.get('Retry-After') ?? 30) }
+    }
+    if (!res.ok) throw new Error("Impossible d'envoyer le code")
+    const { nextAllowedAt } = await res.json()
+    return { endsAt: nextAllowedAt }
+  }}
+/>
+```
+
+- Rien de renvoyé : `duration` est utilisée.
+- `{ retryAfter }` : des secondes à partir de maintenant.
+- `{ endsAt }` : un timestamp epoch en ms.
+- Erreur levée : statut `error`. La tentative ne compte pas et l'utilisateur peut réessayer tout de suite.
+
+## Démarrer sans envoyer
+
+Si le premier code est envoyé par une autre requête, comme le formulaire d'inscription, démarrez le cooldown vous-même :
+
+```tsx
+const cd = useCooldown({ storageKey: `otp:${email}` })
+
+const { retryAfter } = await api.signup(form)
+cd.start({ retryAfter })
+```
+
+<Callout>
+  `start({ countAttempt: false })` prolonge le cooldown actuel sans consommer de tentative.
+</Callout>

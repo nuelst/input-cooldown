@@ -1,0 +1,26 @@
+export const meta = {
+  title: 'SSR et Next.js',
+  lead: "Le serveur ne peut pas lire localStorage : chaque cooldown s'affiche donc en hydrating côté serveur et pendant l'hydratation, puis passe à son état réel.",
+}
+
+## Afficher l'état hydrating
+
+Affichez un placeholder de la même taille que le libellé, pour que rien ne bouge quand l'état réel arrive :
+
+```tsx
+<Cooldown.Trigger>
+  {cd =>
+    cd.status === 'hydrating' ? <span className="skeleton">Renvoyer le code</span>
+    : cd.status === 'counting' ? <>Renvoyer dans <Cooldown.Value /></>
+    : 'Renvoyer le code'
+  }
+</Cooldown.Trigger>
+```
+
+## App Router
+
+L'entrée React commence déjà par `'use client'`. Importez-la dans n'importe quel composant client. Le core (`input-cooldown/core`) ne touche pas à `window` à l'import : il est donc sûr côté serveur aussi.
+
+## Pourquoi ne pas afficher le décompte côté serveur ?
+
+Les horloges du serveur et du client diffèrent : le HTML du serveur correspondrait rarement au premier rendu client. Un adaptateur à base de cookies, qui afficherait `counting` côté serveur, est prévu dans la roadmap.

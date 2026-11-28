@@ -1,0 +1,57 @@
+export const meta = {
+  title: 'useCooldown()',
+  lead: "Le hook derrière les composants. Utilisez-le directement pour construire votre propre interface, ou pour partager un cooldown entre plusieurs parties de la page.",
+}
+
+```tsx
+import { useCooldown } from 'input-cooldown'
+
+const cd = useCooldown({
+  storageKey: `otp:${email}`,
+  duration: [30, 60, 120],
+  maxAttempts: 5,
+  onResend: () => api.resend(email),
+})
+
+<button onClick={cd.trigger} aria-disabled={!cd.canResend}>
+  {cd.status === 'counting' ? `Renvoyer dans ${cd.remaining} s` : 'Renvoyer'}
+</button>
+```
+
+## Options
+
+<PropsTable
+  rows={[
+    { name: 'storageKey', type: 'string', description: 'Clé de persistance et de synchronisation. Obligatoire. Pas `key`, que React réserve.' },
+    { name: 'duration', type: 'number | number[]', default: '30', description: "Secondes. Un tableau est une suite de backoff par tentative ; la dernière valeur se répète." },
+    { name: 'maxAttempts', type: 'number', description: "Nombre maximal d'envois. Ensuite, le statut passe à exhausted." },
+    { name: 'onResend', type: '() => void | ResendResult | Promise<…>', description: "Envoie le code. Renvoyez { retryAfter } ou { endsAt } pour remplacer la durée. Levez une erreur pour passer à l'état error." },
+    { name: 'autoStart', type: 'boolean', default: 'false', description: "Démarre le décompte au montage si rien n'est stocké. Pour les pages ouvertes juste après un envoi." },
+    { name: 'expiresAfter', type: 'number', default: '900', description: 'Secondes après la fin avant que le nombre de tentatives soit oublié.' },
+    { name: 'storage', type: 'StorageAdapter', default: 'localStorage', description: "Où vit l'état. Voir Core et stockage." },
+    { name: 'onReady', type: '() => void', description: 'Appelé quand un décompte suivi par ce store atteint ready.' },
+    { name: 'onError', type: '(error: unknown) => void', description: 'Appelé quand onResend lève une erreur.' },
+    { name: 'now', type: '() => number', default: 'Date.now', description: 'Horloge de remplacement, pour les tests.' },
+  ]}
+/>
+
+## Valeur retournée
+
+<PropsTable
+  rows={[
+    { name: 'status', type: "'hydrating' | 'idle' | 'loading' | 'counting' | 'ready' | 'error' | 'exhausted'", description: 'État actuel.' },
+    { name: 'remaining', type: 'number', description: "Secondes entières restantes (arrondies au supérieur). 0 hors décompte." },
+    { name: 'canResend', type: 'boolean', description: 'Vrai en idle, ready et error.' },
+    { name: 'attempt', type: 'number', description: "Envois effectués jusqu'ici." },
+    { name: 'attemptsLeft', type: 'number | null', description: 'null sans maxAttempts.' },
+    { name: 'startedAt / endsAt', type: 'number | null', description: 'Epoch en ms. Utilisez-les pour des animations de progression fluides.' },
+    { name: 'error', type: 'unknown', description: "Ce qu'a levé onResend, dans l'état error." },
+    { name: 'trigger()', type: '() => Promise<boolean>', description: "Appelle onResend, puis démarre le cooldown. Ignoré si canResend est faux. Se résout à true si l'envoi a eu lieu." },
+    { name: 'start(opts?)', type: '({ retryAfter?, endsAt?, countAttempt? }) => void', description: 'Démarre un cooldown sans appeler onResend.' },
+    { name: 'reset()', type: '() => void', description: 'Oublie tout pour cette clé.' },
+  ]}
+/>
+
+## Changer de clé
+
+Quand `storageKey` ou `storage` changent, le hook passe à l'état de ce cooldown. Les autres options sont relues à chaque rendu, sans rien réinitialiser.

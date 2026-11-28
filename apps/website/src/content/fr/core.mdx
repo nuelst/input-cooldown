@@ -1,0 +1,64 @@
+export const meta = {
+  title: 'Core et stockage',
+  lead: "Le store ne contient pas de React. Importez-le depuis input-cooldown/core pour l'utiliser avec n'importe quel framework, ou branchez votre propre stockage.",
+}
+
+## createCooldownStore()
+
+Les mêmes options que useCooldown(). Expose le contrat de `useSyncExternalStore`.
+
+```ts
+import { createCooldownStore } from 'input-cooldown/core'
+
+const store = createCooldownStore({ storageKey: 'otp', duration: 30, onResend: send })
+
+const unsubscribe = store.subscribe(() => {
+  const { status, remaining, canResend } = store.getSnapshot()
+  button.textContent = status === 'counting' ? `Renvoyer dans ${remaining} s` : 'Renvoyer'
+  button.ariaDisabled = String(!canResend)
+})
+button.onclick = () => store.trigger()
+```
+
+Les minuteurs et les listeners ne tournent que tant qu'il reste au moins un abonné. Sans abonné, le store se met en veille.
+
+## Adaptateurs de stockage
+
+<PropsTable
+  rows={[
+    { name: 'createLocalStorage(prefix?)', type: 'StorageAdapter', default: "'input-cooldown:'", description: 'Celui par défaut. Bascule en mémoire quand localStorage échoue.' },
+    { name: 'createMemoryStorage()', type: 'StorageAdapter', description: 'Limité à la page. Pratique pour les tests et les démos.' },
+  ]}
+/>
+
+## Adaptateur personnalisé
+
+Implémentez `get`, `set`, `remove` et, en option, `subscribe`. Celui-ci utilise `sessionStorage`, l'état est donc propre à chaque onglet :
+
+```ts
+import type { StorageAdapter } from 'input-cooldown/core'
+
+export const sessionAdapter: StorageAdapter = {
+  get: key => {
+    try {
+      return JSON.parse(sessionStorage.getItem(key) ?? 'null')
+    } catch {
+      return null
+    }
+  },
+  set: (key, value) => sessionStorage.setItem(key, JSON.stringify(value)),
+  remove: key => sessionStorage.removeItem(key),
+}
+```
+
+Passez la même instance d'adaptateur à chaque rendu (définissez-la au niveau du module). Un nouvel adaptateur signifie un nouveau store.
+
+## Utilitaires
+
+<PropsTable
+  rows={[
+    { name: 'formatRemaining(s)', type: 'string', description: '75 → "1:15".' },
+    { name: 'durationFor(duration, attempt)', type: 'number', description: "Secondes pour une tentative donnée d'une suite de backoff." },
+    { name: 'remainingMs(state, now)', type: 'number', description: "Millisecondes restantes, protégées contre les changements d'horloge." },
+  ]}
+/>

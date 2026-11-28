@@ -1,0 +1,45 @@
+export const meta = {
+  title: 'Fonctionnement',
+  lead: "La plupart des minuteurs de renvoi décomptent avec setInterval. Voici les bugs que cela provoque, et comment input-cooldown évite chacun d'eux.",
+}
+
+## Un temps absolu, pas un compteur
+
+On ne stocke que le début et la fin du cooldown :
+
+```json
+{ "startedAt": 1764331200000, "endsAt": 1764331230000, "attempt": 1 }
+```
+
+Les secondes restantes valent toujours `endsAt - Date.now()`. Les minuteurs en retard, les onglets bridés et les rechargements ne peuvent pas le faire dériver, car rien ne s'accumule.
+
+## Des ticks alignés sur la seconde
+
+Au lieu de `setInterval(1000)`, le tick suivant est planifié pour l'instant exact où le nombre affiché change (`remainingMs % 1000`). L'affichage ne saute jamais de 3 à 1.
+
+## Les onglets masqués continuent de décompter
+
+Un cooldown de renvoi reflète une limite côté serveur, qui compte en temps réel. Mettre en pause quand l'onglet est masqué afficherait « attendez 20 s » alors que le serveur accepte déjà la requête. Le temps continue donc de s'écouler, mais quand l'onglet est masqué, le store planifie un seul timeout pour la fin et ne refait aucun rendu. Au `visibilitychange`, il se remet à jour.
+
+## Persistance et synchronisation
+
+- L'état est stocké dans `localStorage` sous `input-cooldown:<storageKey>`.
+- Chaque accès est protégé. En navigation privée, avec un quota plein ou un stockage bloqué, il bascule en mémoire et le bouton continue de fonctionner.
+- Les autres onglets reçoivent les changements via l'événement `storage`. Les composants d'une même page partagent un bus en mémoire.
+- L'ancien état est supprimé `expiresAfter` secondes (900 par défaut) après la fin du cooldown. Quelqu'un qui se reconnecte la semaine suivante ne repart pas du dernier palier du backoff.
+
+## Changements d'horloge
+
+Si l'utilisateur recule l'horloge du système, `endsAt - now` augmenterait. Le temps restant est plafonné à `endsAt - startedAt`, soit le cooldown complet.
+
+## États
+
+```text
+hydrating → idle ─trigger→ loading ─ok→ counting → ready ─trigger→ loading …
+                              └─erreur→ error   (réessai immédiat, la tentative ne compte pas)
+                    counting avec attempt = maxAttempts → exhausted
+```
+
+<Callout tone="warn">
+  L'état côté client ne fait qu'améliorer l'expérience. Appliquez toujours la limite côté serveur aussi.
+</Callout>
