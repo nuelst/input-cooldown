@@ -1,29 +1,28 @@
 'use client'
 
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 
+import { Link, usePathname } from '@/i18n/navigation'
 import { docsNav, flatNav } from '@/lib/site'
 
-function normalize(p: string) {
-  return p.endsWith('/') ? p : p + '/'
-}
+const strip = (p: string) => p.replace(/^\/|\/$/g, '')
 
 export function DocsSidebar() {
-  const pathname = normalize(usePathname())
+  const t = useTranslations()
+  const current = strip(usePathname())
   return (
-    <nav className="sidebar" aria-label="Documentation">
+    <nav className="sidebar" aria-label={t('docs.documentation')}>
       {docsNav.map(group => (
         <div key={group.title} className="sidebar-group">
-          <p className="sidebar-title">{group.title}</p>
+          <p className="sidebar-title">{t(`nav.${group.title}`)}</p>
           <ul>
             {group.items.map(item => (
-              <li key={item.href}>
+              <li key={item.slug}>
                 <Link
-                  href={item.href}
-                  aria-current={pathname === item.href ? 'page' : undefined}
+                  href={`/${item.slug}`}
+                  aria-current={current === item.slug ? 'page' : undefined}
                 >
-                  {item.title}
+                  {t(`nav.${item.title}`)}
                 </Link>
               </li>
             ))}
@@ -35,25 +34,26 @@ export function DocsSidebar() {
 }
 
 export function PrevNext() {
-  const pathname = normalize(usePathname())
-  const i = flatNav.findIndex(n => n.href === pathname)
+  const t = useTranslations()
+  const current = strip(usePathname())
+  const i = flatNav.findIndex(n => n.slug === current)
   if (i === -1) return null
   const prev = flatNav[i - 1]
   const next = flatNav[i + 1]
   return (
-    <nav className="prev-next" aria-label="Pagination">
+    <nav className="prev-next" aria-label={t('docs.pagination')}>
       {prev ? (
-        <Link href={prev.href} className="pn prev">
-          <span>Previous</span>
-          {prev.title}
+        <Link href={`/${prev.slug}`} className="pn prev">
+          <span>{t('docs.previous')}</span>
+          {t(`nav.${prev.title}`)}
         </Link>
       ) : (
         <span />
       )}
       {next && (
-        <Link href={next.href} className="pn next">
-          <span>Next</span>
-          {next.title}
+        <Link href={`/${next.slug}`} className="pn next">
+          <span>{t('docs.next')}</span>
+          {t(`nav.${next.title}`)}
         </Link>
       )}
     </nav>

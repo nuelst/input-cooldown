@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 
 function slug(s: string) {
@@ -47,14 +48,15 @@ export interface PropRow {
 }
 
 export function PropsTable({ rows }: { rows: PropRow[] }) {
+  const t = useTranslations('docs')
   return (
     <div className="table-wrap">
       <table className="props">
         <thead>
           <tr>
-            <th>Prop</th>
-            <th>Type</th>
-            <th>Default</th>
+            <th>{t('prop')}</th>
+            <th>{t('type')}</th>
+            <th>{t('default')}</th>
           </tr>
         </thead>
         <tbody>

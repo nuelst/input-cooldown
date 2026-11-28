@@ -1,0 +1,100 @@
+{
+  "meta": {
+    "title": "input-cooldown | A headless, drift-free resend button for React",
+    "description": "A headless, drift-free resend button for React. Persists across reloads, syncs across tabs and follows the server's Retry-After."
+  },
+  "header": {
+    "docs": "Docs",
+    "github": "GitHub",
+    "language": "Language",
+    "theme": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "footer": "MIT licensed. Inspired by <link>input-otp</link>.",
+  "nav": {
+    "basics": "Basics",
+    "api": "API",
+    "guides": "Guides",
+    "gettingStarted": "Getting Started",
+    "howItWorks": "How it works",
+    "useCooldown": "useCooldown()",
+    "components": "Components",
+    "core": "Core & storage",
+    "server": "Server-driven cooldown",
+    "styling": "Styling",
+    "accessibility": "Accessibility",
+    "ssr": "SSR & Next.js"
+  },
+  "docs": {
+    "documentation": "Documentation",
+    "onThisPage": "On this page",
+    "previous": "Previous",
+    "next": "Next",
+    "pagination": "Pagination",
+    "menu": "Menu",
+    "prop": "Prop",
+    "type": "Type",
+    "default": "Default"
+  },
+  "code": {
+    "copy": "Copy code",
+    "copied": "Copied"
+  },
+  "landing": {
+    "tagline": "A headless, drift-free resend button for React.",
+    "companion": "The companion to <link>input-otp</link>.",
+    "documentation": "Documentation",
+    "installation": "Installation",
+    "usage": "Usage",
+    "usageText": "Wrap your resend button. The countdown persists across reloads, syncs across tabs and never drifts.",
+    "duration": "Duration",
+    "durationText": "Pass a number of seconds, or an array to back off on each attempt. Combine it with <code>maxAttempts</code> to stop after a few sends.",
+    "server": "Server-driven",
+    "serverText": "The server owns the rate limit. Return <code>'{ retryAfter }'</code> from <code>onResend</code> and the button follows it.",
+    "headless": "Headless",
+    "headlessText": "No styles shipped. Style with <code>data-state</code> and <code>aria-disabled</code>, or build anything from the hook.",
+    "sync": "In sync",
+    "syncText": "Every cooldown with the same <code>storageKey</code> shares state on the page and across tabs.",
+    "why": "Why not a setInterval?",
+    "whyDrift": "<strong>Drift.</strong> Intervals are delayed and throttled in background tabs. input-cooldown stores an absolute <code>endsAt</code>.",
+    "whyReloads": "<strong>Reloads.</strong> A refresh resets most timers and lets users spam the button. This one is persisted.",
+    "whyHidden": "<strong>Hidden tabs.</strong> Time keeps running, as it does on the server, but nothing re-renders.",
+    "whySsr": "<strong>SSR.</strong> A <code>hydrating</code> status keeps server and client markup equal.",
+    "whyA11y": "<strong>Screen readers.</strong> Status changes are announced once, not every second.",
+    "howItWorks": "How it works"
+  },
+  "demo": {
+    "heroLabel": "Enter the code sent to {email}",
+    "otpLabel": "One-time code",
+    "resendCode": "Resend code",
+    "resendIn": "Resend code in <time></time>",
+    "resendInShort": "Resend in <time></time>",
+    "resend": "Resend",
+    "sending": "Sending…",
+    "failed": "Failed, try again",
+    "noAttempts": "No attempts left",
+    "hint": "Reload the page or open it in another tab. The countdown keeps going.",
+    "reset": "Reset",
+    "attempt": "attempt {count}",
+    "durationLabel": "Duration",
+    "fixed": "Fixed",
+    "backoff": "Backoff",
+    "serverLabel": "Server response",
+    "networkError": "Network error",
+    "styleLabel": "Style",
+    "link": "Link",
+    "button": "Button",
+    "ring": "Progress ring",
+    "syncNote": "Two components, one <code>storageKey</code>. Click either one. The same works across browser tabs.",
+    "loginForm": "Login form",
+    "settingsPage": "Settings page"
+  },
+  "announcer": {
+    "counting": "You can request a new code in {seconds} seconds.",
+    "ready": "You can request a new code now.",
+    "error": "Could not send the code. Try again.",
+    "exhausted": "No more attempts left."
+  }
+}

@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslations } from 'next-intl'
 import { usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
@@ -11,6 +12,7 @@ interface Heading {
 
 /** Reads the rendered h2/h3s of the article, highlights the one in view. */
 export function Toc() {
+  const t = useTranslations('docs')
   const pathname = usePathname()
   const [headings, setHeadings] = useState<Heading[]>([])
   const [active, setActive] = useState<string | null>(null)
@@ -40,8 +42,8 @@ export function Toc() {
 
   if (headings.length === 0) return null
   return (
-    <nav className="toc" aria-label="On this page">
-      <p className="sidebar-title">On this page</p>
+    <nav className="toc" aria-label={t('onThisPage')}>
+      <p className="sidebar-title">{t('onThisPage')}</p>
       <ul>
         {headings.map(h => (
           <li key={h.id} data-level={h.level}>
