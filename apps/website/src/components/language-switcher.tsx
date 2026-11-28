@@ -1,10 +1,12 @@
 'use client'
 
+import { Globe } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useTransition } from 'react'
 
 import { usePathname, useRouter } from '@/i18n/navigation'
 import { localeNames, routing, type Locale } from '@/i18n/routing'
+import { cn } from '@/lib/utils'
 
 /** Same page, other language. Anchors differ per language, so no #hash. */
 export function LanguageSwitcher() {
@@ -15,14 +17,18 @@ export function LanguageSwitcher() {
   const [pending, startTransition] = useTransition()
 
   return (
-    <label className="lang-switcher" data-pending={pending || undefined}>
+    <label
+      className={cn(
+        'relative flex h-8 items-center gap-1.5 rounded-full px-2 text-muted transition-colors hover:text-fg',
+        'focus-within:ring-2 focus-within:ring-line-strong',
+        pending && 'opacity-60',
+      )}
+    >
       <span className="sr-only">{t('language')}</span>
-      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-        <circle cx="12" cy="12" r="9" />
-        <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
-      </svg>
+      <Globe className="size-3.5" aria-hidden />
       <select
         value={locale}
+        className="cursor-pointer appearance-none bg-transparent text-[13px] outline-none [&>option]:bg-bg [&>option]:text-fg"
         onChange={e => {
           const next = e.target.value as Locale
           startTransition(() => router.replace(pathname, { locale: next }))

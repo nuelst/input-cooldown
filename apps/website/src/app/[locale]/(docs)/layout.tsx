@@ -2,14 +2,15 @@ import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 
 import { DocsSidebar, PrevNext } from '@/components/docs-nav'
-import { SiteFooter, SiteHeader } from '@/components/site-header'
+import { SiteFooter } from '@/components/site-footer'
+import { SiteHeader } from '@/components/site-header'
 import { Toc } from '@/components/toc'
 
 export default function DocsLayout({ children }: { children: ReactNode }) {
   const t = useTranslations('docs')
   return (
     <>
-      <SiteHeader docs />
+      <SiteHeader />
       <div className="docs-shell">
         <aside className="docs-aside">
           <DocsSidebar />

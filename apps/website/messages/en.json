@@ -5,6 +5,7 @@
   },
   "header": {
     "docs": "Docs",
+    "npm": "npm",
     "github": "GitHub",
     "language": "Language",
     "theme": "Theme",
@@ -12,7 +13,10 @@
     "dark": "Dark",
     "system": "System"
   },
-  "footer": "MIT licensed. Inspired by <link>input-otp</link>.",
+  "footer": {
+    "license": "MIT licensed. Built by <author>nuelst</author>.",
+    "inspired": "Inspired by <link>input-otp</link>."
+  },
   "nav": {
     "basics": "Basics",
     "api": "API",

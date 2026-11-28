@@ -10,7 +10,8 @@ import {
   StylingDemo,
   SyncDemo,
 } from '@/components/demos/section-demos'
-import { SiteFooter, SiteHeader } from '@/components/site-header'
+import { SiteFooter } from '@/components/site-footer'
+import { SiteHeader } from '@/components/site-header'
 import { Link } from '@/i18n/navigation'
 import { alternates } from '@/lib/alternates'
 import { site } from '@/lib/site'

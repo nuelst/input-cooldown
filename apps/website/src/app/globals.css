@@ -101,51 +101,6 @@ code { font-size: 0.86em; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 .muted { color: var(--fg-faint); }
 
-/* ---------------------------------------------------------------- header */
-.site-header {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  background: color-mix(in srgb, var(--bg) 85%, transparent);
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--border);
-}
-.site-header-inner {
-  max-width: 1200px;
-  margin: 0 auto;
-  height: 56px;
-  padding: 0 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.logo { display: flex; align-items: center; gap: 8px; color: var(--fg); font-weight: 600; letter-spacing: -0.01em; }
-.logo:hover { text-decoration: none; }
-.logo-mark { color: var(--accent); }
-.header-links { display: flex; align-items: center; gap: 18px; font-size: 14px; }
-.header-links a { color: var(--fg-muted); }
-.header-links a:hover { color: var(--fg); text-decoration: none; }
-
-.theme-toggle {
-  display: flex;
-  gap: 2px;
-  padding: 2px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-}
-.theme-toggle button {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border: 0;
-  border-radius: 999px;
-  background: none;
-  color: var(--fg-faint);
-  cursor: pointer;
-}
-.theme-toggle button[aria-checked='true'] { background: var(--bg-subtle); color: var(--fg); }
-
 /* ---------------------------------------------------------------- buttons */
 .btn {
   display: inline-flex;
@@ -462,14 +417,6 @@ code { font-size: 0.86em; }
 .pn span { font-size: 12px; font-weight: 400; color: var(--fg-faint); }
 .pn.next { text-align: right; grid-column: 2; }
 
-.site-footer {
-  padding: 32px 16px 48px;
-  text-align: center;
-  font-size: 13px;
-  color: var(--fg-faint);
-}
-.docs-main .site-footer { text-align: left; padding-left: 0; }
-
 /* ------------------------------------------------------------ responsive */
 @media (max-width: 1080px) {
   .docs-shell { grid-template-columns: 200px minmax(0, 1fr); }
@@ -488,53 +435,11 @@ code { font-size: 0.86em; }
   }
   .mobile-nav summary { cursor: pointer; font-weight: 500; font-size: 14px; }
   .mobile-nav .sidebar { padding-top: 12px; }
-  .header-links { gap: 12px; }
   .hero { padding-top: 48px; }
   .prev-next { grid-template-columns: 1fr; }
   .pn.next { grid-column: 1; }
 }
 
-/* ------------------------------------------------------------- language */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-.lang-switcher {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 8px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  color: var(--fg-muted);
-}
-.lang-switcher:hover { color: var(--fg); border-color: var(--border-strong); }
-.lang-switcher:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
-.lang-switcher[data-pending] { opacity: 0.6; }
-.lang-switcher select {
-  appearance: none;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: 500 13px var(--sans);
-  cursor: pointer;
-  padding-right: 2px;
-  outline: none;
-}
-.lang-switcher select option { color: var(--fg); background: var(--bg); }
-@media (max-width: 560px) {
-  .hide-sm { display: none; }
-  .logo-text { display: none; }
-}
 /* Chinese: add CJK fonts to the sans stack only (code keeps the mono stack) */
 html:lang(zh-Hans) {
   --sans: var(--font-geist-sans), 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei',

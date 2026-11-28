@@ -1,7 +1,12 @@
+import pkg from '../../../../packages/input-cooldown/package.json'
+
 export const site = {
   name: 'input-cooldown',
+  version: pkg.version,
   github: 'https://github.com/nuelst/input-cooldown',
   npm: 'https://www.npmjs.com/package/input-cooldown',
+  author: { name: 'nuelst', url: 'https://github.com/nuelst' },
+  inputOtp: 'https://input-otp.rodz.dev',
 }
 
 /** `title` is a key in the "nav" messages namespace. */

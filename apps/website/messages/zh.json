@@ -5,6 +5,7 @@
   },
   "header": {
     "docs": "文档",
+    "npm": "npm",
     "github": "GitHub",
     "language": "语言",
     "theme": "主题",
@@ -12,7 +13,10 @@
     "dark": "深色",
     "system": "跟随系统"
   },
-  "footer": "MIT 许可证。灵感来自 <link>input-otp</link>。",
+  "footer": {
+    "license": "MIT 许可。由 <author>nuelst</author> 构建。",
+    "inspired": "灵感来自 <link>input-otp</link>。"
+  },
   "nav": {
     "basics": "基础",
     "api": "API",
