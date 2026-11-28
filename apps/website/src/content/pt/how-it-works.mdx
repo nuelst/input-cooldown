@@ -1,0 +1,45 @@
+export const meta = {
+  title: 'Como funciona',
+  lead: 'A maioria dos temporizadores de reenvio conta com setInterval. Estes são os bugs que isso causa, e como o input-cooldown evita cada um.',
+}
+
+## Tempo absoluto, não um contador
+
+Só se guarda quando o cooldown começou e quando acaba:
+
+```json
+{ "startedAt": 1764331200000, "endsAt": 1764331230000, "attempt": 1 }
+```
+
+Os segundos que faltam são sempre `endsAt - Date.now()`. Temporizadores atrasados, separadores limitados e recarregamentos não o fazem desviar, porque nada se acumula.
+
+## Ticks alinhados ao segundo
+
+Em vez de `setInterval(1000)`, o próximo tick é agendado para o momento exato em que o número mostrado muda (`remainingMs % 1000`). O texto nunca salta do 3 para o 1.
+
+## Separadores ocultos continuam a contar
+
+Um cooldown de reenvio espelha um limite no servidor, que conta tempo real. Pausar enquanto o separador está oculto mostraria "aguarde 20s" quando o servidor já aceita o pedido. Por isso o tempo continua a correr, mas com o separador oculto o store agenda um único timeout para o fim e não volta a renderizar. No `visibilitychange`, atualiza-se.
+
+## Persistência e sincronização
+
+- O estado vai para o `localStorage`, na chave `input-cooldown:<storageKey>`.
+- Todos os acessos estão protegidos. Em modo privado, com a quota cheia ou com o armazenamento bloqueado, passa para memória e o botão continua a funcionar.
+- Os outros separadores recebem as alterações pelo evento `storage`. Componentes na mesma página partilham um barramento em memória.
+- O estado antigo é descartado `expiresAfter` segundos (900 por omissão) depois de o cooldown acabar. Quem faz login na semana seguinte não começa no último passo do backoff.
+
+## Mudanças no relógio
+
+Se o utilizador atrasar o relógio do sistema, `endsAt - now` cresceria. O tempo restante fica limitado a `endsAt - startedAt`, o cooldown completo.
+
+## Estados
+
+```text
+hydrating → idle ─trigger→ loading ─ok→ counting → ready ─trigger→ loading …
+                              └─erro→ error   (pode tentar já, a tentativa não conta)
+                    counting com attempt = maxAttempts → exhausted
+```
+
+<Callout tone="warn">
+  O estado no cliente serve apenas para a experiência do utilizador. Aplique sempre o limite também no servidor.
+</Callout>

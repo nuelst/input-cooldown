@@ -1,0 +1,26 @@
+export const meta = {
+  title: 'SSR e Next.js',
+  lead: 'O servidor não consegue ler o localStorage, por isso todos os cooldowns renderizam como hydrating no servidor e durante a hidratação, e só depois passam ao estado real.',
+}
+
+## Renderizar o estado hydrating
+
+Mostre um placeholder do mesmo tamanho do texto, para nada saltar quando o estado real chega:
+
+```tsx
+<Cooldown.Trigger>
+  {cd =>
+    cd.status === 'hydrating' ? <span className="skeleton">Reenviar código</span>
+    : cd.status === 'counting' ? <>Reenviar em <Cooldown.Value /></>
+    : 'Reenviar código'
+  }
+</Cooldown.Trigger>
+```
+
+## App Router
+
+A entrada React já começa com `'use client'`. Importe-a em qualquer componente de cliente. O core (`input-cooldown/core`) não toca em `window` ao ser importado, por isso também é seguro no servidor.
+
+## Porque não renderizar a contagem no servidor?
+
+Os relógios do servidor e do cliente diferem, por isso o HTML do servidor raramente coincidiria com o primeiro render do cliente. Um adaptador baseado em cookies, que renderize `counting` no servidor, está no roadmap.
