@@ -1,0 +1,29 @@
+{
+  "name": "input-cooldown-root",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.33.0",
+  "scripts": {
+    "build": "pnpm --filter input-cooldown build",
+    "dev": "pnpm --filter playground dev",
+    "test": "pnpm -r test",
+    "type-check": "pnpm -r type-check",
+    "format": "prettier --write .",
+    "dev:website": "pnpm --filter input-cooldown build && pnpm --filter website dev",
+    "build:website": "pnpm --filter input-cooldown build && pnpm --filter website build"
+  },
+  "prettier": {
+    "tabWidth": 2,
+    "printWidth": 80,
+    "useTabs": false,
+    "semi": false,
+    "singleQuote": true,
+    "trailingComma": "all",
+    "arrowParens": "avoid",
+    "endOfLine": "lf"
+  },
+  "devDependencies": {
+    "prettier": "^3.3.3",
+    "typescript": "^5.6.3"
+  }
+}
