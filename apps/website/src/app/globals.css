@@ -516,4 +516,8 @@ code { font-size: 0.86em; }
   .hide-sm { display: none; }
   .logo-text { display: none; }
 }
-:lang(zh) body, :lang(zh-Hans) { font-family: var(--font-sans), 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif; }
+/* Chinese: add CJK fonts to the sans stack only (code keeps the mono stack) */
+html:lang(zh-Hans) {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC',
+    'Microsoft YaHei', sans-serif;
+}
