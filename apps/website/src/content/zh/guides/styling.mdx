@@ -1,0 +1,47 @@
+export const meta = {
+  title: '样式',
+  lead: '这个包不附带任何 CSS。直接使用它设置的属性来定义样式。',
+}
+
+## 普通 CSS
+
+```css
+.resend[aria-disabled='true'] { opacity: 0.5; cursor: not-allowed; }
+.resend[data-state='loading'] { cursor: progress; }
+.resend[data-state='error'] { color: var(--red); }
+```
+
+## Tailwind
+
+```tsx
+<Cooldown.Trigger
+  className="text-sm font-medium text-blue-600
+             aria-disabled:text-neutral-400 aria-disabled:cursor-not-allowed
+             data-[state=error]:text-red-600"
+/>
+```
+
+## 平滑进度
+
+`remaining` 每秒才变化一次。如果要做进度条或进度环，请在 `requestAnimationFrame` 中从 `startedAt` 动画到 `endsAt`。这样不会给 store 带来额外的渲染。
+
+```tsx
+function Progress() {
+  const { status, startedAt, endsAt } = useCooldownContext()
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (status !== 'counting' || !startedAt || !endsAt) return
+    let raf = 0
+    const loop = () => {
+      const p = (Date.now() - startedAt) / (endsAt - startedAt)
+      ref.current?.style.setProperty('--p', String(Math.min(1, p)))
+      if (p < 1) raf = requestAnimationFrame(loop)
+    }
+    loop()
+    return () => cancelAnimationFrame(raf)
+  }, [status, startedAt, endsAt])
+
+  return <div ref={ref} className="bar" style={{ transform: 'scaleX(var(--p))' }} />
+}
+```

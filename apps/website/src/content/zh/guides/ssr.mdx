@@ -1,0 +1,26 @@
+export const meta = {
+  title: 'SSR 与 Next.js',
+  lead: '服务器无法读取 localStorage，所以每个冷却在服务器端和水合期间都会渲染为 hydrating，之后再切换到真实状态。',
+}
+
+## 渲染 hydrating 状态
+
+显示一个与文字同样大小的占位符，这样真实状态到来时页面不会跳动：
+
+```tsx
+<Cooldown.Trigger>
+  {cd =>
+    cd.status === 'hydrating' ? <span className="skeleton">重新发送验证码</span>
+    : cd.status === 'counting' ? <><Cooldown.Value /> 后重发</>
+    : '重新发送验证码'
+  }
+</Cooldown.Trigger>
+```
+
+## App Router
+
+React 入口文件已经以 `'use client'` 开头，可以在任何客户端组件中导入。核心（`input-cooldown/core`）在导入时不会访问 `window`，因此在服务器端同样安全。
+
+## 为什么不在服务器端渲染倒计时？
+
+服务器和客户端的时钟并不一致，所以服务器生成的 HTML 很少能与客户端的首次渲染完全吻合。基于 cookie、能在服务器端渲染 `counting` 的适配器已列入路线图。

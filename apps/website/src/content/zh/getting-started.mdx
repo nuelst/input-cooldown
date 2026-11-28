@@ -1,0 +1,81 @@
+export const meta = {
+  title: '快速开始',
+  lead: 'input-cooldown 是一个适用于 React 的无样式（headless）重新发送按钮。它会持久化状态、跨标签页同步，并让服务器决定需要等待多久。',
+}
+
+## 安装
+
+```bash title="Terminal"
+npm install input-cooldown
+```
+
+需要 React 18 或更高版本，没有其他依赖。
+
+## 渲染一个冷却
+
+`Cooldown.Root` 保存状态。`Cooldown.Trigger` 是一个原生按钮，它会调用 `onResend`，然后开始倒计时。
+
+```tsx title="resend-code.tsx"
+import { Cooldown } from 'input-cooldown'
+
+export function ResendCode() {
+  return (
+    <Cooldown.Root storageKey="otp:signup" duration={30} onResend={sendCode}>
+      <Cooldown.Trigger>
+        {cd =>
+          cd.status === 'counting'
+            ? <><Cooldown.Value /> 后重发</>
+            : '重新发送验证码'
+        }
+      </Cooldown.Trigger>
+      <Cooldown.Announcer />
+    </Cooldown.Root>
+  )
+}
+```
+
+<Callout>
+  `storageKey` 用来标识一个冷却。请把收件人包含进去，例如 `` `otp:${email}` ``，这样更换邮箱时就会重新开始。
+</Callout>
+
+## 搭配 input-otp
+
+在验证页面上，第一条验证码在页面打开之前就已经发出。使用 `autoStart`，倒计时会立即开始。
+
+```tsx title="verify.tsx"
+import { OTPInput } from 'input-otp'
+import { Cooldown } from 'input-cooldown'
+
+export function Verify({ email }: { email: string }) {
+  return (
+    <form>
+      <OTPInput maxLength={6} render={/* 你的输入格 */} />
+
+      <Cooldown.Root
+        storageKey={`otp:${email}`}
+        duration={[30, 60, 120]}
+        maxAttempts={5}
+        autoStart
+        onResend={() => api.resend(email)}
+      >
+        <Cooldown.Trigger>
+          {cd => (cd.status === 'counting' ? <><Cooldown.Value /> 后重发</> : '重新发送验证码')}
+        </Cooldown.Trigger>
+        <Cooldown.Announcer />
+      </Cooldown.Root>
+    </form>
+  )
+}
+```
+
+## 使用 hook
+
+需要在按钮之外使用状态，比如禁用整个表单？用 [useCooldown()](/use-cooldown) 创建它，再向下传递。
+
+```tsx
+const cooldown = useCooldown({ storageKey: 'otp', onResend: sendCode })
+
+<Cooldown.Root cooldown={cooldown}>
+  <Cooldown.Trigger>重新发送</Cooldown.Trigger>
+</Cooldown.Root>
+```

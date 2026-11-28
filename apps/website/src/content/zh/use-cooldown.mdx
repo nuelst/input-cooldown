@@ -1,0 +1,57 @@
+export const meta = {
+  title: 'useCooldown()',
+  lead: '组件背后的 hook。可以直接用它构建自己的界面，或在页面的多个部分之间共享同一个冷却。',
+}
+
+```tsx
+import { useCooldown } from 'input-cooldown'
+
+const cd = useCooldown({
+  storageKey: `otp:${email}`,
+  duration: [30, 60, 120],
+  maxAttempts: 5,
+  onResend: () => api.resend(email),
+})
+
+<button onClick={cd.trigger} aria-disabled={!cd.canResend}>
+  {cd.status === 'counting' ? `${cd.remaining} 秒后重发` : '重新发送'}
+</button>
+```
+
+## 选项
+
+<PropsTable
+  rows={[
+    { name: 'storageKey', type: 'string', description: '持久化与同步的键，必填。不能叫 `key`，因为 React 保留了它。' },
+    { name: 'duration', type: 'number | number[]', default: '30', description: '秒数。数组表示按尝试次数递增的退避序列，最后一个值会重复使用。' },
+    { name: 'maxAttempts', type: 'number', description: '最多发送次数。达到后状态变为 exhausted。' },
+    { name: 'onResend', type: '() => void | ResendResult | Promise<…>', description: '发送验证码。返回 { retryAfter } 或 { endsAt } 可覆盖时长；抛出错误则进入 error 状态。' },
+    { name: 'autoStart', type: 'boolean', default: 'false', description: '如果没有已保存的状态，挂载时就开始计时。适用于刚发送完验证码就打开的页面。' },
+    { name: 'expiresAfter', type: 'number', default: '900', description: '冷却结束后多少秒忘记已尝试次数。' },
+    { name: 'storage', type: 'StorageAdapter', default: 'localStorage', description: '状态存放的位置。参见“核心与存储”。' },
+    { name: 'onReady', type: '() => void', description: '当此 store 观察到的倒计时进入 ready 时调用。' },
+    { name: 'onError', type: '(error: unknown) => void', description: '当 onResend 抛出错误时调用。' },
+    { name: 'now', type: '() => number', default: 'Date.now', description: '替换时钟，用于测试。' },
+  ]}
+/>
+
+## 返回值
+
+<PropsTable
+  rows={[
+    { name: 'status', type: "'hydrating' | 'idle' | 'loading' | 'counting' | 'ready' | 'error' | 'exhausted'", description: '当前状态。' },
+    { name: 'remaining', type: 'number', description: '剩余整秒数（向上取整）。未计时时为 0。' },
+    { name: 'canResend', type: 'boolean', description: '在 idle、ready 和 error 状态下为 true。' },
+    { name: 'attempt', type: 'number', description: '目前已发送的次数。' },
+    { name: 'attemptsLeft', type: 'number | null', description: '未设置 maxAttempts 时为 null。' },
+    { name: 'startedAt / endsAt', type: 'number | null', description: '毫秒级时间戳。可用于平滑的进度动画。' },
+    { name: 'error', type: 'unknown', description: '在 error 状态下，onResend 抛出的内容。' },
+    { name: 'trigger()', type: '() => Promise<boolean>', description: '调用 onResend，然后开始冷却。canResend 为 false 时忽略。resolve 的值表示是否已发送。' },
+    { name: 'start(opts?)', type: '({ retryAfter?, endsAt?, countAttempt? }) => void', description: '不调用 onResend，直接开始冷却。' },
+    { name: 'reset()', type: '() => void', description: '清除这个键的所有状态。' },
+  ]}
+/>
+
+## 更换键
+
+当 `storageKey` 或 `storage` 变化时，hook 会切换到对应冷却的状态。其他选项每次渲染都会重新读取，不会重置任何东西。
