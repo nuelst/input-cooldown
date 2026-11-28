@@ -1,0 +1,78 @@
+export const meta = {
+  title: 'Components',
+  lead: 'Unstyled parts that compose like Radix primitives. Every part also accepts a render function as children.',
+}
+
+```tsx
+<Cooldown.Root storageKey="otp" onResend={send}>
+  <Cooldown.Trigger>
+    {cd => (cd.status === 'counting' ? <>Wait <Cooldown.Value /></> : 'Resend')}
+  </Cooldown.Trigger>
+  <Cooldown.Announcer />
+</Cooldown.Root>
+```
+
+## Cooldown.Root
+
+Provides the state to the parts inside. Pass the [useCooldown options](/use-cooldown) to let it own the state, or `cooldown` to share one you created.
+
+<PropsTable
+  rows={[
+    { name: '...options', type: 'UseCooldownOptions', description: 'Same as useCooldown().' },
+    { name: 'cooldown', type: 'CooldownApi', description: 'An existing cooldown. Mutually exclusive with options.' },
+    { name: 'children', type: 'ReactNode | (cd) => ReactNode', description: 'Content, or a render function.' },
+  ]}
+/>
+
+## Cooldown.Trigger
+
+A native `<button type="button">`. It takes every button prop and forwards its ref. A click calls `trigger()` unless you call `preventDefault()` in your `onClick`.
+
+<PropsTable
+  rows={[
+    { name: 'children', type: 'ReactNode | (cd) => ReactNode', description: 'Label, or a render function.' },
+    { name: 'disabled', type: 'boolean', description: 'Blocks it like a cooldown does (still focusable).' },
+  ]}
+/>
+
+| Attribute | Values |
+| --- | --- |
+| `data-state` | the current status |
+| `data-remaining` | seconds left, while counting |
+| `aria-disabled` | `true` when it can't resend |
+| `aria-busy` | `true` while loading |
+
+## Cooldown.Value
+
+A `<span>` with the remaining time, using tabular numbers.
+
+<PropsTable
+  rows={[
+    { name: 'format', type: '(seconds: number) => ReactNode', default: 'formatRemaining', description: 'Default output is m:ss, e.g. 0:09.' },
+  ]}
+/>
+
+## Cooldown.Announcer
+
+A visually hidden polite live region. It speaks when the status changes, never every second.
+
+<PropsTable
+  rows={[
+    { name: 'messages', type: 'Partial<Record<Status, string | ((cd) => string) | null>>', description: 'Override or silence (null) messages per status.' },
+  ]}
+/>
+
+The default messages are in English. Translate them with `messages`:
+
+```tsx
+<Cooldown.Announcer
+  messages={{
+    counting: cd => `Você pode pedir um novo código em ${cd.remaining} segundos.`,
+    ready: 'Você já pode pedir um novo código.',
+  }}
+/>
+```
+
+## useCooldownContext()
+
+Reads the nearest Root's state, to build custom parts.

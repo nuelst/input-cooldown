@@ -1,0 +1,20 @@
+export const meta = {
+  title: 'Accessibility',
+  lead: 'A countdown is easy to make noisy or unreachable for assistive tech. These are the defaults.',
+}
+
+## aria-disabled, not disabled
+
+A `disabled` button leaves the tab order and screen readers skip it, so users never learn that a resend exists. The trigger uses `aria-disabled`. It stays focusable, and it ignores clicks while it can't resend.
+
+## Announce changes, not seconds
+
+A live region that updates every second floods screen readers. `Cooldown.Value` is not a live region. `Cooldown.Announcer` speaks once when counting starts, when the button is ready, on error and when attempts run out.
+
+## Readable label
+
+Put `Cooldown.Value` inside the trigger. Its accessible name then includes the time left, such as "Resend in 0:12", when the user focuses it.
+
+## Loading
+
+While `onResend` runs, the trigger sets `aria-busy` and ignores clicks, so double clicks never send twice.

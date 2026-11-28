@@ -1,0 +1,45 @@
+export const meta = {
+  title: 'How it works',
+  lead: 'Most resend timers count down with setInterval. Here are the bugs that causes, and how input-cooldown avoids each one.',
+}
+
+## Absolute time, not a counter
+
+The only thing stored is when the cooldown started and when it ends:
+
+```json
+{ "startedAt": 1764331200000, "endsAt": 1764331230000, "attempt": 1 }
+```
+
+The seconds left are always `endsAt - Date.now()`. Late timers, throttled tabs and reloads cannot make it drift, because nothing accumulates.
+
+## Ticks aligned to the second
+
+Instead of `setInterval(1000)`, the next tick is scheduled for exactly when the displayed number changes (`remainingMs % 1000`). The label never skips from 3 to 1.
+
+## Hidden tabs keep counting
+
+A resend cooldown mirrors a rate limit on the server, which runs on wall-clock time. Pausing while the tab is hidden would show "wait 20s" when the server already accepts the request. So time keeps running, but while the tab is hidden the store schedules a single timeout for the end and does not re-render. On `visibilitychange` it catches up.
+
+## Persistence and sync
+
+- State goes to `localStorage` under `input-cooldown:<storageKey>`.
+- Every access is wrapped. In private mode, with a full quota or blocked storage, it falls back to memory and the button keeps working.
+- Other tabs pick changes up from the `storage` event. Components on the same page share an in-memory bus.
+- Old state is dropped `expiresAfter` seconds (default 900) after the cooldown ends. Someone who logs in next week does not start at the last backoff step.
+
+## Clock changes
+
+If the user moves the system clock backwards, `endsAt - now` would grow. The remaining time is clamped to `endsAt - startedAt`, the full cooldown.
+
+## States
+
+```text
+hydrating → idle ─trigger→ loading ─ok→ counting → ready ─trigger→ loading …
+                              └─throws→ error   (retry right away, no attempt counted)
+                    counting with attempt = maxAttempts → exhausted
+```
+
+<Callout tone="warn">
+  The client state only improves the experience. Always enforce the limit on the server too.
+</Callout>

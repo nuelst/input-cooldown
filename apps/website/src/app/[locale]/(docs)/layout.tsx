@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 
 import { DocsSidebar, PrevNext } from '@/components/docs-nav'
@@ -5,6 +6,7 @@ import { SiteFooter, SiteHeader } from '@/components/site-header'
 import { Toc } from '@/components/toc'
 
 export default function DocsLayout({ children }: { children: ReactNode }) {
+  const t = useTranslations('docs')
   return (
     <>
       <SiteHeader docs />
@@ -14,7 +16,7 @@ export default function DocsLayout({ children }: { children: ReactNode }) {
         </aside>
         <main className="docs-main">
           <details className="mobile-nav">
-            <summary>Menu</summary>
+            <summary>{t('menu')}</summary>
             <DocsSidebar />
           </details>
           <article className="prose">{children}</article>

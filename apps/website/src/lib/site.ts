@@ -1,13 +1,13 @@
 export const site = {
   name: 'input-cooldown',
-  description: 'A headless, drift-free resend button for React.',
   github: 'https://github.com/nuelst/input-cooldown',
   npm: 'https://www.npmjs.com/package/input-cooldown',
 }
 
+/** `title` is a key in the "nav" messages namespace. */
 export interface NavItem {
   title: string
-  href: string
+  slug: string
 }
 export interface NavGroup {
   title: string
@@ -16,29 +16,30 @@ export interface NavGroup {
 
 export const docsNav: NavGroup[] = [
   {
-    title: 'Basics',
+    title: 'basics',
     items: [
-      { title: 'Getting Started', href: '/getting-started/' },
-      { title: 'How it works', href: '/how-it-works/' },
+      { title: 'gettingStarted', slug: 'getting-started' },
+      { title: 'howItWorks', slug: 'how-it-works' },
     ],
   },
   {
-    title: 'API',
+    title: 'api',
     items: [
-      { title: 'useCooldown()', href: '/use-cooldown/' },
-      { title: 'Components', href: '/components/' },
-      { title: 'Core & storage', href: '/core/' },
+      { title: 'useCooldown', slug: 'use-cooldown' },
+      { title: 'components', slug: 'components' },
+      { title: 'core', slug: 'core' },
     ],
   },
   {
-    title: 'Guides',
+    title: 'guides',
     items: [
-      { title: 'Server-driven cooldown', href: '/guides/server/' },
-      { title: 'Styling', href: '/guides/styling/' },
-      { title: 'Accessibility', href: '/guides/accessibility/' },
-      { title: 'SSR & Next.js', href: '/guides/ssr/' },
+      { title: 'server', slug: 'guides/server' },
+      { title: 'styling', slug: 'guides/styling' },
+      { title: 'accessibility', slug: 'guides/accessibility' },
+      { title: 'ssr', slug: 'guides/ssr' },
     ],
   },
 ]
 
 export const flatNav = docsNav.flatMap(g => g.items)
+export const docSlugs = flatNav.map(i => i.slug)

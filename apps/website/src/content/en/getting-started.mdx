@@ -1,0 +1,81 @@
+export const meta = {
+  title: 'Getting Started',
+  lead: 'input-cooldown is a headless resend button for React. It persists, syncs across tabs and lets the server decide how long to wait.',
+}
+
+## Installation
+
+```bash title="Terminal"
+npm install input-cooldown
+```
+
+React 18 or newer. No other dependencies.
+
+## Render a cooldown
+
+`Cooldown.Root` holds the state. `Cooldown.Trigger` is a native button that calls `onResend` and then starts the countdown.
+
+```tsx title="resend-code.tsx"
+import { Cooldown } from 'input-cooldown'
+
+export function ResendCode() {
+  return (
+    <Cooldown.Root storageKey="otp:signup" duration={30} onResend={sendCode}>
+      <Cooldown.Trigger>
+        {cd =>
+          cd.status === 'counting'
+            ? <>Resend in <Cooldown.Value /></>
+            : 'Resend code'
+        }
+      </Cooldown.Trigger>
+      <Cooldown.Announcer />
+    </Cooldown.Root>
+  )
+}
+```
+
+<Callout>
+  `storageKey` identifies the cooldown. Include the recipient, such as `` `otp:${email}` ``, so changing the email starts fresh.
+</Callout>
+
+## With input-otp
+
+On a verify page the first code was already sent before the page opened. Use `autoStart` so the countdown starts right away.
+
+```tsx title="verify.tsx"
+import { OTPInput } from 'input-otp'
+import { Cooldown } from 'input-cooldown'
+
+export function Verify({ email }: { email: string }) {
+  return (
+    <form>
+      <OTPInput maxLength={6} render={/* your slots */} />
+
+      <Cooldown.Root
+        storageKey={`otp:${email}`}
+        duration={[30, 60, 120]}
+        maxAttempts={5}
+        autoStart
+        onResend={() => api.resend(email)}
+      >
+        <Cooldown.Trigger>
+          {cd => (cd.status === 'counting' ? <>Resend in <Cooldown.Value /></> : 'Resend code')}
+        </Cooldown.Trigger>
+        <Cooldown.Announcer />
+      </Cooldown.Root>
+    </form>
+  )
+}
+```
+
+## Use the hook
+
+Need the state outside the button, for example to disable a form? Create it with [useCooldown()](/use-cooldown) and pass it down.
+
+```tsx
+const cooldown = useCooldown({ storageKey: 'otp', onResend: sendCode })
+
+<Cooldown.Root cooldown={cooldown}>
+  <Cooldown.Trigger>Resend</Cooldown.Trigger>
+</Cooldown.Root>
+```
