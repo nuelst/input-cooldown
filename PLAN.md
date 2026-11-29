@@ -9,7 +9,7 @@ Tags: **[S]** small (an hour or two), **[M]** medium (a day), **[L]** large.
 
 ## 1. Housekeeping (do first)
 
-- [ ] **One language for the repo's Markdown: English.** **[S]**
+- [x] **One language for the repo's Markdown: English.** **[S]**
   The README, code comments and commits are already in English, but
   `docs/design.md` is in Portuguese.
   - Translate `docs/design.md`.
@@ -17,10 +17,10 @@ Tags: **[S]** small (an hour or two), **[M]** medium (a day), **[L]** large.
   - The site content (`apps/website/src/content/<locale>/*.mdx` and
     `messages/*.json`) stays translated on purpose. That is the product, not
     repo docs.
-- [ ] **Link the docs site.** Put https://input-cooldown.vercel.app in the
+- [x] **Link the docs site.** Put https://input-cooldown.vercel.app in the
   README and in the package `homepage` (today it points to the GitHub
   README). **[S]**
-- [ ] **Favicon and Open Graph image.** `/favicon.ico` returns 404 today.
+- [x] **Favicon and Open Graph image.** `/favicon.ico` returns 404 today.
   Reuse the logo mark and the pixel wordmark. **[S]**
 - [ ] **Clean up merged local branches** (`feat/i18n`, then
   `feat/redesign` once it's merged). **[S]**
