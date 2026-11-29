@@ -91,8 +91,10 @@ hydrating → idle ──trigger──▶ loading ──ok──▶ counting ─
   weeks later would start at step 3 of the backoff.
 
 ### 3.7 Changed system clock
-If `now < startedAt`, meaning the user moved the clock back, the remaining
-time is capped at `endsAt - startedAt` instead of growing.
+If `now < startedAt`, meaning the clock moved back (by hand or an NTP
+correction), the remaining time is capped at `endsAt - startedAt` instead of
+growing. The store then rebases the persisted state to start from `now`, so
+the countdown keeps going instead of freezing until the clock catches up.
 
 ### 3.8 Accessibility
 - The button uses `aria-disabled` instead of `disabled`, so it stays
