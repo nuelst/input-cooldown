@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import type { ReactNode } from 'react'
 
 import { Code, highlightVariants } from '@/components/code'
-import { CtaWordmark, Hero } from '@/components/demos/hero-demo'
+import { Hero } from '@/components/demos/hero-demo'
 import { IntervalCompare } from '@/components/demos/interval-compare'
 import {
   AccessibleDemo,
@@ -13,6 +13,7 @@ import {
   StylingDemo,
   SyncDemo,
 } from '@/components/demos/section-demos'
+import { FeatureTabs } from '@/components/feature-tabs'
 import { GithubIcon } from '@/components/icons'
 import { InstallCommand } from '@/components/install-command'
 import { Reveal } from '@/components/reveal'
@@ -124,7 +125,7 @@ const progress = (Date.now() - startedAt) / (endsAt - startedAt)`,
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-6xl sm:border-x sm:border-line">
+      <main className="mx-auto max-w-6xl">
         <Hero
           intro={
             <>
@@ -155,7 +156,7 @@ const progress = (Date.now() - startedAt) / (endsAt - startedAt)`,
         />
 
         {/* Usage */}
-        <section className="grid gap-8 border-t border-line px-5 py-16 sm:px-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12 lg:py-20">
+        <section className="grid gap-8 px-5 py-20 sm:px-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12 lg:py-28">
           <Reveal>
             <p className="font-mono text-[12px] text-faint">{t('usageEyebrow')}</p>
             <h2 className="mt-3 text-[28px] leading-tight font-semibold tracking-[-0.03em] text-fg">
@@ -169,40 +170,28 @@ const progress = (Date.now() - startedAt) / (endsAt - startedAt)`,
         </section>
 
         {/* Features */}
-        <section className="border-t border-line">
-          <Reveal className="px-5 pt-16 pb-10 sm:px-10 lg:pt-20">
+        <section className="px-5 py-20 sm:px-10 lg:py-28">
+          <Reveal>
             <p className="font-mono text-[12px] text-faint">{t('featuresEyebrow')}</p>
             <h2 className="mt-3 max-w-[560px] text-[32px] leading-[1.1] font-semibold tracking-[-0.035em] text-balance text-fg sm:text-[40px]">
               {t('featuresTitle')}
             </h2>
           </Reveal>
-          {features.map((f, i) => (
-            <div
-              key={f.key}
-              className="grid border-t border-line lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
-            >
-              <Reveal className="px-5 pt-10 sm:px-10 lg:py-12">
-                <div className="lg:sticky lg:top-24">
-                  <span className="font-mono text-[12px] text-faint tabular-nums">
-                    {String(i + 1).padStart(2, '0')}
-                  </span>
-                  <h3 className="mt-3 text-[22px] font-semibold tracking-[-0.02em] text-fg">
-                    {t(f.key)}
-                  </h3>
-                  <p className="mt-2 max-w-[380px] text-[15px] leading-relaxed text-muted">
-                    {t.rich(`${f.key}Text`, rich)}
-                  </p>
-                </div>
-              </Reveal>
-              <Reveal delay={0.05} className="min-w-0 px-5 pt-6 pb-10 sm:px-10 lg:border-l lg:border-line lg:py-12">
-                {f.demo}
-              </Reveal>
-            </div>
-          ))}
+          <Reveal delay={0.05} className="mt-10">
+            <FeatureTabs
+              label={t('featuresEyebrow')}
+              items={features.map(f => ({
+                key: f.key,
+                title: t(f.key),
+                text: t.rich(`${f.key}Text`, rich),
+                demo: f.demo,
+              }))}
+            />
+          </Reveal>
         </section>
 
         {/* Why not a setInterval */}
-        <section className="grid gap-10 border-t border-line px-5 py-16 sm:px-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12 lg:py-20">
+        <section className="grid gap-10 px-5 py-20 sm:px-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12 lg:py-28">
           <Reveal>
             <p className="font-mono text-[12px] text-faint">{t('whyEyebrow')}</p>
             <h2 className="mt-3 text-[28px] leading-tight font-semibold tracking-[-0.03em] text-fg">
@@ -231,29 +220,34 @@ const progress = (Date.now() - startedAt) / (endsAt - startedAt)`,
         </section>
 
         {/* Closing call to action */}
-        <section className="relative overflow-hidden border-t border-line px-5 pt-20 sm:px-10">
-          <Reveal className="relative z-10 text-center">
-            <h2 className="text-[36px] leading-tight font-semibold tracking-[-0.04em] text-balance text-fg sm:text-[44px]">
-              {t('ctaTitle')}
-            </h2>
-            <p className="mt-3 text-[15px] text-muted">{t('ctaText')}</p>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <Link href="/getting-started" className={primary}>
-                {t('getStarted')}
-                <ArrowRight className="size-3.5" aria-hidden />
-              </Link>
-              <a href={site.github} target="_blank" rel="noreferrer" className={secondary}>
-                <GithubIcon className="size-4" />
-                GitHub
-              </a>
-              <a href={site.npm} target="_blank" rel="noreferrer" className={secondary}>
-                npm
-              </a>
+        <section className="px-5 pt-8 pb-24 sm:px-10">
+          <Reveal className="relative overflow-hidden rounded-3xl border border-line bg-subtle/50 px-6 py-16 text-center sm:py-20">
+            <div
+              aria-hidden
+              className="dot-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]"
+            />
+            <div className="relative">
+              <h2 className="mx-auto max-w-[620px] text-[32px] leading-[1.1] font-semibold tracking-[-0.04em] text-balance text-fg sm:text-[42px]">
+                {t('ctaTitle')}
+              </h2>
+              <p className="mx-auto mt-4 max-w-[460px] text-[15px] leading-relaxed text-pretty text-muted">
+                {t('ctaText')}
+              </p>
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                <Link href="/getting-started" className={primary}>
+                  {t('getStarted')}
+                  <ArrowRight className="size-3.5" aria-hidden />
+                </Link>
+                <a href={site.github} target="_blank" rel="noreferrer" className={`${secondary} bg-bg`}>
+                  <GithubIcon className="size-4" />
+                  GitHub
+                </a>
+                <a href={site.npm} target="_blank" rel="noreferrer" className={`${secondary} bg-bg`}>
+                  npm
+                </a>
+              </div>
             </div>
           </Reveal>
-          <div className="mt-16 -mb-[3%] [mask-image:linear-gradient(to_bottom,black_40%,transparent)]">
-            <CtaWordmark />
-          </div>
         </section>
       </main>
       <SiteFooter />

@@ -51,9 +51,9 @@
     "title": "Un bouton de renvoi qui garde le temps.",
     "subtitle": "Headless et sans dérive. Il survit aux rechargements, reste synchronisé entre les onglets et attend exactement le temps demandé par votre serveur.",
     "getStarted": "Commencer",
-    "liveTitle": "// le cooldown, en direct",
+    "liveTitle": "Ce que le trigger affiche en ce moment",
     "wordmarkLabel": "Renvoyer le code (démo)",
-    "wordmarkHint": "// le logo est le même cooldown. Quand il est épuisé, cliquez dessus.",
+    "wordmarkHint": "Le logo ci-dessus est le même cooldown. Quand il est épuisé, cliquez dessus.",
     "usageEyebrow": "Utilisation",
     "usage": "Enveloppez votre bouton de renvoi",
     "usageText": "Le compte à rebours persiste entre les rechargements, se synchronise entre les onglets et ne dérive jamais. Stylisez-le comme vous voulez.",
@@ -78,8 +78,8 @@
     "whySsr": "<strong>SSR.</strong> Un statut <code>hydrating</code> garde le HTML du serveur identique à celui du client.",
     "whyA11y": "<strong>Lecteurs d'écran.</strong> Les changements de statut sont annoncés une fois, pas chaque seconde.",
     "howItWorks": "Fonctionnement",
-    "ctaTitle": "Votre dernier bouton de renvoi.",
-    "ctaText": "Licence MIT. Zéro dépendance. React 18 ou plus récent."
+    "ctaTitle": "Fini les minuteurs remis à zéro par F5.",
+    "ctaText": "Installez-le, branchez onResend et laissez le serveur donner le rythme. Licence MIT, zéro dépendance."
   },
   "demo": {
     "heroLabel": "Saisissez le code envoyé à {email}",

@@ -1,6 +1,7 @@
 'use client'
 
-import { Cooldown, formatRemaining, useCooldown, type CooldownApi } from 'input-cooldown'
+import { Cooldown, useCooldown, type CooldownApi } from 'input-cooldown'
+import { motion } from 'motion/react'
 import { OTPInput, type SlotProps } from 'input-otp'
 import { useTranslations } from 'next-intl'
 import { useState, type ReactNode } from 'react'
@@ -37,9 +38,9 @@ export function Hero({ intro }: { intro: ReactNode }) {
           <HeroDemo cooldown={cooldown} />
         </Reveal>
       </section>
-      <section className="border-t border-line px-5 pt-10 pb-8 sm:px-10">
+      <section className="px-5 pt-4 pb-8 sm:px-10">
         <PixelWordmark cd={cooldown} label={t('wordmarkLabel')} />
-        <p className="mt-6 font-mono text-[12px] text-faint">{t('wordmarkHint')}</p>
+        <p className="mt-6 text-center text-[13px] text-faint">{t('wordmarkHint')}</p>
       </section>
     </>
   )
@@ -82,19 +83,10 @@ function HeroDemo({ cooldown }: { cooldown: CooldownApi }) {
         <StatusPill status={cooldown.status} />
       </div>
 
-      <dl className="mt-6 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 border-t border-dashed border-line pt-5 font-mono text-[12px]">
-        <dt className="col-span-2 mb-1 text-faint">{tl('liveTitle')}</dt>
-        <dt className="text-faint">status</dt>
-        <dd className="text-fg">{cooldown.status}</dd>
-        <dt className="text-faint">remaining</dt>
-        <dd className="text-fg tabular-nums">
-          {cooldown.status === 'counting' ? formatRemaining(cooldown.remaining) : '—'}
-        </dd>
-        <dt className="text-faint">attempt</dt>
-        <dd className="text-fg tabular-nums">
-          {cooldown.attempt} / {(cooldown.attemptsLeft ?? 0) + cooldown.attempt}
-        </dd>
-      </dl>
+      <div className="mt-6 border-t border-dashed border-line pt-5">
+        <p className="text-[12px] text-faint">{tl('liveTitle')}</p>
+        <LiveAttributes cd={cooldown} />
+      </div>
 
       <p className="mt-5 text-[12.5px] leading-relaxed text-faint">
         {t('hint')}{' '}
@@ -115,9 +107,39 @@ function Slot({ char, isActive, hasFakeCaret }: SlotProps) {
   )
 }
 
-/** The same cooldown again at the end of the page: both stay in sync through `storageKey`. */
-export function CtaWordmark() {
-  const t = useTranslations('landing')
-  const cooldown = useHeroCooldown()
-  return <PixelWordmark cd={cooldown} label={t('wordmarkLabel')} />
+
+/** The attributes <Cooldown.Trigger> puts on the button, live. */
+function LiveAttributes({ cd }: { cd: CooldownApi }) {
+  const attrs: [string, string | undefined][] = [
+    ['data-state', cd.status],
+    ['data-remaining', cd.status === 'counting' ? String(cd.remaining) : undefined],
+    ['aria-disabled', cd.canResend ? undefined : 'true'],
+    ['aria-busy', cd.status === 'loading' ? 'true' : undefined],
+  ]
+  return (
+    <pre className="mt-2 overflow-x-auto font-mono text-[12px] leading-6 text-faint">
+      <span>{'<button'}</span>
+      {attrs.map(([name, value]) => (
+        <span key={name} className="block pl-4">
+          {value === undefined ? (
+            <span className="line-through opacity-40">{name}</span>
+          ) : (
+            <>
+              <span className="text-muted">{name}</span>=
+              <motion.span
+                key={value}
+                initial={{ opacity: 0.3 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.25 }}
+                className="text-fg"
+              >
+                &quot;{value}&quot;
+              </motion.span>
+            </>
+          )}
+        </span>
+      ))}
+      <span>{'>'}</span>
+    </pre>
+  )
 }

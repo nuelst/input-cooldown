@@ -51,9 +51,9 @@
     "title": "Un botón de reenvío que lleva bien la cuenta.",
     "subtitle": "Headless y sin desfase. Sobrevive a las recargas, se mantiene sincronizado entre pestañas y espera exactamente lo que diga tu servidor.",
     "getStarted": "Empezar",
-    "liveTitle": "// el cooldown, en vivo",
+    "liveTitle": "Lo que el trigger renderiza ahora mismo",
     "wordmarkLabel": "Reenviar código (demo)",
-    "wordmarkHint": "// el logotipo es el mismo cooldown. Cuando se agote, haz clic en él.",
+    "wordmarkHint": "El logotipo de arriba es el mismo cooldown. Cuando se agote, haz clic en él.",
     "usageEyebrow": "Uso",
     "usage": "Envuelve tu botón de reenvío",
     "usageText": "La cuenta atrás persiste entre recargas, se sincroniza entre pestañas y nunca se desfasa. Dale el estilo que quieras.",
@@ -78,8 +78,8 @@
     "whySsr": "<strong>SSR.</strong> Un estado <code>hydrating</code> mantiene igual el HTML del servidor y el del cliente.",
     "whyA11y": "<strong>Lectores de pantalla.</strong> Los cambios de estado se anuncian una vez, no cada segundo.",
     "howItWorks": "Cómo funciona",
-    "ctaTitle": "Tu último botón de reenvío.",
-    "ctaText": "Licencia MIT. Cero dependencias. React 18 o posterior."
+    "ctaTitle": "Basta de temporizadores que se reinician con F5.",
+    "ctaText": "Instálalo, conecta onResend y deja que el servidor marque el ritmo. Licencia MIT, cero dependencias."
   },
   "demo": {
     "heroLabel": "Introduce el código enviado a {email}",

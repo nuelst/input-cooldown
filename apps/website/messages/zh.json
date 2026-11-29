@@ -51,9 +51,9 @@
     "title": "一个守时的重新发送按钮。",
     "subtitle": "无样式、无漂移。刷新后依然有效，多个标签页保持同步，并且严格按照服务器要求的时间等待。",
     "getStarted": "开始使用",
-    "liveTitle": "// 实时冷却状态",
+    "liveTitle": "触发按钮此刻渲染的内容",
     "wordmarkLabel": "重新发送验证码（演示）",
-    "wordmarkHint": "// 这个标志就是同一个冷却。倒计时结束后，点击它。",
+    "wordmarkHint": "上面的标志就是同一个冷却。倒计时结束后，点击它。",
     "usageEyebrow": "用法",
     "usage": "包裹你的重新发送按钮",
     "usageText": "倒计时在刷新后保留，在标签页之间同步，并且永不漂移。样式完全由你决定。",
@@ -78,8 +78,8 @@
     "whySsr": "<strong>SSR。</strong><code>hydrating</code> 状态让服务器和客户端的 HTML 保持一致。",
     "whyA11y": "<strong>屏幕阅读器。</strong>状态变化只播报一次，而不是每秒播报。",
     "howItWorks": "工作原理",
-    "ctaTitle": "你的最后一个重新发送按钮。",
-    "ctaText": "MIT 许可。零依赖。React 18 或更高版本。"
+    "ctaTitle": "别再让 F5 重置你的计时器。",
+    "ctaText": "安装它，接上 onResend，让服务器决定节奏。MIT 许可，零依赖。"
   },
   "demo": {
     "heroLabel": "请输入发送到 {email} 的验证码",
