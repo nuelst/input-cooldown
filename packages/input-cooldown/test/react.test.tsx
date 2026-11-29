@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import * as React from 'react'
+import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 
 import { Cooldown, createMemoryStorage, useCooldown } from '../src'
@@ -63,6 +64,66 @@ describe('React adapter', () => {
       return <span>{cd.status}</span>
     }
     expect(renderToString(<Server />)).toContain('hydrating')
+  })
+
+  it('SSR markup: hydrating, blocked and silent, then hydrates without mismatch', async () => {
+    const storage = createMemoryStorage()
+    // Already counting in the browser (e.g. after a reload)
+    storage.set('otp', { startedAt: 1_000_000, endsAt: 1_000_000 + 5_000, attempt: 1 })
+
+    const html = renderToString(<Example storage={storage} />)
+    const container = document.createElement('div')
+    container.innerHTML = html
+    const button = container.querySelector('button')!
+    expect(button.getAttribute('data-state')).toBe('hydrating')
+    expect(button.getAttribute('aria-disabled')).toBe('true')
+    expect(button.hasAttribute('data-remaining')).toBe(false)
+    const status = container.querySelector('[role="status"]')!
+    expect(status.getAttribute('aria-live')).toBe('polite')
+    expect(status.textContent).toBe('')
+
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
+    document.body.appendChild(container)
+    const recoverable = vi.fn()
+    let root!: ReturnType<typeof hydrateRoot>
+    await act(async () => {
+      root = hydrateRoot(container, <Example storage={storage} />, {
+        onRecoverableError: recoverable,
+      })
+    })
+    expect(recoverable).not.toHaveBeenCalled()
+    expect(errors).not.toHaveBeenCalled()
+    // After hydration the real state shows up
+    expect(button.getAttribute('data-state')).toBe('counting')
+    expect(button.getAttribute('data-remaining')).toBe('5')
+    act(() => root.unmount())
+    container.remove()
+  })
+
+  it('two useCooldown with autoStart and the same key run one countdown', () => {
+    const storage = createMemoryStorage()
+    function Twice() {
+      const a = useCooldown({ storageKey: 'auto', storage, duration: 9, autoStart: true })
+      const b = useCooldown({ storageKey: 'auto', storage, duration: 9, autoStart: true })
+      return (
+        <>
+          <span data-testid="a">{`${a.status}:${a.remaining}:${a.attempt}:${a.endsAt}`}</span>
+          <span data-testid="b">{`${b.status}:${b.remaining}:${b.attempt}:${b.endsAt}`}</span>
+        </>
+      )
+    }
+    render(
+      <React.StrictMode>
+        <Twice />
+      </React.StrictMode>,
+    )
+    const a = screen.getByTestId('a').textContent
+    expect(a).toBe(`counting:9:1:${1_000_000 + 9_000}`)
+    expect(screen.getByTestId('b').textContent).toBe(a)
+
+    act(() => vi.advanceTimersByTime(9_000))
+    expect(screen.getByTestId('a').textContent).toMatch(/^ready:0:1:/)
+    expect(screen.getByTestId('b').textContent).toMatch(/^ready:0:1:/)
   })
 
   it('shares an external store through the cooldown prop', () => {

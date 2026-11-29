@@ -1,4 +1,4 @@
-import { createLocalStorage, createMemoryStorage } from '../src/core'
+import { createCooldownStore, createLocalStorage, createMemoryStorage } from '../src/core'
 
 const value = { startedAt: 1, endsAt: 2, attempt: 1 }
 
@@ -52,5 +52,45 @@ describe('storage', () => {
     s.subscribe!('k', cb)
     s.set('k', value)
     expect(cb).toHaveBeenCalledTimes(1)
+  })
+
+  describe('private mode: touching window.localStorage throws', () => {
+    const original = Object.getOwnPropertyDescriptor(window, 'localStorage')!
+    beforeEach(() => {
+      vi.useFakeTimers()
+      vi.setSystemTime(1_000_000)
+      Object.defineProperty(window, 'localStorage', {
+        configurable: true,
+        get() {
+          throw new DOMException('The operation is insecure.', 'SecurityError')
+        },
+      })
+    })
+    afterEach(() => {
+      Object.defineProperty(window, 'localStorage', original)
+      vi.useRealTimers()
+    })
+
+    it('the whole flow still works, in memory', async () => {
+      const storage = createLocalStorage('t:')
+      const onResend = vi.fn()
+      const store = createCooldownStore({ storageKey: 'k', storage, duration: 3, onResend })
+      store.subscribe(() => {})
+      expect(store.getSnapshot().status).toBe('idle')
+
+      expect(await store.trigger()).toBe(true)
+      expect(store.getSnapshot()).toMatchObject({ status: 'counting', remaining: 3 })
+      vi.advanceTimersByTime(3_000)
+      expect(store.getSnapshot()).toMatchObject({ status: 'ready', attempt: 1 })
+    })
+
+    it('stores with the same key on the page stay in sync', () => {
+      const storage = createLocalStorage('t:')
+      const a = createCooldownStore({ storageKey: 'k', storage, duration: 5 })
+      const b = createCooldownStore({ storageKey: 'k', storage, duration: 5 })
+      b.subscribe(() => {})
+      a.start()
+      expect(b.getSnapshot()).toMatchObject({ status: 'counting', remaining: 5 })
+    })
   })
 })
