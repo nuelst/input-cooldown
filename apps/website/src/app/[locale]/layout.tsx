@@ -7,7 +7,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import type { ReactNode } from 'react'
 
 import { themeScript } from '@/components/theme-toggle'
-import { htmlLang, routing } from '@/i18n/routing'
+import { htmlLang, type Locale, routing } from '@/i18n/routing'
 import { alternates } from '@/lib/alternates'
 import { site } from '@/lib/site'
 
@@ -23,9 +23,12 @@ export async function generateMetadata({ params }: Omit<Props, 'children'>): Pro
   const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'meta' })
   return {
+    metadataBase: new URL(site.url),
     title: { default: t('title'), template: `%s | ${site.name}` },
     description: t('description'),
     alternates: alternates(locale, '/'),
+    openGraph: { type: 'website', siteName: site.name, locale: htmlLang[locale as Locale] },
+    twitter: { card: 'summary_large_image' },
   }
 }
 
