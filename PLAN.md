@@ -27,16 +27,16 @@ Tags: **[S]** small (an hour or two), **[M]** medium (a day), **[L]** large.
 
 ## 2. Release & quality
 
-- [ ] **CI on GitHub Actions:** install, type-check, test and build the
+- [x] **CI on GitHub Actions:** install, type-check, test and build the
   library and the site on every PR. **[S]**
-- [ ] **npm Trusted Publishing** from a workflow on tag or release. This
+- [x] **npm Trusted Publishing** from a workflow on tag or release. This
   replaces personal tokens, so we never paste one again, and publishes with
   provenance. **[S]**
-- [ ] **Changesets** for versioning and a `CHANGELOG.md`. **[S]**
-- [ ] **Package checks:** `publint` and `@arethetypeswrong/cli` for the
+- [x] **Changesets** for versioning and a `CHANGELOG.md`. **[S]**
+- [x] **Package checks:** `publint` and `@arethetypeswrong/cli` for the
   `exports` map and types (cjs/esm), and `size-limit` to keep the bundle small
   and show its size in the README. **[S]**
-- [ ] **More tests:**
+- [x] **More tests:**
   - SSR markup with `renderToString`;
   - two stores with the same `storageKey`, both using `autoStart`;
   - a clock that moves backwards;
@@ -44,11 +44,20 @@ Tags: **[S]** small (an hour or two), **[M]** medium (a day), **[L]** large.
 - [ ] **Native review of translations:** fr, es and zh were written without a
   native speaker. Also decide whether pt-BR is worth adding next to
   pt-PT. **[M]**
+  - Done: a non-native review pass (fr, es, zh messages). Still open: native
+    reviewers, through one "Native review" issue per language.
+  - pt-BR: on hold until someone asks for it.
 
 ## 3. The component
 
 Keep the API small. Add things only when a real use case asks for them.
 
+- [ ] **One copy of the core in the bundle.** `tsup` builds `index` and
+  `core` separately, so `dist/index.js` has its own copy of the core. An app
+  that imports both `input-cooldown` and `input-cooldown/core` gets two
+  `getDefaultStorage()` singletons, and same-key stores on the page don't
+  sync across the two imports. Build both entries in one `tsup` config with
+  `splitting: true`, and add a test for it. **[S]**
 - [ ] **`asChild` on `Cooldown.Trigger`**, to compose with any design-system
   button (Radix Slot pattern). **[M]**
 - [ ] **`useCooldownProgress()`:** a smooth 0–1 progress value driven by
