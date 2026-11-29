@@ -5,6 +5,7 @@
   },
   "header": {
     "docs": "Docs",
+    "npm": "npm",
     "github": "GitHub",
     "language": "Langue",
     "theme": "Thème",
@@ -12,7 +13,10 @@
     "dark": "Sombre",
     "system": "Système"
   },
-  "footer": "Licence MIT. Inspiré par <link>input-otp</link>.",
+  "footer": {
+    "license": "Sous licence MIT. Créé par <author>nuelst</author>.",
+    "inspired": "Inspiré par <link>input-otp</link>."
+  },
   "nav": {
     "basics": "Bases",
     "api": "API",
@@ -43,12 +47,18 @@
     "copied": "Copié"
   },
   "landing": {
-    "tagline": "Un bouton de renvoi headless et sans dérive pour React.",
-    "companion": "Le compagnon d'<link>input-otp</link>.",
-    "documentation": "Documentation",
-    "installation": "Installation",
-    "usage": "Utilisation",
-    "usageText": "Enveloppez votre bouton de renvoi. Le compte à rebours résiste aux rechargements, se synchronise entre onglets et ne dérive jamais.",
+    "eyebrow": "Le compagnon d’input-otp",
+    "title": "Un bouton de renvoi qui garde le temps.",
+    "subtitle": "Headless et sans dérive. Il survit aux rechargements, reste synchronisé entre les onglets et attend exactement le temps demandé par votre serveur.",
+    "getStarted": "Commencer",
+    "liveTitle": "// le cooldown, en direct",
+    "wordmarkLabel": "Renvoyer le code (démo)",
+    "wordmarkHint": "// le logo est le même cooldown. Quand il est épuisé, cliquez dessus.",
+    "usageEyebrow": "Utilisation",
+    "usage": "Enveloppez votre bouton de renvoi",
+    "usageText": "Le compte à rebours persiste entre les rechargements, se synchronise entre les onglets et ne dérive jamais. Stylisez-le comme vous voulez.",
+    "featuresEyebrow": "Fonctionnalités",
+    "featuresTitle": "Petite API. Le plus dur est déjà fait.",
     "duration": "Durée",
     "durationText": "Passez un nombre de secondes, ou un tableau pour allonger l'attente à chaque tentative. Combinez-le avec <code>maxAttempts</code> pour arrêter après quelques envois.",
     "server": "Piloté par le serveur",
@@ -57,13 +67,19 @@
     "headlessText": "Aucun style fourni. Ciblez <code>data-state</code> et <code>aria-disabled</code>, ou construisez ce que vous voulez avec le hook.",
     "sync": "Synchronisé",
     "syncText": "Tous les cooldowns qui partagent le même <code>storageKey</code> partagent leur état sur la page et entre onglets.",
+    "a11y": "Accessible",
+    "a11yText": "Le bouton reste focalisable grâce à <code>aria-disabled</code>. Les lecteurs d’écran entendent les changements d’état, pas chaque seconde.",
+    "whyEyebrow": "Pourquoi",
     "why": "Pourquoi pas un setInterval ?",
+    "whyText": "Essayez la même chose sur les deux. Celui de gauche est le minuteur que la plupart d’entre nous écrivent d’abord.",
     "whyDrift": "<strong>Dérive.</strong> Les intervalles prennent du retard et sont bridés dans les onglets en arrière-plan. input-cooldown stocke un <code>endsAt</code> absolu.",
     "whyReloads": "<strong>Rechargements.</strong> Un rafraîchissement remet la plupart des minuteurs à zéro et permet de cliquer sans fin. Celui-ci est persisté.",
     "whyHidden": "<strong>Onglets masqués.</strong> Le temps continue de s'écouler, comme sur le serveur, mais rien n'est re-rendu.",
     "whySsr": "<strong>SSR.</strong> Un statut <code>hydrating</code> garde le HTML du serveur identique à celui du client.",
     "whyA11y": "<strong>Lecteurs d'écran.</strong> Les changements de statut sont annoncés une fois, pas chaque seconde.",
-    "howItWorks": "Fonctionnement"
+    "howItWorks": "Fonctionnement",
+    "ctaTitle": "Votre dernier bouton de renvoi.",
+    "ctaText": "Licence MIT. Zéro dépendance. React 18 ou plus récent."
   },
   "demo": {
     "heroLabel": "Saisissez le code envoyé à {email}",
@@ -89,7 +105,18 @@
     "ring": "Anneau de progression",
     "syncNote": "Deux composants, un seul <code>storageKey</code>. Cliquez sur l'un ou l'autre. Cela marche aussi entre onglets.",
     "loginForm": "Formulaire de connexion",
-    "settingsPage": "Page des paramètres"
+    "settingsPage": "Page des paramètres",
+    "a11yHeard": "Ce qu’entend un lecteur d’écran",
+    "a11yEmpty": "Rien pour l’instant. Appuyez sur le bouton.",
+    "hideTab": "Masquer l’onglet 20 s",
+    "reload": "Recharger",
+    "secondTab": "Ouvrir un 2e onglet",
+    "restart": "Recommencer",
+    "inSecondTab": "2e onglet",
+    "simulated": "Simulé. Les deux ont démarré à 30 secondes.",
+    "noteHide": "Les onglets en arrière-plan ralentissent les minuteurs : l’intervalle s’est déclenché une fois en 20 secondes.",
+    "noteReload": "Un rechargement relance l’intervalle de zéro.",
+    "noteTab": "L’intervalle vit dans un seul onglet. L’autre laisse l’utilisateur renvoyer."
   },
   "announcer": {
     "counting": "Vous pourrez demander un nouveau code dans {seconds} secondes.",

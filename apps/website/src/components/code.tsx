@@ -1,3 +1,5 @@
+import { FileCode2, Terminal } from 'lucide-react'
+
 import { highlight } from '@/lib/highlight'
 
 import { CopyButton } from './copy-button'
@@ -15,7 +17,16 @@ export async function Code({
   const html = await highlight(code, lang)
   return (
     <figure className="code">
-      {title && <figcaption className="code-title">{title}</figcaption>}
+      {title && (
+        <figcaption className="code-title">
+          {lang === 'bash' || lang === 'sh' ? (
+            <Terminal className="size-3.5" aria-hidden />
+          ) : (
+            <FileCode2 className="size-3.5" aria-hidden />
+          )}
+          {title}
+        </figcaption>
+      )}
       <div className="code-body">
         <div dangerouslySetInnerHTML={{ __html: html }} />
         <CopyButton value={code.trim()} />

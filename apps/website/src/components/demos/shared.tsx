@@ -8,6 +8,9 @@ import {
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 
+import { Segmented } from '@/components/segmented'
+import { cn } from '@/lib/utils'
+
 export type ServerMode = 'ok' | '429' | 'error'
 
 /** Fake API: waits, then succeeds, rate-limits or fails. */
@@ -18,7 +21,7 @@ export async function fakeSend(mode: ServerMode = 'ok', retryAfter = 20) {
   return undefined
 }
 
-/** Option chips + live preview + code that follows the selected option. */
+/** Options + live preview + code that follows the selected option. */
 export function Demo<K extends string>({
   options,
   value,
@@ -35,25 +38,26 @@ export function Demo<K extends string>({
   label: string
 }) {
   return (
-    <div className="demo">
-      <div className="chips" role="radiogroup" aria-label={label}>
-        {options.map(o => (
-          <button
-            key={o.value}
-            type="button"
-            role="radio"
-            aria-checked={value === o.value}
-            className="chip"
-            onClick={() => onChange(o.value)}
-          >
-            {o.label}
-          </button>
-        ))}
-      </div>
-      <div className="demo-preview">{children}</div>
-      <div className="code">
+    <div className="grid gap-3">
+      <Segmented label={label} options={options} value={value} onChange={onChange} />
+      <Preview>{children}</Preview>
+      <div className="code !my-0">
         <div className="code-body" dangerouslySetInnerHTML={{ __html: code[value] }} />
       </div>
+    </div>
+  )
+}
+
+/** The stage where a demo runs. */
+export function Preview({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <div
+      className={cn(
+        'dot-grid flex min-h-36 flex-wrap items-center justify-center gap-4 rounded-xl border border-line bg-subtle/40 px-4 py-8',
+        className,
+      )}
+    >
+      {children}
     </div>
   )
 }

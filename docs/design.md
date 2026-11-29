@@ -149,15 +149,31 @@ apps/playground/                           Vite + input-otp + servidor fake com 
 apps/website/                              site de docs (Next.js + next-intl, 5 idiomas)
 ```
 
-O site segue a arquitetura de informação do Sonner e do input-otp:
-- **Landing** (`/`): hero com demo ao vivo (input-otp + reenvio persistido),
-  instalação, uso e uma demo por recurso (Duration, Server-driven, Headless,
-  In sync), cada uma com chips de opções e código que acompanha a escolha.
-  Fecha com "Why not a setInterval?".
-- **Docs**: sidebar agrupada (Basics / API / Guides), sumário "On this page"
-  à direita, navegação anterior/próxima e seletor de tema light/system/dark.
+O site segue a arquitetura de informação do Sonner e do input-otp, com um
+visual minimalista (Tailwind v4, motion, fontes Geist e Geist Mono):
+- **Landing** (`/`), num contentor com linhas laterais e secções separadas
+  por bordas finas:
+  - **Hero:** título, `npm install` com botão de copiar e uma demo ao vivo
+    (input-otp + reenvio persistido + leitura do estado).
+  - **Wordmark em pixels:** um canvas ligado ao mesmo cooldown da hero. Apaga-se
+    à medida que o tempo passa e, quando acaba, funciona como botão de reenvio.
+  - **Uso** e **features numeradas** (01–05), cada uma com a sua demo: Duration,
+    Server-driven, Headless, In sync e Accessible (mostra o que o leitor de ecrã
+    ouve).
+  - **"Why not a setInterval?"** com uma comparação simulada lado a lado.
+  - **CTA final**, com o wordmark sincronizado.
+- **Docs:**
+  - sidebar agrupada (Basics / API / Guides) com indicador animado;
+  - sumário "On this page" em régua (vindo do portfólio), com scroll spy;
+  - navegação anterior/próxima;
+  - seletor de tema light/system/dark;
+  - links para o npm e o GitHub no header e no footer.
 - O código é destacado no build com shiki (temas claro e escuro por variável
-  CSS), então não há JavaScript de highlight no cliente.
+  CSS), sem JavaScript de highlight no cliente.
+- Os tokens de cor são variáveis CSS (claro/escuro) mapeadas para o Tailwind
+  com `@theme inline`. As classes `.btn`, `.link-trigger` e `.slot` continuam a
+  ser CSS simples de propósito: as demos mostram como estilizar o componente
+  headless com `data-state` e `aria-disabled`.
 
 ### Internacionalização
 
@@ -184,5 +200,5 @@ O site segue a arquitetura de informação do Sonner e do input-otp:
 - `asChild` no Trigger, para compor com qualquer botão de design system.
 - Exemplo pronto para o shadcn/ui, que foi o canal de adoção do input-otp.
 - Shim para React 16.8/17.
-- Deploy do site (Vercel/Netlify, pasta `apps/website/out`) e publicação no npm. O nome `input-cooldown` estava
-  livre em 2026-11-28 (`use-cooldown` e `react-cooldown` já estão ocupados).
+- Site publicado em https://input-cooldown.vercel.app e pacote no npm
+  (`input-cooldown`, 0.1.0).

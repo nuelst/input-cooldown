@@ -5,6 +5,7 @@
   },
   "header": {
     "docs": "Docs",
+    "npm": "npm",
     "github": "GitHub",
     "language": "Idioma",
     "theme": "Tema",
@@ -12,7 +13,10 @@
     "dark": "Escuro",
     "system": "Sistema"
   },
-  "footer": "Licença MIT. Inspirado no <link>input-otp</link>.",
+  "footer": {
+    "license": "Licença MIT. Feito por <author>nuelst</author>.",
+    "inspired": "Inspirado no <link>input-otp</link>."
+  },
   "nav": {
     "basics": "Básico",
     "api": "API",
@@ -43,12 +47,18 @@
     "copied": "Copiado"
   },
   "landing": {
-    "tagline": "Um botão de reenvio headless e sem drift para React.",
-    "companion": "O complemento do <link>input-otp</link>.",
-    "documentation": "Documentação",
-    "installation": "Instalação",
-    "usage": "Utilização",
-    "usageText": "Envolva o seu botão de reenvio. A contagem sobrevive a recarregamentos, sincroniza entre separadores e nunca se desvia.",
+    "eyebrow": "O companheiro do input-otp",
+    "title": "Um botão de reenvio que não perde a conta.",
+    "subtitle": "Headless e sem drift. Sobrevive a recarregamentos, fica sincronizado entre separadores e espera exatamente o tempo que o servidor pedir.",
+    "getStarted": "Começar",
+    "liveTitle": "// o cooldown, ao vivo",
+    "wordmarkLabel": "Reenviar código (demo)",
+    "wordmarkHint": "// o logótipo é o mesmo cooldown. Quando acabar, clique nele.",
+    "usageEyebrow": "Utilização",
+    "usage": "Envolva o seu botão de reenvio",
+    "usageText": "A contagem persiste entre recarregamentos, sincroniza entre separadores e nunca deriva. Estilize como quiser.",
+    "featuresEyebrow": "Funcionalidades",
+    "featuresTitle": "API pequena. As partes difíceis resolvidas.",
     "duration": "Duração",
     "durationText": "Passe um número de segundos, ou um array para aumentar a espera a cada tentativa. Combine com <code>maxAttempts</code> para parar ao fim de alguns envios.",
     "server": "Definido pelo servidor",
@@ -57,13 +67,19 @@
     "headlessText": "Não traz estilos. Estilize com <code>data-state</code> e <code>aria-disabled</code>, ou construa o que quiser a partir do hook.",
     "sync": "Sincronizado",
     "syncText": "Todos os cooldowns com o mesmo <code>storageKey</code> partilham o estado na página e entre separadores.",
+    "a11y": "Acessível",
+    "a11yText": "O botão continua focável com <code>aria-disabled</code>. Os leitores de ecrã ouvem quando o estado muda, não a cada segundo.",
+    "whyEyebrow": "Porquê",
     "why": "Porque não um setInterval?",
+    "whyText": "Experimente o mesmo nos dois. O da esquerda é o temporizador que quase todos escrevemos primeiro.",
     "whyDrift": "<strong>Drift.</strong> Os intervalos atrasam-se e são limitados em separadores em segundo plano. O input-cooldown guarda um <code>endsAt</code> absoluto.",
     "whyReloads": "<strong>Recarregamentos.</strong> Um refresh reinicia a maioria dos temporizadores e deixa o utilizador carregar no botão sem parar. Este fica guardado.",
     "whyHidden": "<strong>Separadores ocultos.</strong> O tempo continua a contar, como no servidor, mas nada volta a renderizar.",
     "whySsr": "<strong>SSR.</strong> Um estado <code>hydrating</code> mantém o HTML do servidor igual ao do cliente.",
     "whyA11y": "<strong>Leitores de ecrã.</strong> As mudanças de estado são anunciadas uma vez, não a cada segundo.",
-    "howItWorks": "Como funciona"
+    "howItWorks": "Como funciona",
+    "ctaTitle": "O seu último botão de reenvio.",
+    "ctaText": "Licença MIT. Zero dependências. React 18 ou mais recente."
   },
   "demo": {
     "heroLabel": "Introduza o código enviado para {email}",
@@ -89,7 +105,18 @@
     "ring": "Anel de progresso",
     "syncNote": "Dois componentes, um <code>storageKey</code>. Clique em qualquer um. O mesmo acontece entre separadores do browser.",
     "loginForm": "Formulário de login",
-    "settingsPage": "Página de definições"
+    "settingsPage": "Página de definições",
+    "a11yHeard": "O que um leitor de ecrã ouve",
+    "a11yEmpty": "Nada ainda. Carregue no botão.",
+    "hideTab": "Esconder o separador 20s",
+    "reload": "Recarregar",
+    "secondTab": "Abrir um 2.º separador",
+    "restart": "Recomeçar",
+    "inSecondTab": "2.º separador",
+    "simulated": "Simulado. Ambos começaram nos 30 segundos.",
+    "noteHide": "Os separadores em segundo plano abrandam os temporizadores: o intervalo disparou uma vez em 20 segundos.",
+    "noteReload": "Um recarregamento recomeça o intervalo do zero.",
+    "noteTab": "O intervalo vive num só separador. O outro deixa o utilizador reenviar."
   },
   "announcer": {
     "counting": "Pode pedir um novo código dentro de {seconds} segundos.",
