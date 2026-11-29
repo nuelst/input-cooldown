@@ -50,4 +50,4 @@ pnpm build:website  # production build of the docs site
 ```
 
 Docs are available in English, Português, Español, Français and 中文.
-Design notes (pt-BR): [docs/design.md](https://github.com/nuelst/input-cooldown/blob/main/docs/design.md).
+Design notes: [docs/design.md](https://github.com/nuelst/input-cooldown/blob/main/docs/design.md).

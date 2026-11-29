@@ -1,127 +1,129 @@
-# input-cooldown: análise e design
+# input-cooldown: analysis and design
 
-O `input-cooldown` é um primitive headless para o botão de "reenviar código".
-Ele foi pensado como complemento do
-[`input-otp`](https://github.com/guilhermerodz/input-otp), de Guilherme Rodz.
+`input-cooldown` is a headless primitive for the "resend code" button. It is
+meant as a companion to
+[`input-otp`](https://github.com/guilhermerodz/input-otp), by Guilherme Rodz.
 
-## 1. O que faz o input-otp funcionar
+## 1. What makes input-otp work
 
-O pacote inteiro tem cerca de 840 linhas, e quase tudo está em `src/input.tsx`.
+The whole package is about 840 lines, and almost all of it is in
+`src/input.tsx`.
 
-| Característica | Como o input-otp faz | Como o input-cooldown faz |
+| Trait | How input-otp does it | How input-cooldown does it |
 |---|---|---|
-| Dependências | Nenhuma; o React é só peer dependency | Nenhuma; o React é peer dependency opcional (o core funciona sem React) |
-| Build | `tsup`, CJS + ESM, `'use client'` | Igual; o `'use client'` vai só no entry do React |
-| API headless | `render` prop **ou** `children` + Context | `children` como render function **ou** partes compostas (`Root/Trigger/Value/Announcer`) |
-| Controlado ou não | `value`/`onChange` ou `defaultValue` | O `Root` cria o estado sozinho **ou** recebe `cooldown={useCooldown(...)}` |
-| Estilização | Atributos `data-input-otp-*` | `data-state`, `data-remaining`, `aria-disabled` |
-| Casos difíceis | Colar no iOS, badge de gerenciador de senha, `:autofill`, `<noscript>`, `translate="no"`, `nonce` para CSP | Drift, reload, várias abas, aba oculta, SSR, relógio do sistema alterado, localStorage bloqueado |
+| Dependencies | None; React is only a peer dependency | None; React is an optional peer dependency (the core works without React) |
+| Build | `tsup`, CJS + ESM, `'use client'` | Same; `'use client'` goes only on the React entry |
+| Headless API | `render` prop **or** `children` + Context | `children` as a render function **or** compound parts (`Root/Trigger/Value/Announcer`) |
+| Controlled or not | `value`/`onChange` or `defaultValue` | `Root` creates the state itself **or** takes `cooldown={useCooldown(...)}` |
+| Styling | `data-input-otp-*` attributes | `data-state`, `data-remaining`, `aria-disabled` |
+| Hard cases | iOS paste, password manager badge, `:autofill`, `<noscript>`, `translate="no"`, `nonce` for CSP | Drift, reload, multiple tabs, hidden tab, SSR, changed system clock, blocked localStorage |
 
-A lição principal é que ninguém escolhe o input-otp pela API. Escolhem porque
-ele já resolveu os bugs que você só descobriria em produção. O
-input-cooldown segue a mesma receita: uma API pequena e muito cuidado com os
-casos difíceis.
+The main lesson is that nobody picks input-otp for its API. They pick it
+because it has already fixed the bugs you would only find in production.
+input-cooldown follows the same recipe: a small API and a lot of care for the
+hard cases.
 
-## 2. Já existe algo parecido?
+## 2. Does something similar exist?
 
-Existe, mas nada que tenha virado padrão:
+It does, but nothing that became the standard:
 
-- [Auth0 `useResend`](https://auth0.com/docs/libraries/acul/react-sdk/API-Reference/Hooks/useResend): preso ao SDK da Auth0.
-- [`@mzaleski/use-send-code`](https://www.npmjs.org/package/@mzaleski/use-send-code): restaura o estado por cookie no servidor e tem os estados READY/COOLDOWN/SENDING/RESTORING.
-- [`@crup/react-timer-hook`](https://crup.github.io/react-timer-hook/use-cases/core): um timer genérico com uma receita de reenvio de OTP.
-- [react-countdown](https://docsearch.algolia.com/mcp/docs/repo/ndresx/react-countdown), [react-time-sync](https://github.com/peterjuras/react-time-sync) e [react-countdown-hook](https://www.npmjs.com/package/react-countdown-hook): countdowns genéricos, sem a semântica de reenvio.
+- [Auth0 `useResend`](https://auth0.com/docs/libraries/acul/react-sdk/API-Reference/Hooks/useResend): tied to the Auth0 SDK.
+- [`@mzaleski/use-send-code`](https://www.npmjs.org/package/@mzaleski/use-send-code): restores state from a server cookie and has READY/COOLDOWN/SENDING/RESTORING states.
+- [`@crup/react-timer-hook`](https://crup.github.io/react-timer-hook/use-cases/core): a generic timer with an OTP resend recipe.
+- [react-countdown](https://docsearch.algolia.com/mcp/docs/repo/ndresx/react-countdown), [react-time-sync](https://github.com/peterjuras/react-time-sync) and [react-countdown-hook](https://www.npmjs.com/package/react-countdown-hook): generic countdowns, without resend semantics.
 
-Nenhum deles junta: headless, componível, SSR, sincronização entre abas,
-servidor como fonte da verdade e acessibilidade. O diferencial do projeto é
-essa qualidade, não a novidade.
+None of them combines headless, composable, SSR, cross-tab sync, the server
+as the source of truth and accessibility. What sets this project apart is that
+quality, not novelty.
 
-## 3. Decisões de design
+## 3. Design decisions
 
-### 3.1 Guardar o `endsAt` absoluto, nunca os segundos restantes
-O que fica persistido é `{ startedAt, endsAt, attempt }`, em epoch ms. O tempo
-restante é sempre calculado como `endsAt - Date.now()`. Com isso:
-- não há drift de `setInterval`;
-- o reload funciona sem nenhum código extra;
-- o throttling de abas em segundo plano deixa de importar.
+### 3.1 Store the absolute `endsAt`, never the remaining seconds
+What gets persisted is `{ startedAt, endsAt, attempt }`, in epoch ms. The
+remaining time is always computed as `endsAt - Date.now()`. As a result:
+- there is no `setInterval` drift;
+- reload works without any extra code;
+- background tab throttling no longer matters.
 
-### 3.2 Aba oculta **não** pausa o tempo
-O `plan.md` original pedia para "pausar quando a aba está oculta". Isso está
-errado para um cooldown de reenvio: o rate limit do servidor conta tempo de
-relógio. Se o timer pausar, o botão diz "aguarde 20s" quando o servidor já
-aceitaria o reenvio.
+### 3.2 A hidden tab does **not** pause time
+The original brief asked to "pause when the tab is hidden". That is wrong for
+a resend cooldown: the server's rate limit counts wall-clock time. If the
+timer pauses, the button says "wait 20s" when the server would already accept
+the resend.
 
-O que o pacote faz:
-- quando a aba fica oculta, ele para de re-renderizar e agenda **um único**
-  timeout para o fim do cooldown;
-- no `visibilitychange`, ele recalcula o estado.
+What the package does:
+- when the tab becomes hidden, it stops re-rendering and schedules **a single**
+  timeout for the end of the cooldown;
+- on `visibilitychange`, it recomputes the state.
 
-### 3.3 Tick alinhado ao segundo
-Em vez de `setInterval(1000)`, o pacote agenda um `setTimeout(remainingMs % 1000)`,
-que dispara exatamente quando o número exibido muda. Isso evita saltos como
-3 → 1 (ver `nextTickDelay` em `core/time.ts`).
+### 3.3 Tick aligned to the second
+Instead of `setInterval(1000)`, the package schedules a
+`setTimeout(remainingMs % 1000)`, which fires exactly when the displayed
+number changes. This avoids jumps like 3 → 1 (see `nextTickDelay` in
+`core/time.ts`).
 
-### 3.4 O servidor é a fonte da verdade
-O `onResend` pode retornar `{ retryAfter }` (por exemplo, o header
-`Retry-After` de um 429) ou `{ endsAt }`. Esse valor tem prioridade sobre o
-`duration`. Há também o método `start({ retryAfter })` para casos imperativos.
-O estado no cliente serve só para a experiência do usuário.
+### 3.4 The server is the source of truth
+`onResend` can return `{ retryAfter }` (for example, the `Retry-After` header
+of a 429) or `{ endsAt }`. That value takes precedence over `duration`. There
+is also `start({ retryAfter })` for imperative cases. Client state is only
+there for the user experience.
 
-### 3.5 Estados
+### 3.5 States
 ```
 hydrating → idle ──trigger──▶ loading ──ok──▶ counting ──▶ ready ──trigger──▶ loading …
-                                   └──erro──▶ error (pode tentar de novo na hora; não conta tentativa)
+                                   └──error──▶ error (can retry right away; does not count as an attempt)
                                    counting ──(attempt = maxAttempts)──▶ exhausted
 ```
-- `hydrating`: o snapshot do servidor e o da hidratação. Garante que o HTML
-  gerado no servidor bata com o primeiro render do cliente.
-- `exhausted`: foi adicionado além dos estados do plano original, para o caso
-  de `maxAttempts` atingido.
+- `hydrating`: the snapshot on the server and during hydration. It makes the
+  server-rendered HTML match the client's first render.
+- `exhausted`: added on top of the original brief's states, for when
+  `maxAttempts` is reached.
 
-### 3.6 Persistência e sincronização
-- O adapter de `localStorage` envolve todo acesso em try/catch. Em modo
-  privado, com quota cheia ou com o storage bloqueado, ele cai para memória e
-  o botão nunca quebra.
-- Entre abas, a sincronização usa o evento `storage`, que só dispara nas
-  *outras* abas, que é exatamente o caso que interessa.
-- Na mesma página, um barramento interno sincroniza componentes com o mesmo
+### 3.6 Persistence and sync
+- The `localStorage` adapter wraps every access in try/catch. In private mode,
+  with a full quota or with storage blocked, it falls back to memory and the
+  button never breaks.
+- Across tabs, sync uses the `storage` event, which only fires in the *other*
+  tabs. That is exactly the case that matters.
+- On the same page, an internal bus syncs components that share a
   `storageKey`.
-- `expiresAfter` (padrão de 15 min) descarta o estado antigo. Sem isso, um
-  login semanas depois começaria no passo 3 do backoff.
+- `expiresAfter` (15 min by default) discards old state. Without it, a login
+  weeks later would start at step 3 of the backoff.
 
-### 3.7 Relógio do sistema alterado
-Se `now < startedAt`, ou seja, se o usuário atrasou o relógio, o tempo
-restante fica limitado a `endsAt - startedAt` em vez de crescer.
+### 3.7 Changed system clock
+If `now < startedAt`, meaning the user moved the clock back, the remaining
+time is capped at `endsAt - startedAt` instead of growing.
 
-### 3.8 Acessibilidade
-- O botão usa `aria-disabled` em vez de `disabled`, para continuar focável.
-  Também usa `aria-busy` durante o envio.
-- `Cooldown.Announcer` é uma região `role="status"` com aria-live polite. Ela
-  fala **só quando o status muda** (início, liberado, erro, esgotado), nunca a
-  cada segundo.
-- `Cooldown.Value` não é uma região live, então o tempo aparece no nome
-  acessível do botão sem ser lido em voz alta a cada segundo.
+### 3.8 Accessibility
+- The button uses `aria-disabled` instead of `disabled`, so it stays
+  focusable. It also uses `aria-busy` while sending.
+- `Cooldown.Announcer` is a `role="status"` region with polite aria-live. It
+  speaks **only when the status changes** (start, ready, error, exhausted),
+  never every second.
+- `Cooldown.Value` is not a live region, so the time shows up in the button's
+  accessible name without being read aloud every second.
 
-### 3.9 `storageKey`, não `key`
-`key` é reservado pelo React: `<Cooldown.Root key="...">` nunca chegaria como
-prop. Esse problema apareceu no primeiro teste e motivou a troca de nome.
+### 3.9 `storageKey`, not `key`
+`key` is reserved by React: `<Cooldown.Root key="...">` would never arrive as
+a prop. This came up in the first test and is why the name changed.
 
-### 3.10 React 18 ou mais recente
-O adapter usa `useSyncExternalStore`, que é nativo a partir do React 18. O
-input-otp suporta desde o 16.8, mas suportar versões antigas exigiria o
-pacote `use-sync-external-store/shim` como dependência. Isso está no roadmap,
-se houver demanda.
+### 3.10 React 18 or newer
+The adapter uses `useSyncExternalStore`, which is built in from React 18 on.
+input-otp supports 16.8 and up, but supporting older versions would need the
+`use-sync-external-store/shim` package as a dependency. That is on the
+roadmap, if people ask for it.
 
 ## 4. API
 
 ```ts
 useCooldown({
-  storageKey: string,                // persistência e sincronização
-  duration?: number | number[],      // segundos; array = backoff (padrão 30)
+  storageKey: string,                // persistence and sync
+  duration?: number | number[],      // seconds; array = backoff (default 30)
   maxAttempts?: number,
-  expiresAfter?: number,             // segundos após o fim (padrão 900)
-  storage?: StorageAdapter,          // padrão localStorage → memória
+  expiresAfter?: number,             // seconds after the end (default 900)
+  storage?: StorageAdapter,          // default localStorage → memory
   onResend?: () => void | { retryAfter?, endsAt? } | Promise<…>,
-  autoStart?: boolean,               // começa a contar se nada estiver persistido
+  autoStart?: boolean,               // starts counting if nothing is persisted
   onReady?, onError?, now?,
 }) => {
   status, remaining, endsAt, startedAt, attempt, attemptsLeft, canResend, error,
@@ -129,78 +131,74 @@ useCooldown({
 }
 ```
 
-Componentes: `Cooldown.Root`, `Cooldown.Trigger`, `Cooldown.Value` e
-`Cooldown.Announcer`. Também são exportados `CooldownContext` e
-`useCooldownContext`.
+Components: `Cooldown.Root`, `Cooldown.Trigger`, `Cooldown.Value` and
+`Cooldown.Announcer`. `CooldownContext` and `useCooldownContext` are exported
+too.
 
-O core, sem React, fica em `input-cooldown/core`:
+The core, without React, lives in `input-cooldown/core`:
 `createCooldownStore`, `createLocalStorage`, `createMemoryStorage`,
-`formatRemaining` e os helpers de tempo.
+`formatRemaining` and the time helpers.
 
-## 5. Estrutura do repositório
+## 5. Repository layout
 
 ```
 packages/input-cooldown/
-  src/core/{types,time,storage,store}.ts   core sem React
+  src/core/{types,time,storage,store}.ts   core without React
   src/use-cooldown.ts                      useSyncExternalStore
-  src/cooldown.tsx                         componentes compostos
-  test/                                    vitest + jsdom (24 testes)
-apps/playground/                           Vite + input-otp + servidor fake com 429
-apps/website/                              site de docs (Next.js + next-intl, 5 idiomas)
+  src/cooldown.tsx                         compound components
+  test/                                    vitest + jsdom (24 tests)
+apps/playground/                           Vite + input-otp + fake server with 429
+apps/website/                              docs site (Next.js + next-intl, 5 languages)
 ```
 
-O site segue a arquitetura de informação do Sonner e do input-otp, com um
-visual minimalista (Tailwind v4, motion, fontes Geist e Geist Mono):
-- **Landing** (`/`), sem moldura: as secções separam-se por espaço.
-  - **Hero:** título, `npm install` com botão de copiar e uma demo ao vivo
-    (input-otp + reenvio persistido). Por baixo aparecem os atributos que o
-    `Cooldown.Trigger` renderiza naquele momento (`data-state`,
+The site follows the information architecture of Sonner and input-otp, with a
+minimal look (Tailwind v4, motion, Geist and Geist Mono fonts):
+- **Landing** (`/`), without a frame: sections are separated by space.
+  - **Hero:** title, `npm install` with a copy button and a live demo
+    (input-otp + persisted resend). Below it are the attributes that
+    `Cooldown.Trigger` renders at that moment (`data-state`,
     `data-remaining`, `aria-disabled`, `aria-busy`).
-  - **Wordmark em pixels**, só na hero: um canvas ligado ao mesmo cooldown.
-    Apaga-se à medida que o tempo passa e, quando acaba, funciona como botão
-    de reenvio.
-  - **Uso** e **features em abas**, cada uma com a sua demo: Duration,
-    Server-driven, Headless, In sync e Accessible (mostra o que o leitor de
-    ecrã ouve).
-  - **"Why not a setInterval?"** com uma comparação simulada lado a lado.
-  - **Fecho** num painel próprio ("Stop resetting timers on F5.").
+  - **Pixel wordmark**, only in the hero: a canvas bound to the same
+    cooldown. It fades out as time passes and, once it ends, works as the
+    resend button.
+  - **Usage** and **features as tabs**, each with its own demo: Duration,
+    Server-driven, Headless, In sync and Accessible (shows what the screen
+    reader hears).
+  - **"Why not a setInterval?"** with a simulated side-by-side comparison.
+  - **Closing** in its own panel ("Stop resetting timers on F5.").
 - **Docs:**
-  - sidebar agrupada (Basics / API / Guides) com indicador animado;
-  - sumário "On this page" em régua (vindo do portfólio), com scroll spy;
-  - navegação anterior/próxima;
-  - seletor de tema light/system/dark;
-  - links para o npm e o GitHub no header e no footer.
-- O código é destacado no build com shiki (temas claro e escuro por variável
-  CSS), sem JavaScript de highlight no cliente.
-- Os tokens de cor são variáveis CSS (claro/escuro) mapeadas para o Tailwind
-  com `@theme inline`. As classes `.btn`, `.link-trigger` e `.slot` continuam a
-  ser CSS simples de propósito: as demos mostram como estilizar o componente
-  headless com `data-state` e `aria-disabled`.
+  - grouped sidebar (Basics / API / Guides) with an animated indicator;
+  - "On this page" table of contents as a ruler (taken from the portfolio),
+    with scroll spy;
+  - previous/next navigation;
+  - light/system/dark theme switcher;
+  - npm and GitHub links in the header and footer.
+- Code is highlighted at build time with shiki (light and dark themes through
+  CSS variables), with no highlighting JavaScript on the client.
+- Color tokens are CSS variables (light/dark) mapped into Tailwind with
+  `@theme inline`. The `.btn`, `.link-trigger` and `.slot` classes stay plain
+  CSS on purpose: the demos show how to style the headless component with
+  `data-state` and `aria-disabled`.
 
-### Internacionalização
+### Internationalisation
 
-- Idiomas: inglês (padrão, na raiz), `pt` (pt-PT), `es`, `fr` e `zh`
-  (chinês simplificado). URLs: `/getting-started`, `/pt/getting-started`…
-- **next-intl** para os textos curtos da interface (`apps/website/messages/*.json`)
-  e um middleware que deteta o idioma do browser e redireciona `/` → `/pt`.
-- **MDX por idioma** para o conteúdo das docs
-  (`apps/website/src/content/<idioma>/<página>.mdx`). Uma página que falte
-  num idioma cai para o inglês em vez de dar 404.
-- Cada página tem `<html lang>` correto e links `hreflang`.
-- Por causa do middleware, o site deixou de ser export estático: as páginas
-  continuam pré-geradas no build, mas o deploy é um projeto Next.js normal
-  (na Vercel, sem Output Directory personalizado).
-- **Adicionar um idioma:** acrescentar o código em `src/i18n/routing.ts`,
-  criar `messages/<código>.json` com as mesmas chaves do `en.json` e
-  traduzir os MDX em `src/content/<código>/`.
+- Languages: English (default, at the root), `pt` (pt-PT), `es`, `fr` and
+  `zh` (Simplified Chinese). URLs: `/getting-started`, `/pt/getting-started`…
+- **next-intl** for the short UI strings (`apps/website/messages/*.json`) and
+  a middleware that detects the browser language and redirects `/` → `/pt`.
+- **One MDX per language** for the docs content
+  (`apps/website/src/content/<locale>/<page>.mdx`). A page missing in a
+  language falls back to English instead of returning 404.
+- Every page has the correct `<html lang>` and `hreflang` links.
+- Because of the middleware, the site is no longer a static export: pages are
+  still pre-rendered at build time, but the deploy is a regular Next.js
+  project (on Vercel, without a custom Output Directory).
+- **Adding a language:** add the code in `src/i18n/routing.ts`, create
+  `messages/<code>.json` with the same keys as `en.json` and translate the MDX
+  files in `src/content/<code>/`.
 
 ## 6. Roadmap
 
-- SSR com cookie: o servidor lê o estado e renderiza `counting` já no
-  primeiro HTML. Hoje o primeiro HTML mostra `hydrating`.
-- Adapters para Vue, Svelte e Solid, reaproveitando o core.
-- `asChild` no Trigger, para compor com qualquer botão de design system.
-- Exemplo pronto para o shadcn/ui, que foi o canal de adoção do input-otp.
-- Shim para React 16.8/17.
-- Site publicado em https://input-cooldown.vercel.app e pacote no npm
-  (`input-cooldown`, 0.1.0).
+See [`PLAN.md`](../PLAN.md). The site is live at
+https://input-cooldown.vercel.app and the package is on npm
+(`input-cooldown`, 0.1.0).
