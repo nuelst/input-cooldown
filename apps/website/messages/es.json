@@ -78,8 +78,8 @@
     "whySsr": "<strong>SSR.</strong> Un estado <code>hydrating</code> mantiene igual el HTML del servidor y el del cliente.",
     "whyA11y": "<strong>Lectores de pantalla.</strong> Los cambios de estado se anuncian una vez, no cada segundo.",
     "howItWorks": "Cómo funciona",
-    "ctaTitle": "Tu último botón de reenvío.",
-    "ctaText": "Licencia MIT. Cero dependencias. React 18 o posterior."
+    "ctaTitle": "Basta de temporizadores que se reinician con F5.",
+    "ctaText": "Instálalo, conecta onResend y deja que el servidor marque el ritmo. Licencia MIT, cero dependencias."
   },
   "demo": {
     "heroLabel": "Introduce el código enviado a {email}",

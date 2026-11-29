@@ -78,8 +78,8 @@
     "whySsr": "<strong>SSR。</strong><code>hydrating</code> 状态让服务器和客户端的 HTML 保持一致。",
     "whyA11y": "<strong>屏幕阅读器。</strong>状态变化只播报一次，而不是每秒播报。",
     "howItWorks": "工作原理",
-    "ctaTitle": "你的最后一个重新发送按钮。",
-    "ctaText": "MIT 许可。零依赖。React 18 或更高版本。"
+    "ctaTitle": "别再让 F5 重置你的计时器。",
+    "ctaText": "安装它，接上 onResend，让服务器决定节奏。MIT 许可，零依赖。"
   },
   "demo": {
     "heroLabel": "请输入发送到 {email} 的验证码",

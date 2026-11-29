@@ -115,9 +115,3 @@ function Slot({ char, isActive, hasFakeCaret }: SlotProps) {
   )
 }
 
-/** The same cooldown again at the end of the page: both stay in sync through `storageKey`. */
-export function CtaWordmark() {
-  const t = useTranslations('landing')
-  const cooldown = useHeroCooldown()
-  return <PixelWordmark cd={cooldown} label={t('wordmarkLabel')} />
-}

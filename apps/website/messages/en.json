@@ -78,8 +78,8 @@
     "whySsr": "<strong>SSR.</strong> A <code>hydrating</code> status keeps server and client markup equal.",
     "whyA11y": "<strong>Screen readers.</strong> Status changes are announced once, not every second.",
     "howItWorks": "How it works",
-    "ctaTitle": "Your last resend button.",
-    "ctaText": "MIT licensed. Zero dependencies. React 18 or newer."
+    "ctaTitle": "Stop resetting timers on F5.",
+    "ctaText": "Install it, wire up onResend and let the server set the pace. MIT licensed, zero dependencies."
   },
   "demo": {
     "heroLabel": "Enter the code sent to {email}",

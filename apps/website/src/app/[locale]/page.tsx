@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server'
 import type { ReactNode } from 'react'
 
 import { Code, highlightVariants } from '@/components/code'
-import { CtaWordmark, Hero } from '@/components/demos/hero-demo'
+import { Hero } from '@/components/demos/hero-demo'
 import { IntervalCompare } from '@/components/demos/interval-compare'
 import {
   AccessibleDemo,
@@ -231,29 +231,34 @@ const progress = (Date.now() - startedAt) / (endsAt - startedAt)`,
         </section>
 
         {/* Closing call to action */}
-        <section className="relative overflow-hidden px-5 pt-20 sm:px-10">
-          <Reveal className="relative z-10 text-center">
-            <h2 className="text-[36px] leading-tight font-semibold tracking-[-0.04em] text-balance text-fg sm:text-[44px]">
-              {t('ctaTitle')}
-            </h2>
-            <p className="mt-3 text-[15px] text-muted">{t('ctaText')}</p>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <Link href="/getting-started" className={primary}>
-                {t('getStarted')}
-                <ArrowRight className="size-3.5" aria-hidden />
-              </Link>
-              <a href={site.github} target="_blank" rel="noreferrer" className={secondary}>
-                <GithubIcon className="size-4" />
-                GitHub
-              </a>
-              <a href={site.npm} target="_blank" rel="noreferrer" className={secondary}>
-                npm
-              </a>
+        <section className="px-5 pt-8 pb-24 sm:px-10">
+          <Reveal className="relative overflow-hidden rounded-3xl border border-line bg-subtle/50 px-6 py-16 text-center sm:py-20">
+            <div
+              aria-hidden
+              className="dot-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]"
+            />
+            <div className="relative">
+              <h2 className="mx-auto max-w-[620px] text-[32px] leading-[1.1] font-semibold tracking-[-0.04em] text-balance text-fg sm:text-[42px]">
+                {t('ctaTitle')}
+              </h2>
+              <p className="mx-auto mt-4 max-w-[460px] text-[15px] leading-relaxed text-pretty text-muted">
+                {t('ctaText')}
+              </p>
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                <Link href="/getting-started" className={primary}>
+                  {t('getStarted')}
+                  <ArrowRight className="size-3.5" aria-hidden />
+                </Link>
+                <a href={site.github} target="_blank" rel="noreferrer" className={`${secondary} bg-bg`}>
+                  <GithubIcon className="size-4" />
+                  GitHub
+                </a>
+                <a href={site.npm} target="_blank" rel="noreferrer" className={`${secondary} bg-bg`}>
+                  npm
+                </a>
+              </div>
             </div>
           </Reveal>
-          <div className="mt-16 -mb-[3%] [mask-image:linear-gradient(to_bottom,black_40%,transparent)]">
-            <CtaWordmark />
-          </div>
         </section>
       </main>
       <SiteFooter />
