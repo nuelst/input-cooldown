@@ -15,7 +15,7 @@
   },
   "footer": {
     "license": "Sous licence MIT. Créé par <author>nuelst</author>.",
-    "inspired": "Inspiré par <link>input-otp</link>."
+    "inspired": "Inspiré d'<link>input-otp</link>."
   },
   "nav": {
     "basics": "Bases",
@@ -40,15 +40,15 @@
     "menu": "Menu",
     "prop": "Prop",
     "type": "Type",
-    "default": "Défaut"
+    "default": "Par défaut"
   },
   "code": {
     "copy": "Copier le code",
     "copied": "Copié"
   },
   "landing": {
-    "eyebrow": "Le compagnon d’input-otp",
-    "title": "Un bouton de renvoi qui garde le temps.",
+    "eyebrow": "Le compagnon d'input-otp",
+    "title": "Un bouton de renvoi qui ne perd pas le fil du temps.",
     "subtitle": "Headless et sans dérive. Il survit aux rechargements, reste synchronisé entre les onglets et attend exactement le temps demandé par votre serveur.",
     "getStarted": "Commencer",
     "liveTitle": "Ce que le trigger affiche en ce moment",
@@ -68,13 +68,13 @@
     "sync": "Synchronisé",
     "syncText": "Tous les cooldowns qui partagent le même <code>storageKey</code> partagent leur état sur la page et entre onglets.",
     "a11y": "Accessible",
-    "a11yText": "Le bouton reste focalisable grâce à <code>aria-disabled</code>. Les lecteurs d’écran entendent les changements d’état, pas chaque seconde.",
+    "a11yText": "Le bouton reste focalisable grâce à <code>aria-disabled</code>. Les lecteurs d'écran annoncent les changements d'état, pas chaque seconde.",
     "whyEyebrow": "Pourquoi",
     "why": "Pourquoi pas un setInterval ?",
-    "whyText": "Essayez la même chose sur les deux. Celui de gauche est le minuteur que la plupart d’entre nous écrivent d’abord.",
+    "whyText": "Essayez la même chose sur les deux. Celui de gauche est le minuteur que la plupart d'entre nous écrivent d'abord.",
     "whyDrift": "<strong>Dérive.</strong> Les intervalles prennent du retard et sont bridés dans les onglets en arrière-plan. input-cooldown stocke un <code>endsAt</code> absolu.",
-    "whyReloads": "<strong>Rechargements.</strong> Un rafraîchissement remet la plupart des minuteurs à zéro et permet de cliquer sans fin. Celui-ci est persisté.",
-    "whyHidden": "<strong>Onglets masqués.</strong> Le temps continue de s'écouler, comme sur le serveur, mais rien n'est re-rendu.",
+    "whyReloads": "<strong>Rechargements.</strong> Un rechargement remet la plupart des minuteurs à zéro et permet de cliquer sans fin. Celui-ci est conservé.",
+    "whyHidden": "<strong>Onglets masqués.</strong> Le temps continue de s'écouler, comme sur le serveur, mais rien n'est rendu à nouveau.",
     "whySsr": "<strong>SSR.</strong> Un statut <code>hydrating</code> garde le HTML du serveur identique à celui du client.",
     "whyA11y": "<strong>Lecteurs d'écran.</strong> Les changements de statut sont annoncés une fois, pas chaque seconde.",
     "howItWorks": "Fonctionnement",
@@ -106,21 +106,21 @@
     "syncNote": "Deux composants, un seul <code>storageKey</code>. Cliquez sur l'un ou l'autre. Cela marche aussi entre onglets.",
     "loginForm": "Formulaire de connexion",
     "settingsPage": "Page des paramètres",
-    "a11yHeard": "Ce qu’entend un lecteur d’écran",
-    "a11yEmpty": "Rien pour l’instant. Appuyez sur le bouton.",
-    "hideTab": "Masquer l’onglet 20 s",
+    "a11yHeard": "Ce qu'entend un lecteur d'écran",
+    "a11yEmpty": "Rien pour l'instant. Appuyez sur le bouton.",
+    "hideTab": "Masquer l'onglet 20 s",
     "reload": "Recharger",
     "secondTab": "Ouvrir un 2e onglet",
     "restart": "Recommencer",
     "inSecondTab": "2e onglet",
     "simulated": "Simulé. Les deux ont démarré à 30 secondes.",
-    "noteHide": "Les onglets en arrière-plan ralentissent les minuteurs : l’intervalle s’est déclenché une fois en 20 secondes.",
-    "noteReload": "Un rechargement relance l’intervalle de zéro.",
-    "noteTab": "L’intervalle vit dans un seul onglet. L’autre laisse l’utilisateur renvoyer."
+    "noteHide": "Les onglets en arrière-plan ralentissent les minuteurs : l'intervalle s'est déclenché une fois en 20 secondes.",
+    "noteReload": "Un rechargement relance l'intervalle de zéro.",
+    "noteTab": "L'intervalle vit dans un seul onglet. L'autre laisse l'utilisateur renvoyer."
   },
   "announcer": {
     "counting": "Vous pourrez demander un nouveau code dans {seconds} secondes.",
-    "ready": "Vous pouvez demander un nouveau code.",
+    "ready": "Vous pouvez demander un nouveau code dès maintenant.",
     "error": "Impossible d'envoyer le code. Réessayez.",
     "exhausted": "Plus aucune tentative."
   }
