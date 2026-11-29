@@ -13,6 +13,7 @@ import {
   StylingDemo,
   SyncDemo,
 } from '@/components/demos/section-demos'
+import { FeatureTabs } from '@/components/feature-tabs'
 import { GithubIcon } from '@/components/icons'
 import { InstallCommand } from '@/components/install-command'
 import { Reveal } from '@/components/reveal'
@@ -169,36 +170,24 @@ const progress = (Date.now() - startedAt) / (endsAt - startedAt)`,
         </section>
 
         {/* Features */}
-        <section>
-          <Reveal className="px-5 pt-16 pb-10 sm:px-10 lg:pt-20">
+        <section className="px-5 py-20 sm:px-10 lg:py-28">
+          <Reveal>
             <p className="font-mono text-[12px] text-faint">{t('featuresEyebrow')}</p>
             <h2 className="mt-3 max-w-[560px] text-[32px] leading-[1.1] font-semibold tracking-[-0.035em] text-balance text-fg sm:text-[40px]">
               {t('featuresTitle')}
             </h2>
           </Reveal>
-          {features.map((f, i) => (
-            <div
-              key={f.key}
-              className="grid border-t border-line lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
-            >
-              <Reveal className="px-5 pt-10 sm:px-10 lg:py-12">
-                <div className="lg:sticky lg:top-24">
-                  <span className="font-mono text-[12px] text-faint tabular-nums">
-                    {String(i + 1).padStart(2, '0')}
-                  </span>
-                  <h3 className="mt-3 text-[22px] font-semibold tracking-[-0.02em] text-fg">
-                    {t(f.key)}
-                  </h3>
-                  <p className="mt-2 max-w-[380px] text-[15px] leading-relaxed text-muted">
-                    {t.rich(`${f.key}Text`, rich)}
-                  </p>
-                </div>
-              </Reveal>
-              <Reveal delay={0.05} className="min-w-0 px-5 pt-6 pb-10 sm:px-10 lg:border-l lg:border-line lg:py-12">
-                {f.demo}
-              </Reveal>
-            </div>
-          ))}
+          <Reveal delay={0.05} className="mt-10">
+            <FeatureTabs
+              label={t('featuresEyebrow')}
+              items={features.map(f => ({
+                key: f.key,
+                title: t(f.key),
+                text: t.rich(`${f.key}Text`, rich),
+                demo: f.demo,
+              }))}
+            />
+          </Reveal>
         </section>
 
         {/* Why not a setInterval */}
