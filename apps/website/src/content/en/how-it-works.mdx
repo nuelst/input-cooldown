@@ -30,7 +30,7 @@ A resend cooldown mirrors a rate limit on the server, which runs on wall-clock t
 
 ## Clock changes
 
-If the user moves the system clock backwards, `endsAt - now` would grow. The remaining time is clamped to `endsAt - startedAt`, the full cooldown.
+If the user moves the system clock backwards, `endsAt - now` would grow. The remaining time is clamped to `endsAt - startedAt`, the full cooldown. The countdown then restarts from the new time and keeps going, instead of freezing until the clock catches up.
 
 ## States
 

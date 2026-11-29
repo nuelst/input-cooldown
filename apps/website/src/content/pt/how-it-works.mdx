@@ -30,7 +30,7 @@ Um cooldown de reenvio espelha um limite no servidor, que conta tempo real. Paus
 
 ## Mudanças no relógio
 
-Se o utilizador atrasar o relógio do sistema, `endsAt - now` cresceria. O tempo restante fica limitado a `endsAt - startedAt`, o cooldown completo.
+Se o utilizador atrasar o relógio do sistema, `endsAt - now` cresceria. O tempo restante fica limitado a `endsAt - startedAt`, o cooldown completo. A contagem recomeça a partir da nova hora e continua, em vez de ficar parada até o relógio voltar a alcançá-la.
 
 ## Estados
 
