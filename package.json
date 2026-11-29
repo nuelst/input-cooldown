@@ -10,7 +10,8 @@
     "type-check": "pnpm -r type-check",
     "format": "prettier --write .",
     "dev:website": "pnpm --filter input-cooldown build && pnpm --filter website dev",
-    "build:website": "pnpm --filter input-cooldown build && pnpm --filter website build"
+    "build:website": "pnpm --filter input-cooldown build && pnpm --filter website build",
+    "check:package": "pnpm --filter input-cooldown check:exports && pnpm --filter input-cooldown size"
   },
   "prettier": {
     "tabWidth": 2,

@@ -1,5 +1,8 @@
 # input-cooldown
 
+[![npm](https://img.shields.io/npm/v/input-cooldown)](https://www.npmjs.com/package/input-cooldown)
+[![bundle size](https://img.shields.io/bundlejs/size/input-cooldown)](https://bundlejs.com/?q=input-cooldown)
+
 Headless, drift-free **resend / cooldown** primitive for React. The companion
 to [`input-otp`](https://github.com/guilhermerodz/input-otp).
 
@@ -13,7 +16,8 @@ to [`input-otp`](https://github.com/guilhermerodz/input-otp).
 - Server is the source of truth (`Retry-After` → `{ retryAfter }`)
 - Backoff schedule and `maxAttempts`
 - Accessible: `aria-disabled`, a live region that speaks only on status changes
-- Zero dependencies; vanilla core at `input-cooldown/core`
+- Zero dependencies, about 2.6 kB min+brotli (1.7 kB for the vanilla core at
+  `input-cooldown/core`), checked by `size-limit` in CI
 
 ```tsx
 import { Cooldown } from 'input-cooldown'
