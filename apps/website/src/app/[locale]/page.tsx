@@ -124,7 +124,7 @@ const progress = (Date.now() - startedAt) / (endsAt - startedAt)`,
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-6xl sm:border-x sm:border-line">
+      <main className="mx-auto max-w-6xl">
         <Hero
           intro={
             <>
@@ -155,7 +155,7 @@ const progress = (Date.now() - startedAt) / (endsAt - startedAt)`,
         />
 
         {/* Usage */}
-        <section className="grid gap-8 border-t border-line px-5 py-16 sm:px-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12 lg:py-20">
+        <section className="grid gap-8 px-5 py-20 sm:px-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12 lg:py-28">
           <Reveal>
             <p className="font-mono text-[12px] text-faint">{t('usageEyebrow')}</p>
             <h2 className="mt-3 text-[28px] leading-tight font-semibold tracking-[-0.03em] text-fg">
@@ -169,7 +169,7 @@ const progress = (Date.now() - startedAt) / (endsAt - startedAt)`,
         </section>
 
         {/* Features */}
-        <section className="border-t border-line">
+        <section>
           <Reveal className="px-5 pt-16 pb-10 sm:px-10 lg:pt-20">
             <p className="font-mono text-[12px] text-faint">{t('featuresEyebrow')}</p>
             <h2 className="mt-3 max-w-[560px] text-[32px] leading-[1.1] font-semibold tracking-[-0.035em] text-balance text-fg sm:text-[40px]">
@@ -202,7 +202,7 @@ const progress = (Date.now() - startedAt) / (endsAt - startedAt)`,
         </section>
 
         {/* Why not a setInterval */}
-        <section className="grid gap-10 border-t border-line px-5 py-16 sm:px-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12 lg:py-20">
+        <section className="grid gap-10 px-5 py-20 sm:px-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12 lg:py-28">
           <Reveal>
             <p className="font-mono text-[12px] text-faint">{t('whyEyebrow')}</p>
             <h2 className="mt-3 text-[28px] leading-tight font-semibold tracking-[-0.03em] text-fg">
@@ -231,7 +231,7 @@ const progress = (Date.now() - startedAt) / (endsAt - startedAt)`,
         </section>
 
         {/* Closing call to action */}
-        <section className="relative overflow-hidden border-t border-line px-5 pt-20 sm:px-10">
+        <section className="relative overflow-hidden px-5 pt-20 sm:px-10">
           <Reveal className="relative z-10 text-center">
             <h2 className="text-[36px] leading-tight font-semibold tracking-[-0.04em] text-balance text-fg sm:text-[44px]">
               {t('ctaTitle')}

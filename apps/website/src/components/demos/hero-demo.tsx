@@ -37,7 +37,7 @@ export function Hero({ intro }: { intro: ReactNode }) {
           <HeroDemo cooldown={cooldown} />
         </Reveal>
       </section>
-      <section className="border-t border-line px-5 pt-10 pb-8 sm:px-10">
+      <section className="px-5 pt-4 pb-8 sm:px-10">
         <PixelWordmark cd={cooldown} label={t('wordmarkLabel')} />
         <p className="mt-6 font-mono text-[12px] text-faint">{t('wordmarkHint')}</p>
       </section>
