@@ -4,7 +4,7 @@
   "description": "Headless, drift-free resend/cooldown primitive for React. The companion to input-otp.",
   "license": "MIT",
   "author": "nuelst",
-  "homepage": "https://github.com/nuelst/input-cooldown#readme",
+  "homepage": "https://input-cooldown.vercel.app",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/nuelst/input-cooldown.git",

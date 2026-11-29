@@ -3,6 +3,8 @@
 Headless, drift-free **resend / cooldown** primitive for React. The companion
 to [`input-otp`](https://github.com/guilhermerodz/input-otp).
 
+**Docs:** https://input-cooldown.vercel.app
+
 - Stores an absolute `endsAt`, so no `setInterval` drift
 - Survives reloads (localStorage, safe in private mode)
 - Syncs across tabs and across components with the same `storageKey`
@@ -49,5 +51,5 @@ pnpm dev:website # docs site (Next.js) on :3050
 pnpm build:website  # production build of the docs site
 ```
 
-Docs are available in English, Português, Español, Français and 中文.
+[Docs](https://input-cooldown.vercel.app) are available in English, Português, Español, Français and 中文.
 Design notes: [docs/design.md](https://github.com/nuelst/input-cooldown/blob/main/docs/design.md).

@@ -3,6 +3,7 @@ import pkg from '../../../../packages/input-cooldown/package.json'
 export const site = {
   name: 'input-cooldown',
   version: pkg.version,
+  url: 'https://input-cooldown.vercel.app',
   github: 'https://github.com/nuelst/input-cooldown',
   npm: 'https://www.npmjs.com/package/input-cooldown',
   author: { name: 'nuelst', url: 'https://github.com/nuelst' },
