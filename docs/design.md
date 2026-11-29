@@ -151,17 +151,19 @@ apps/website/                              site de docs (Next.js + next-intl, 5 
 
 O site segue a arquitetura de informação do Sonner e do input-otp, com um
 visual minimalista (Tailwind v4, motion, fontes Geist e Geist Mono):
-- **Landing** (`/`), num contentor com linhas laterais e secções separadas
-  por bordas finas:
+- **Landing** (`/`), sem moldura: as secções separam-se por espaço.
   - **Hero:** título, `npm install` com botão de copiar e uma demo ao vivo
-    (input-otp + reenvio persistido + leitura do estado).
-  - **Wordmark em pixels:** um canvas ligado ao mesmo cooldown da hero. Apaga-se
-    à medida que o tempo passa e, quando acaba, funciona como botão de reenvio.
-  - **Uso** e **features numeradas** (01–05), cada uma com a sua demo: Duration,
-    Server-driven, Headless, In sync e Accessible (mostra o que o leitor de ecrã
-    ouve).
+    (input-otp + reenvio persistido). Por baixo aparecem os atributos que o
+    `Cooldown.Trigger` renderiza naquele momento (`data-state`,
+    `data-remaining`, `aria-disabled`, `aria-busy`).
+  - **Wordmark em pixels**, só na hero: um canvas ligado ao mesmo cooldown.
+    Apaga-se à medida que o tempo passa e, quando acaba, funciona como botão
+    de reenvio.
+  - **Uso** e **features em abas**, cada uma com a sua demo: Duration,
+    Server-driven, Headless, In sync e Accessible (mostra o que o leitor de
+    ecrã ouve).
   - **"Why not a setInterval?"** com uma comparação simulada lado a lado.
-  - **CTA final**, com o wordmark sincronizado.
+  - **Fecho** num painel próprio ("Stop resetting timers on F5.").
 - **Docs:**
   - sidebar agrupada (Basics / API / Guides) com indicador animado;
   - sumário "On this page" em régua (vindo do portfólio), com scroll spy;
