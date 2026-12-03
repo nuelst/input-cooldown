@@ -77,4 +77,12 @@ module.exports = [
     limit: '1.95 kB',
     modifyRolldownConfig: production,
   },
+  {
+    name: 'input-cooldown/native',
+    path: 'dist/native.js',
+    import: '{ useCooldown, createAsyncStorage }',
+    ignore: ['react', 'react-native'],
+    limit: '2.45 kB',
+    modifyRolldownConfig: production,
+  },
 ]

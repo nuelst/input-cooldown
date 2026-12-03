@@ -1,4 +1,4 @@
-import { createCooldownStore, createMemoryStorage } from '../src/core'
+import { createCooldownStore, createMemoryStorage, type PersistedCooldown, type StorageAdapter } from '../src/core'
 
 function setVisibility(state: 'hidden' | 'visible') {
   Object.defineProperty(document, 'visibilityState', {
@@ -196,6 +196,75 @@ describe('createCooldownStore', () => {
     // …and must not stay frozen until the clock catches up again
     vi.advanceTimersByTime(10_000)
     expect(store.getSnapshot().status).toBe('ready')
+  })
+
+  it('a custom visibility source (React Native AppState) replaces the document', () => {
+    let hidden = false
+    const listeners = new Set<() => void>()
+    const visibility = {
+      hidden: () => hidden,
+      subscribe(cb: () => void) {
+        listeners.add(cb)
+        return () => listeners.delete(cb)
+      },
+    }
+    const render = vi.fn()
+    const store = createCooldownStore({ storageKey: 'k', storage: createMemoryStorage(), duration: 10, visibility })
+    const off = store.subscribe(render)
+    expect(listeners.size).toBe(1)
+    store.start()
+    hidden = true
+    listeners.forEach(l => l())
+    render.mockClear()
+    vi.advanceTimersByTime(9_000)
+    expect(render).not.toHaveBeenCalled() // backgrounded: no per-second renders
+    vi.advanceTimersByTime(1_000)
+    expect(store.getSnapshot().status).toBe('ready')
+    off()
+    expect(listeners.size).toBe(0)
+  })
+
+  it('async storage: hydrating while pending, then the loaded state; autoStart waits', () => {
+    const data = new Map<string, PersistedCooldown>([['k', { startedAt: 1_000_000, endsAt: 1_008_000, attempt: 2 }]])
+    let pending = true
+    const subs = new Set<() => void>()
+    const storage: StorageAdapter = {
+      get: key => (pending ? null : (data.get(key) ?? null)),
+      set: (key, v) => void data.set(key, v),
+      remove: key => void data.delete(key),
+      subscribe(_key, cb) {
+        subs.add(cb)
+        return () => subs.delete(cb)
+      },
+      pending: () => pending,
+    }
+    const onResend = vi.fn()
+    const store = createCooldownStore({ storageKey: 'k', storage, duration: 30, autoStart: true, onResend })
+    store.subscribe(() => {})
+    expect(store.getSnapshot()).toMatchObject({ status: 'hydrating', canResend: false })
+    return store.trigger().then(sent => {
+      expect(sent).toBe(false)
+      expect(onResend).not.toHaveBeenCalled()
+
+      pending = false
+      subs.forEach(cb => cb()) // loaded
+      // The persisted cooldown wins: autoStart doesn't restart it
+      expect(store.getSnapshot()).toMatchObject({ status: 'counting', remaining: 8, attempt: 2 })
+    })
+  })
+
+  it('async storage with nothing stored: autoStart runs once loaded', () => {
+    let pending = true
+    const inner = createMemoryStorage()
+    const storage: StorageAdapter = { ...inner, pending: () => pending }
+    const store = createCooldownStore({ storageKey: 'k', storage, duration: 10, autoStart: true })
+    store.subscribe(() => {})
+    expect(store.getSnapshot().status).toBe('hydrating')
+    pending = false
+    inner.set('other', { startedAt: 0, endsAt: 0, attempt: 0 }) // unrelated key: no event for k
+    expect(store.getSnapshot().status).toBe('hydrating')
+    inner.remove('k') // the adapter notifies k once loaded
+    expect(store.getSnapshot()).toMatchObject({ status: 'counting', remaining: 10, attempt: 1 })
   })
 
   it('reset forgets everything', () => {

@@ -96,7 +96,8 @@ export function createLocalStorage(prefix = PREFIX): StorageAdapter {
     },
     subscribe(key, onChange) {
       const off = bus.on(key, onChange)
-      if (typeof window === 'undefined') return off
+      // No window events in React Native and other non-browser runtimes.
+      if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return off
       // `storage` only fires in *other* tabs — exactly the cross-tab case.
       const onStorage = (e: StorageEvent) => {
         if (e.key === null || e.key === prefix + key) {

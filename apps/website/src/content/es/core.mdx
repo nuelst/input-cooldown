@@ -63,6 +63,8 @@ export const sessionAdapter: StorageAdapter = {
 
 Pasa la misma instancia del adaptador en cada render (defínela a nivel de módulo). Un adaptador nuevo significa un store nuevo.
 
+Para un storage asíncrono, añade `pending(key)`: mientras devuelva true, el cooldown se queda en `hydrating`, y cuando la key haya cargado, llama a los listeners de `subscribe`. `createAsyncStorage()` de [React Native](/frameworks/react-native) funciona así.
+
 ## Utilidades
 
 <PropsTable

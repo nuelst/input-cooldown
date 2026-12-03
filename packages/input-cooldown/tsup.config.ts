@@ -59,4 +59,5 @@ export default defineConfig([
   adapter('svelte'),
   adapter('solid', ['solid-js']),
   adapter('angular', ['@angular/core']),
+  adapter('native', ['react',  'react-native']),
 ])
