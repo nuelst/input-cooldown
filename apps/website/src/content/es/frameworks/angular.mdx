@@ -1,0 +1,64 @@
+export const meta = {
+  title: 'Angular',
+  lead: 'injectCooldown() convierte un cooldown en signals. Sin módulo ni directiva: llámalo en un componente y enlaza los signals en el template.',
+}
+
+## Instalar
+
+```bash title="Terminal"
+npm install input-cooldown
+```
+
+Angular 19 o superior. Importa desde `input-cooldown/angular`. Funciona con y sin zone.js.
+
+## Uso
+
+```ts title="resend-code.component.ts"
+import { Component, input } from '@angular/core'
+import { injectCooldown } from 'input-cooldown/angular'
+
+@Component({
+  selector: 'app-resend-code',
+  template: `
+    <button
+      type="button"
+      [attr.aria-disabled]="cd.attributes()['aria-disabled']"
+      [attr.aria-busy]="cd.attributes()['aria-busy']"
+      [attr.data-state]="cd.status()"
+      (click)="cd.trigger()"
+    >
+      @if (cd.status() === 'counting') { Resend in {{ cd.remaining() }}s } @else { Resend code }
+    </button>
+  `,
+})
+export class ResendCodeComponent {
+  readonly cd = injectCooldown({
+    storageKey: 'otp',
+    duration: [30, 60, 120],
+    maxAttempts: 5,
+    onResend: async () => {
+      const res = await fetch('/api/otp/resend', { method: 'POST' })
+      if (res.status === 429) return { retryAfter: Number(res.headers.get('Retry-After')) }
+      if (!res.ok) throw new Error('Failed')
+    },
+  })
+}
+```
+
+Llama a `injectCooldown()` en un contexto de inyección: un inicializador de campo o el constructor. En otros sitios (por ejemplo en `ngOnInit`, cuando ya conoces un input), pasa `{ injector }` como segundo argumento. Deja de escuchar cuando el componente se destruye.
+
+<PropsTable
+  rows={[
+    { name: 'injectCooldown(options, { injector? })', type: 'CooldownRef', description: 'Las opciones de useCooldown(). Signals: state, status, remaining, canResend, attributes. Métodos: trigger(), start(), reset().' },
+    { name: 'injectCooldownProgress(cd, { injector? })', type: 'Signal<number>', description: 'Fracción transcurrida, de 0 a 1, actualizada en cada animation frame mientras cuenta.' },
+    { name: 'createAnnouncer(messages?)', type: 'function', description: 'Texto para una live region, solo cuando cambia el status.' },
+  ]}
+/>
+
+`cd.attributes()` es el resultado de `triggerAttributes()`: enlaza cada entrada con `[attr.…]`, y la guía de [estilos](/guides/styling) se aplica tal cual.
+
+## SSR y hydration
+
+El render del servidor y el de la hydration usan el snapshot del servidor: `hydrating`, o el estado de la cookie si pasas `serverState`. El estado real entra en `afterNextRender`, que solo corre en el navegador, así que el markup siempre coincide.
+
+Para renderizar el estado real en el servidor, guarda el cooldown en una cookie (ver [SSR y Next.js](/guides/ssr)) y léelo con `getServerCooldown()` de `input-cooldown/core`, a partir de la petición que tu servidor pasa a Angular.

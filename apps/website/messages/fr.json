@@ -34,7 +34,8 @@
     "vanilla": "Vanilla et web component",
     "vue": "Vue",
     "svelte": "Svelte",
-    "solid": "Solid"
+    "solid": "Solid",
+    "angular": "Angular"
   },
   "docs": {
     "documentation": "Documentation",

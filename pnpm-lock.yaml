@@ -133,6 +133,18 @@ importers:
 
   packages/input-cooldown:
     devDependencies:
+      '@angular/common':
+        specifier: ^20.3.36
+        version: 20.3.36(@angular/core@20.3.36(@angular/compiler@20.3.36)(rxjs@7.8.2))(rxjs@7.8.2)
+      '@angular/compiler':
+        specifier: ^20.3.36
+        version: 20.3.36
+      '@angular/core':
+        specifier: ^20.3.36
+        version: 20.3.36(@angular/compiler@20.3.36)(rxjs@7.8.2)
+      '@angular/platform-browser':
+        specifier: ^20.3.36
+        version: 20.3.36(@angular/common@20.3.36(@angular/core@20.3.36(@angular/compiler@20.3.36)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@20.3.36(@angular/compiler@20.3.36)(rxjs@7.8.2))
       '@arethetypeswrong/cli':
         specifier: ^0.18.5
         version: 0.18.5
@@ -160,6 +172,9 @@ importers:
       react-dom:
         specifier: ^19.0.0
         version: 19.3.1(react@19.3.1)
+      rxjs:
+        specifier: ^7.8.2
+        version: 7.8.2
       size-limit:
         specifier: ^14.3.0
         version: 14.3.0
@@ -187,6 +202,41 @@ packages:
 
   '@andrewbranch/untar.js@1.0.4':
     resolution: {integrity: sha512-pVXSwPsLuw8IGLo2Di0EaOfsk+ntVvpkk942J/sHYIkwvtKUakEcPh7HBgZ6tuimgzKSEHgCvO4XgQ05DEbwDw==}
+
+  '@angular/common@20.3.36':
+    resolution: {integrity: sha512-XeVIBQLFkJBOgT7J70iG5SmlfDI/ad1a4iNZupHA3L7ro0YtAhtkpag4/iVvQMl1ZzeEIIp+f41TXjqG0D3bZg==}
+    engines: {node: ^20.19.0 || ^22.12.0 || >=24.0.0}
+    peerDependencies:
+      '@angular/core': 20.3.36
+      rxjs: ^6.5.3 || ^7.4.0
+
+  '@angular/compiler@20.3.36':
+    resolution: {integrity: sha512-r8Bq3f+memrTuc9MVr5GTrb4XM81Fi2LuwtOMqAxFYvM8YdgDkaYFHWrY2A71si9+PQ4AiqN9rQCtPeONYTRzw==}
+    engines: {node: ^20.19.0 || ^22.12.0 || >=24.0.0}
+
+  '@angular/core@20.3.36':
+    resolution: {integrity: sha512-jgcMKKJCgT//y341NfoyRNElBno3xh4MLjBpGlFx6E2MGZiF+cfzniDbUsQGMN66VtQh2guRSKdctLnw+D0Uxw==}
+    engines: {node: ^20.19.0 || ^22.12.0 || >=24.0.0}
+    peerDependencies:
+      '@angular/compiler': 20.3.36
+      rxjs: ^6.5.3 || ^7.4.0
+      zone.js: ~0.15.0
+    peerDependenciesMeta:
+      '@angular/compiler':
+        optional: true
+      zone.js:
+        optional: true
+
+  '@angular/platform-browser@20.3.36':
+    resolution: {integrity: sha512-OSPMyovo8KW6jupaZSILPdbTc2WhoivK8FuTfRdG0GlkI8s5TmPsfFw/6thTtGF5LYJvqu6E7M1OcWfI4tkv2Q==}
+    engines: {node: ^20.19.0 || ^22.12.0 || >=24.0.0}
+    peerDependencies:
+      '@angular/animations': 20.3.36
+      '@angular/common': 20.3.36
+      '@angular/core': 20.3.36
+    peerDependenciesMeta:
+      '@angular/animations':
+        optional: true
 
   '@arethetypeswrong/cli@0.18.5':
     resolution: {integrity: sha512-gM+8vRsQOD/Uc7EnBedUhkG5OCsDWE4uoak5QvomGpMpaky0Eh41p04nIMgrWb8EOmqZUJGc6zz9hsP6E56R7g==}
@@ -3218,6 +3268,9 @@ packages:
   run-parallel@1.2.0:
     resolution: {integrity: sha512-5l4VyZR86LZ/lDxZTR6jqL8AFE2S0IFLMP26AbjsLVADxHdhB/c0GUsH+y39UfCi3dzz8OlQuPmnaJOMoDHQBA==}
 
+  rxjs@7.8.2:
+    resolution: {integrity: sha512-dhKf903U/PQZY6boNNtAGdWbG85WAbjT/1xYoZIC7FAY0yWapOBQVsVrDl58W86//e1VpMNBtRV4MaXfdMySFA==}
+
   sade@1.8.1:
     resolution: {integrity: sha512-xal3CZX1Xlo/k4ApwCFrHVACi9fBqJ7V+mwhBsuf/1IOKbBy098Fex+Wa/5QMubw09pSZ/u8EY8PWgevJsXp1A==}
     engines: {node: '>=6'}
@@ -3745,6 +3798,29 @@ snapshots:
   '@alloc/quick-lru@5.3.0': {}
 
   '@andrewbranch/untar.js@1.0.4': {}
+
+  '@angular/common@20.3.36(@angular/core@20.3.36(@angular/compiler@20.3.36)(rxjs@7.8.2))(rxjs@7.8.2)':
+    dependencies:
+      '@angular/core': 20.3.36(@angular/compiler@20.3.36)(rxjs@7.8.2)
+      rxjs: 7.8.2
+      tslib: 2.9.1
+
+  '@angular/compiler@20.3.36':
+    dependencies:
+      tslib: 2.9.1
+
+  '@angular/core@20.3.36(@angular/compiler@20.3.36)(rxjs@7.8.2)':
+    dependencies:
+      rxjs: 7.8.2
+      tslib: 2.9.1
+    optionalDependencies:
+      '@angular/compiler': 20.3.36
+
+  '@angular/platform-browser@20.3.36(@angular/common@20.3.36(@angular/core@20.3.36(@angular/compiler@20.3.36)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@20.3.36(@angular/compiler@20.3.36)(rxjs@7.8.2))':
+    dependencies:
+      '@angular/common': 20.3.36(@angular/core@20.3.36(@angular/compiler@20.3.36)(rxjs@7.8.2))(rxjs@7.8.2)
+      '@angular/core': 20.3.36(@angular/compiler@20.3.36)(rxjs@7.8.2)
+      tslib: 2.9.1
 
   '@arethetypeswrong/cli@0.18.5':
     dependencies:
@@ -6868,6 +6944,10 @@ snapshots:
   run-parallel@1.2.0:
     dependencies:
       queue-microtask: 1.2.3
+
+  rxjs@7.8.2:
+    dependencies:
+      tslib: 2.9.1
 
   sade@1.8.1:
     dependencies:

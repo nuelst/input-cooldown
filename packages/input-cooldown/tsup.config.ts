@@ -58,4 +58,5 @@ export default defineConfig([
   adapter('vue', ['vue']),
   adapter('svelte'),
   adapter('solid', ['solid-js']),
+  adapter('angular', ['@angular/core']),
 ])
