@@ -1,7 +1,7 @@
 {
   "name": "input-cooldown",
   "version": "0.1.1",
-  "description": "Headless, drift-free resend/cooldown primitive for React. The companion to input-otp.",
+  "description": "Headless, drift-free resend/cooldown primitive for React, Vue, Svelte, Solid, Angular, React Native and web components. The companion to input-otp.",
   "license": "MIT",
   "author": "nuelst",
   "homepage": "https://input-cooldown.vercel.app",

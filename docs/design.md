@@ -122,6 +122,37 @@ the automatic JSX runtime, `react/jsx-runtime`, which first shipped in
 16.14. CI runs `test/compat.test.tsx` on React 17 and 18; the main test job
 runs everything on 19.
 
+### 3.11 Adapters for other frameworks
+Each framework gets a subpath of the same package (`input-cooldown/vue`,
+`/svelte`, `/solid`, `/angular`, `/native`, `/element`) instead of its own
+package: one version, one changelog, one Trusted Publisher. The frameworks
+are optional peer dependencies.
+
+- **One core.** Every adapter imports `./core`, which the build keeps
+  external (the same esbuild plugin as the React entry), so all entries share
+  `dist/core.*`: one default storage per page. `scripts/check-dist.mjs`
+  checks this for every adapter.
+- **Shared helpers, thin adapters.** The parts every UI needs live in the
+  core: `triggerAttributes()` (ARIA and `data-*`), `createAnnouncer()` (speak
+  only on status changes) and `initialProgress()` / `watchProgress()`. An
+  adapter only maps the store to the framework's reactivity.
+- **Server snapshot first, everywhere.** Like the React hook, every adapter
+  renders `getServerSnapshot()` on the server and during hydration, then
+  switches to the live state once mounted: Vue `onMounted`, Solid `onMount`,
+  Angular `afterNextRender`, Svelte a microtask after the synchronous
+  hydration. That is what keeps SSR without mismatches, with `serverState`
+  too.
+- **Two optional extension points in the core**, for React Native but not
+  tied to it: a `visibility` option (`{ hidden, subscribe }`, default
+  `document.visibilityState`) so AppState can drive the hidden-tab logic, and
+  `StorageAdapter.pending(key)` for async storages, which keeps the cooldown
+  `hydrating` and `autoStart` waiting until the key has loaded.
+- **Angular 19+**, not 17: the progress signal is written inside an
+  `effect`, which only became allowed by default in 19, and 17 and 18 are
+  out of support. No decorators, so no `ng-packagr`.
+- **Svelte has no dependency on svelte**: the store contract is a plain
+  `subscribe`, which works with `$store` in Svelte 4 and 5.
+
 ## 4. API
 
 ```ts
@@ -152,10 +183,11 @@ The core, without React, lives in `input-cooldown/core`:
 
 ```
 packages/input-cooldown/
-  src/core/{types,time,storage,store}.ts   core without React
-  src/use-cooldown.ts                      useSyncExternalStore
+  src/core/*.ts                            core without React (store, storage, cookie, a11y, progress…)
+  src/use-cooldown.ts                      useSyncExternalStore (with a shim for React 16.14/17)
   src/cooldown.tsx                         compound components
-  test/                                    vitest + jsdom (24 tests)
+  src/{element,vue,svelte,solid,angular,native}.ts   framework adapters
+  test/                                    vitest + jsdom
 apps/playground/                           Vite + input-otp + fake server with 429
 apps/website/                              docs site (Next.js + next-intl, 5 languages)
 ```
