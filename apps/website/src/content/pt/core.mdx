@@ -28,8 +28,17 @@ Os temporizadores e listeners só correm enquanto houver pelo menos um subscrito
   rows={[
     { name: 'createLocalStorage(prefix?)', type: 'StorageAdapter', default: "'input-cooldown:'", description: 'O padrão. Passa para memória quando o localStorage falha.' },
     { name: 'createMemoryStorage()', type: 'StorageAdapter', description: 'Só nesta página. Bom para testes e demos.' },
+    { name: 'withBroadcast(storage, channel?)', type: 'StorageAdapter', default: "'input-cooldown'", description: 'Sincroniza qualquer storage entre separadores. Ver abaixo.' },
   ]}
 />
+
+O `localStorage` já sincroniza entre separadores através do evento `storage`. Os outros storages não, por isso envolve-os em `withBroadcast()` para os sincronizar com um [BroadcastChannel](https://developer.mozilla.org/docs/Web/API/BroadcastChannel):
+
+```ts
+const storage = withBroadcast(createMemoryStorage()) // os separadores abertos ficam em sincronia, nada é guardado
+```
+
+Onde o `BroadcastChannel` não existe (no servidor, em browsers muito antigos), devolve o storage sem alterações.
 
 ## Adaptador próprio
 

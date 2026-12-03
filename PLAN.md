@@ -77,7 +77,7 @@ Keep the API small. Add things only when a real use case asks for them.
     behavior (the last step repeats), so it doesn't warn;
   - an empty `storageKey`;
   - the same `storageKey` used with different options. **[S]**
-- [ ] **`BroadcastChannel` sync** as an option, next to the `storage` event.
+- [x] **`BroadcastChannel` sync** as an option, next to the `storage` event.
   It would also cover memory storage across tabs. **[S]**
 - [ ] **React 16.8 and 17 support** through the
   `use-sync-external-store/shim`, only if people ask. **[S]**

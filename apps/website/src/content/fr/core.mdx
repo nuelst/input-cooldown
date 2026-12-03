@@ -28,8 +28,17 @@ Les minuteurs et les listeners ne tournent que tant qu'il reste au moins un abon
   rows={[
     { name: 'createLocalStorage(prefix?)', type: 'StorageAdapter', default: "'input-cooldown:'", description: 'Celui par défaut. Bascule en mémoire quand localStorage échoue.' },
     { name: 'createMemoryStorage()', type: 'StorageAdapter', description: 'Limité à la page. Pratique pour les tests et les démos.' },
+    { name: 'withBroadcast(storage, channel?)', type: 'StorageAdapter', default: "'input-cooldown'", description: "Synchronise n'importe quel stockage entre onglets. Voir plus bas." },
   ]}
 />
+
+`localStorage` se synchronise déjà entre onglets grâce à l'événement `storage`. Les autres stockages non : enveloppez-les dans `withBroadcast()` pour les synchroniser avec un [BroadcastChannel](https://developer.mozilla.org/docs/Web/API/BroadcastChannel) :
+
+```ts
+const storage = withBroadcast(createMemoryStorage()) // les onglets ouverts restent synchronisés, rien n'est conservé
+```
+
+Là où `BroadcastChannel` n'existe pas (côté serveur, navigateurs très anciens), le stockage est renvoyé tel quel.
 
 ## Adaptateur personnalisé
 
