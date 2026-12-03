@@ -161,6 +161,79 @@ describe('React adapter', () => {
     expect(() => render(<Ring />)).toThrow(/needs a cooldown/)
   })
 
+  describe('Cooldown.Trigger asChild', () => {
+    // A typical design-system button: forwards ref and props
+    const Button = React.forwardRef<HTMLButtonElement, React.ComponentProps<'button'> & { tone?: string }>(
+      ({ tone = 'primary', className, ...props }, ref) => (
+        <button ref={ref} type="button" className={`btn btn-${tone} ${className ?? ''}`.trim()} {...props} />
+      ),
+    )
+
+    it('renders the child with the state attributes, merged class and both refs', async () => {
+      const onResend = vi.fn()
+      const triggerRef = React.createRef<HTMLButtonElement>()
+      const childRef = React.createRef<HTMLButtonElement>()
+      render(
+        <Cooldown.Root storageKey="as" storage={createMemoryStorage()} duration={5} onResend={onResend}>
+          <Cooldown.Trigger asChild ref={triggerRef} className="outer">
+            <Button ref={childRef} tone="ghost">
+              Resend
+            </Button>
+          </Cooldown.Trigger>
+        </Cooldown.Root>,
+      )
+      const button = screen.getByRole('button')
+      expect(button.className).toBe('btn btn-ghost outer')
+      expect(button.getAttribute('data-state')).toBe('idle')
+      expect(triggerRef.current).toBe(button)
+      expect(childRef.current).toBe(button)
+
+      await act(async () => {
+        fireEvent.click(button)
+      })
+      expect(onResend).toHaveBeenCalledTimes(1)
+      expect(button.getAttribute('data-state')).toBe('counting')
+      expect(button.getAttribute('aria-disabled')).toBe('true')
+      expect(button.getAttribute('data-remaining')).toBe('5')
+    })
+
+    it("the child's onClick runs first and can cancel with preventDefault()", async () => {
+      const onResend = vi.fn()
+      const order: string[] = []
+      render(
+        <Cooldown.Root storageKey="as2" storage={createMemoryStorage()} onResend={onResend}>
+          <Cooldown.Trigger asChild onClick={() => order.push('trigger')}>
+            <a
+              href="#resend"
+              onClick={e => {
+                order.push('child')
+                e.preventDefault()
+              }}
+            >
+              Resend
+            </a>
+          </Cooldown.Trigger>
+        </Cooldown.Root>,
+      )
+      const link = screen.getByRole('link')
+      expect(link.hasAttribute('type')).toBe(false)
+      await act(async () => {
+        fireEvent.click(link)
+      })
+      expect(order).toEqual(['child', 'trigger'])
+      expect(onResend).not.toHaveBeenCalled()
+    })
+
+    it('works with a render function', () => {
+      render(
+        <Cooldown.Root storageKey="as3" storage={createMemoryStorage()}>
+          <Cooldown.Trigger asChild>{cd => <Button>{cd.status}</Button>}</Cooldown.Trigger>
+        </Cooldown.Root>,
+      )
+      expect(screen.getByRole('button').textContent).toBe('idle')
+    })
+  })
+
   it('shares an external store through the cooldown prop', () => {
     function Shared() {
       const cd = useCooldown({ storageKey: 'ext', storage: createMemoryStorage(), autoStart: true, duration: 9 })

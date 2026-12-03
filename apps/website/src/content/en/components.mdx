@@ -32,8 +32,17 @@ A native `<button type="button">`. It takes every button prop and forwards its r
   rows={[
     { name: 'children', type: 'ReactNode | (cd) => ReactNode', description: 'Label, or a render function.' },
     { name: 'disabled', type: 'boolean', description: 'Blocks it like a cooldown does (still focusable).' },
+    { name: 'asChild', type: 'boolean', default: 'false', description: 'Render your own element instead of a button. Its props, ref and handlers are merged.' },
   ]}
 />
+
+Use `asChild` to render your design system's button, or a link, instead of the native `<button>`. The child must be a single element that forwards its props and ref:
+
+```tsx
+<Cooldown.Trigger asChild>
+  <Button variant="ghost">Resend code</Button>
+</Cooldown.Trigger>
+```
 
 | Attribute | Values |
 | --- | --- |
