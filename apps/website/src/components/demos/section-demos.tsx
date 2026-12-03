@@ -4,6 +4,7 @@ import {
   Cooldown,
   createMemoryStorage,
   useCooldown,
+  useCooldownProgress,
   type CooldownApi,
 } from 'input-cooldown'
 import { Volume2 } from 'lucide-react'
@@ -157,25 +158,9 @@ export function StylingDemo({ code }: { code: Record<StyleVariant, string> }) {
   )
 }
 
-/** Smooth progress from `startedAt`/`endsAt`, independent of the 1s ticks. */
+/** Smooth progress between the 1s ticks, from useCooldownProgress. */
 function ProgressRing({ cd }: { cd: CooldownApi }) {
-  const [progress, setProgress] = useState(1)
-  useEffect(() => {
-    if (cd.status !== 'counting' || cd.endsAt == null || cd.startedAt == null) {
-      setProgress(1)
-      return
-    }
-    const { startedAt, endsAt } = cd
-    let raf = 0
-    const loop = () => {
-      const p = (Date.now() - startedAt) / (endsAt - startedAt)
-      setProgress(Math.min(1, Math.max(0, p)))
-      if (p < 1) raf = requestAnimationFrame(loop)
-    }
-    loop()
-    return () => cancelAnimationFrame(raf)
-  }, [cd.status, cd.startedAt, cd.endsAt])
-
+  const progress = useCooldownProgress(cd)
   const r = 7
   const c = 2 * Math.PI * r
   return (

@@ -28,8 +28,18 @@ Os temporizadores e listeners só correm enquanto houver pelo menos um subscrito
   rows={[
     { name: 'createLocalStorage(prefix?)', type: 'StorageAdapter', default: "'input-cooldown:'", description: 'O padrão. Passa para memória quando o localStorage falha.' },
     { name: 'createMemoryStorage()', type: 'StorageAdapter', description: 'Só nesta página. Bom para testes e demos.' },
+    { name: 'createCookieStorage(options?)', type: 'StorageAdapter', description: 'Guarda o estado num cookie, para o servidor o poder renderizar. Sincronizado entre separadores.' },
+    { name: 'withBroadcast(storage, channel?)', type: 'StorageAdapter', default: "'input-cooldown'", description: 'Sincroniza qualquer storage entre separadores. Ver abaixo.' },
   ]}
 />
+
+O `localStorage` já sincroniza entre separadores através do evento `storage`. Os outros storages não, por isso envolva-os em `withBroadcast()` para os sincronizar com um [BroadcastChannel](https://developer.mozilla.org/docs/Web/API/BroadcastChannel):
+
+```ts
+const storage = withBroadcast(createMemoryStorage()) // os separadores abertos ficam em sincronia, nada é guardado
+```
+
+Onde o `BroadcastChannel` não existe (no servidor, em browsers muito antigos), devolve o storage sem alterações.
 
 ## Adaptador próprio
 
@@ -58,7 +68,12 @@ Passe a mesma instância do adaptador em todos os renders (defina-a ao nível do
 <PropsTable
   rows={[
     { name: 'formatRemaining(s)', type: 'string', description: '75 → "1:15".' },
+    { name: 'formatDuration(s, options?)', type: 'string', description: 'Localizado, por exemplo "1 min e 5 s". Opções: locale, style (long | short | narrow).' },
     { name: 'durationFor(duration, attempt)', type: 'number', description: 'Segundos para uma dada tentativa de uma sequência de backoff.' },
     { name: 'remainingMs(state, now)', type: 'number', description: 'Milissegundos que faltam, protegidos contra mudanças no relógio.' },
+    { name: 'progressAt(state, now)', type: 'number', description: 'Fracção do cooldown que já passou, de 0 a 1.' },
+    { name: 'getServerCooldown(key, getCookie)', type: 'ServerCooldownState', description: 'Lê o cookie no servidor: { cooldown, now }, para a opção serverState.' },
+    { name: 'cooldownCookie(key, state, options?)', type: 'object', description: 'O cookie como objeto, para o cookies().set() do Next.js.' },
+    { name: 'serializeCooldownCookie(key, state, options?)', type: 'string', description: 'O cookie como valor de um cabeçalho Set-Cookie.' },
   ]}
 />

@@ -1,6 +1,6 @@
 'use client'
 
-import type { CooldownApi } from 'input-cooldown'
+import { progressAt, type CooldownApi } from 'input-cooldown'
 import { useEffect, useRef } from 'react'
 
 import { cn } from '@/lib/utils'
@@ -43,7 +43,7 @@ function rasterise(text: string, fontFamily: string): Grid {
 /** How much of the wordmark is drained (0 = all lit, 1 = all dark) for a snapshot. */
 function drainedFor(cd: CooldownApi, now: number) {
   if (cd.status === 'counting' && cd.startedAt != null && cd.endsAt != null) {
-    return Math.min(1, Math.max(0, (now - cd.startedAt) / (cd.endsAt - cd.startedAt)))
+    return progressAt({ startedAt: cd.startedAt, endsAt: cd.endsAt }, now)
   }
   if (cd.status === 'hydrating' || cd.status === 'loading') return 0
   return 1

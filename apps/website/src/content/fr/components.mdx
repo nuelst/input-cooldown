@@ -32,8 +32,17 @@ Un `<button type="button">` natif. Il accepte toutes les props d'un bouton et tr
   rows={[
     { name: 'children', type: 'ReactNode | (cd) => ReactNode', description: 'Libellé, ou fonction de rendu.' },
     { name: 'disabled', type: 'boolean', description: 'Le bloque comme un cooldown (il reste focalisable).' },
+    { name: 'asChild', type: 'boolean', default: 'false', description: "Affiche votre propre élément au lieu d'un bouton. Ses props, sa ref et ses handlers sont fusionnés." },
   ]}
 />
+
+Utilisez `asChild` pour afficher le bouton de votre design system, ou un lien, à la place du `<button>` natif. L'enfant doit être un seul élément qui transmet ses props et sa ref :
+
+```tsx
+<Cooldown.Trigger asChild>
+  <Button variant="ghost">Renvoyer le code</Button>
+</Cooldown.Trigger>
+```
 
 | Attribut | Valeurs |
 | --- | --- |
@@ -51,6 +60,14 @@ Un `<span>` avec le temps restant, en chiffres tabulaires.
     { name: 'format', type: '(seconds: number) => ReactNode', default: 'formatRemaining', description: 'Affiche m:ss par défaut, par exemple 0:09.' },
   ]}
 />
+
+Pour un texte localisé, passez `formatDuration` du core. Il utilise `Intl.DurationFormat` quand l'environnement le propose :
+
+```tsx
+<Cooldown.Value format={s => formatDuration(s, { locale: 'fr' })} />
+```
+
+<FormatDemo />
 
 ## Cooldown.Announcer
 
@@ -72,6 +89,19 @@ Les messages par défaut sont en anglais. Traduisez-les avec `messages` :
   }}
 />
 ```
+
+## useCooldownProgress()
+
+La part du cooldown déjà écoulée, de `0` à `1`. Elle se met à jour à chaque frame d'animation pendant le décompte, pour que les barres et anneaux de progression avancent sans à-coups entre les ticks d'une seconde. Elle vaut `1` dès que le cooldown ne décompte pas, y compris côté serveur.
+
+```tsx
+function Ring() {
+  const progress = useCooldownProgress() // dans <Cooldown.Root>
+  return <circle strokeDashoffset={length * (1 - progress)} />
+}
+```
+
+En dehors d'un Root, passez le cooldown : `useCooldownProgress(cd)`.
 
 ## useCooldownContext()
 

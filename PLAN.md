@@ -22,7 +22,7 @@ Tags: **[S]** small (an hour or two), **[M]** medium (a day), **[L]** large.
   README). **[S]**
 - [x] **Favicon and Open Graph image.** `/favicon.ico` returns 404 today.
   Reuse the logo mark and the pixel wordmark. **[S]**
-- [ ] **Clean up merged local branches** (`feat/i18n`, then
+- [x] **Clean up merged local branches** (`feat/i18n`, then
   `feat/redesign` once it's merged). **[S]**
 
 ## 2. Release & quality
@@ -52,32 +52,37 @@ Tags: **[S]** small (an hour or two), **[M]** medium (a day), **[L]** large.
 
 Keep the API small. Add things only when a real use case asks for them.
 
-- [ ] **One copy of the core in the bundle.** `tsup` builds `index` and
+- [x] **One copy of the core in the bundle.** `tsup` builds `index` and
   `core` separately, so `dist/index.js` has its own copy of the core. An app
   that imports both `input-cooldown` and `input-cooldown/core` gets two
   `getDefaultStorage()` singletons, and same-key stores on the page don't
-  sync across the two imports. Build both entries in one `tsup` config with
-  `splitting: true`, and add a test for it. **[S]**
-- [ ] **`asChild` on `Cooldown.Trigger`**, to compose with any design-system
+  sync across the two imports. Fixed with an esbuild plugin that keeps
+  `./core` external in the React build (no `splitting`, so the core never
+  gets the `'use client'` banner), checked by `scripts/check-dist.mjs`.
+  **[S]**
+- [x] **`asChild` on `Cooldown.Trigger`**, to compose with any design-system
   button (Radix Slot pattern). **[M]**
-- [ ] **`useCooldownProgress()`:** a smooth 0–1 progress value driven by
+- [x] **`useCooldownProgress()`:** a smooth 0–1 progress value driven by
   requestAnimationFrame, from `startedAt` and `endsAt`. The site's progress
   ring and pixel wordmark both rebuild this by hand. **[S]**
-- [ ] **Localised formatting:** a `formatRemaining` option based on
+- [x] **Localised formatting:** a `formatRemaining` option based on
   `Intl.NumberFormat` and `Intl.DurationFormat` when available, for example
   "1 min 05 s". **[S]**
-- [ ] **SSR with a cookie:** the server reads the persisted state, so the
+- [x] **SSR with a cookie:** the server reads the persisted state, so the
   first HTML already shows `counting` instead of `hydrating`. This needs a
   small server helper for Next.js (App Router), plus docs. **[M]**
-- [ ] **Development warnings:**
-  - `maxAttempts` greater than the length of `duration` (fine, but worth a
-    note);
+- [x] **Development warnings:**
+  - a backoff `duration` with more steps than `maxAttempts` (the extra steps
+    are never used). The opposite, more attempts than steps, is documented
+    behavior (the last step repeats), so it doesn't warn;
   - an empty `storageKey`;
   - the same `storageKey` used with different options. **[S]**
-- [ ] **`BroadcastChannel` sync** as an option, next to the `storage` event.
+- [x] **`BroadcastChannel` sync** as an option, next to the `storage` event.
   It would also cover memory storage across tabs. **[S]**
-- [ ] **React 16.8 and 17 support** through the
-  `use-sync-external-store/shim`, only if people ask. **[S]**
+- [x] **React 16.14 and 17 support** with a small `useSyncExternalStore`
+  shim of our own instead of the `use-sync-external-store/shim` package, so
+  there are still no dependencies. The floor is 16.14, not 16.8: the build
+  uses `react/jsx-runtime`, which first shipped in 16.14. **[S]**
 
 ## 4. Other platforms
 

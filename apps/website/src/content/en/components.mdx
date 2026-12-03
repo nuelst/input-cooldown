@@ -32,8 +32,17 @@ A native `<button type="button">`. It takes every button prop and forwards its r
   rows={[
     { name: 'children', type: 'ReactNode | (cd) => ReactNode', description: 'Label, or a render function.' },
     { name: 'disabled', type: 'boolean', description: 'Blocks it like a cooldown does (still focusable).' },
+    { name: 'asChild', type: 'boolean', default: 'false', description: 'Render your own element instead of a button. Its props, ref and handlers are merged.' },
   ]}
 />
+
+Use `asChild` to render your design system's button, or a link, instead of the native `<button>`. The child must be a single element that forwards its props and ref:
+
+```tsx
+<Cooldown.Trigger asChild>
+  <Button variant="ghost">Resend code</Button>
+</Cooldown.Trigger>
+```
 
 | Attribute | Values |
 | --- | --- |
@@ -51,6 +60,14 @@ A `<span>` with the remaining time, using tabular numbers.
     { name: 'format', type: '(seconds: number) => ReactNode', default: 'formatRemaining', description: 'Default output is m:ss, e.g. 0:09.' },
   ]}
 />
+
+For a localised label, pass `formatDuration` from the core. It uses `Intl.DurationFormat` where the runtime has it:
+
+```tsx
+<Cooldown.Value format={s => formatDuration(s, { locale: 'pt-PT' })} />
+```
+
+<FormatDemo />
 
 ## Cooldown.Announcer
 
@@ -72,6 +89,19 @@ The default messages are in English. Translate them with `messages`:
   }}
 />
 ```
+
+## useCooldownProgress()
+
+How much of the cooldown has elapsed, from `0` to `1`. It updates on every animation frame while counting, so progress bars and rings move smoothly between the one-second ticks. It is `1` whenever the cooldown isn't counting, including on the server.
+
+```tsx
+function Ring() {
+  const progress = useCooldownProgress() // inside <Cooldown.Root>
+  return <circle strokeDashoffset={length * (1 - progress)} />
+}
+```
+
+Outside a Root, pass the cooldown: `useCooldownProgress(cd)`.
 
 ## useCooldownContext()
 

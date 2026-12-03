@@ -1,11 +1,15 @@
 import * as React from 'react'
 
-import { createCooldownStore, type CooldownStore } from './core/store'
-import type {
-  CooldownOptions,
-  CooldownSnapshot,
-  StartOptions,
-} from './core/types'
+// Always import the core through its barrel: the React build marks it as
+// external, so dist/index.js shares dist/core.js instead of bundling a copy.
+import {
+  createCooldownStore,
+  type CooldownOptions,
+  type CooldownSnapshot,
+  type CooldownStore,
+  type StartOptions,
+} from './core'
+import { useSyncExternalStore } from './use-sync-external-store'
 
 export interface CooldownApi extends CooldownSnapshot {
   trigger: () => Promise<boolean>
@@ -54,7 +58,7 @@ export function useCooldown(options: UseCooldownOptions): CooldownApi {
     })
   })
 
-  const snapshot = React.useSyncExternalStore(
+  const snapshot = useSyncExternalStore(
     store.subscribe,
     store.getSnapshot,
     store.getServerSnapshot,

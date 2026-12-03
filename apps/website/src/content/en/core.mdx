@@ -28,8 +28,18 @@ Timers and listeners only run while there is at least one subscriber. Unsubscrib
   rows={[
     { name: 'createLocalStorage(prefix?)', type: 'StorageAdapter', default: "'input-cooldown:'", description: 'The default. Falls back to memory when localStorage throws.' },
     { name: 'createMemoryStorage()', type: 'StorageAdapter', description: 'Per page only. Good for tests and demos.' },
+    { name: 'createCookieStorage(options?)', type: 'StorageAdapter', description: 'Keeps the state in a cookie, so the server can render it. Synced across tabs.' },
+    { name: 'withBroadcast(storage, channel?)', type: 'StorageAdapter', default: "'input-cooldown'", description: 'Syncs any storage across tabs. See below.' },
   ]}
 />
+
+`localStorage` already syncs across tabs through the `storage` event. Other storages don't, so wrap them in `withBroadcast()` to sync them with a [BroadcastChannel](https://developer.mozilla.org/docs/Web/API/BroadcastChannel):
+
+```ts
+const storage = withBroadcast(createMemoryStorage()) // open tabs stay in sync, nothing is persisted
+```
+
+Where `BroadcastChannel` doesn't exist (the server, very old browsers), it returns the storage unchanged.
 
 ## Custom adapter
 
@@ -58,7 +68,12 @@ Pass the same adapter instance on every render (define it at module level). A ne
 <PropsTable
   rows={[
     { name: 'formatRemaining(s)', type: 'string', description: '75 → "1:15".' },
+    { name: 'formatDuration(s, options?)', type: 'string', description: 'Localised, e.g. "1 min, 5 sec". Options: locale, style (long | short | narrow).' },
     { name: 'durationFor(duration, attempt)', type: 'number', description: 'Seconds for a given attempt of a backoff schedule.' },
     { name: 'remainingMs(state, now)', type: 'number', description: 'Milliseconds left, clamped against clock changes.' },
+    { name: 'progressAt(state, now)', type: 'number', description: 'Elapsed fraction of the cooldown, 0 to 1.' },
+    { name: 'getServerCooldown(key, getCookie)', type: 'ServerCooldownState', description: 'Reads the cookie on the server: { cooldown, now }, for the serverState option.' },
+    { name: 'cooldownCookie(key, state, options?)', type: 'object', description: 'The cookie as an object, for cookies().set() in Next.js.' },
+    { name: 'serializeCooldownCookie(key, state, options?)', type: 'string', description: 'The cookie as a Set-Cookie header value.' },
   ]}
 />

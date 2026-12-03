@@ -1,0 +1,42 @@
+// Measured as a production build: bundlers replace process.env.NODE_ENV,
+// which drops the development warnings.
+const production = config => {
+  config.transform = {
+    ...config.transform,
+    define: { ...config.transform?.define, 'process.env.NODE_ENV': '"production"' },
+  }
+  return config
+}
+
+module.exports = [
+  {
+    name: 'input-cooldown',
+    path: 'dist/index.js',
+    import: '*',
+    ignore: ['react'],
+    limit: '4.8 kB',
+    modifyRolldownConfig: production,
+  },
+  {
+    name: 'input-cooldown/core',
+    path: 'dist/core.js',
+    import: '*',
+    limit: '3.2 kB',
+    modifyRolldownConfig: production,
+  },
+  {
+    name: 'input-cooldown (Cooldown components only)',
+    path: 'dist/index.js',
+    import: '{ Cooldown }',
+    ignore: ['react'],
+    limit: '3.1 kB',
+    modifyRolldownConfig: production,
+  },
+  {
+    name: 'input-cooldown/core (store only)',
+    path: 'dist/core.js',
+    import: '{ createCooldownStore }',
+    limit: '1.65 kB',
+    modifyRolldownConfig: production,
+  },
+]

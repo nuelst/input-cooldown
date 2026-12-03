@@ -1,4 +1,4 @@
-import { durationFor, formatRemaining, nextTickDelay, remainingMs } from '../src/core'
+import { durationFor, formatRemaining, nextTickDelay, progressAt, remainingMs } from '../src/core'
 
 describe('time helpers', () => {
   it('durationFor: fixed and backoff', () => {
@@ -19,6 +19,15 @@ describe('time helpers', () => {
     expect(nextTickDelay(4300, false)).toBe(300)
     expect(nextTickDelay(4000, false)).toBe(1000)
     expect(nextTickDelay(4300, true)).toBe(4300)
+  })
+
+  it('progressAt: elapsed fraction, clamped', () => {
+    const state = { startedAt: 10_000, endsAt: 20_000 }
+    expect(progressAt(state, 10_000)).toBe(0)
+    expect(progressAt(state, 15_000)).toBe(0.5)
+    expect(progressAt(state, 25_000)).toBe(1)
+    expect(progressAt(state, 0)).toBe(0) // clock moved back
+    expect(progressAt({ startedAt: 5, endsAt: 5 }, 5)).toBe(1)
   })
 
   it('formatRemaining', () => {

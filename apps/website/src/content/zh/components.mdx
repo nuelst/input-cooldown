@@ -32,8 +32,17 @@ export const meta = {
   rows={[
     { name: 'children', type: 'ReactNode | (cd) => ReactNode', description: '按钮文字，或渲染函数。' },
     { name: 'disabled', type: 'boolean', description: '像冷却一样阻止点击（仍可获得焦点）。' },
+    { name: 'asChild', type: 'boolean', default: 'false', description: '渲染你自己的元素而不是 button。其 props、ref 和事件处理函数会被合并。' },
   ]}
 />
+
+使用 `asChild` 可以渲染设计系统中的按钮或链接，代替原生 `<button>`。子元素必须是单个元素，并转发 props 和 ref：
+
+```tsx
+<Cooldown.Trigger asChild>
+  <Button variant="ghost">重新发送验证码</Button>
+</Cooldown.Trigger>
+```
 
 | 属性 | 取值 |
 | --- | --- |
@@ -51,6 +60,14 @@ export const meta = {
     { name: 'format', type: '(seconds: number) => ReactNode', default: 'formatRemaining', description: '默认输出 m:ss，例如 0:09。' },
   ]}
 />
+
+需要本地化的文本时，传入 core 中的 `formatDuration`。运行环境支持时会使用 `Intl.DurationFormat`：
+
+```tsx
+<Cooldown.Value format={s => formatDuration(s, { locale: 'zh-Hans' })} />
+```
+
+<FormatDemo />
 
 ## Cooldown.Announcer
 
@@ -72,6 +89,19 @@ export const meta = {
   }}
 />
 ```
+
+## useCooldownProgress()
+
+冷却已经过去的比例，从 `0` 到 `1`。计时期间每个动画帧都会更新，所以进度条和进度环能在每秒一次的 tick 之间平滑移动。冷却不在计时时（包括服务器端）始终为 `1`。
+
+```tsx
+function Ring() {
+  const progress = useCooldownProgress() // 在 <Cooldown.Root> 内
+  return <circle strokeDashoffset={length * (1 - progress)} />
+}
+```
+
+在 Root 之外使用时，传入 cooldown：`useCooldownProgress(cd)`。
 
 ## useCooldownContext()
 

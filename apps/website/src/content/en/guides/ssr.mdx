@@ -1,11 +1,11 @@
 export const meta = {
   title: 'SSR & Next.js',
-  lead: "The server can't read localStorage, so every cooldown renders as hydrating on the server and during hydration, then switches to its real state.",
+  lead: "The server can't read localStorage, so by default a cooldown renders as hydrating until the browser takes over. Keep it in a cookie instead and the first HTML already shows the real state.",
 }
 
-## Render the hydrating state
+## The default: hydrating
 
-Show a placeholder with the same size as the label, so nothing shifts when the real state arrives:
+Without help, every cooldown renders as `hydrating` on the server and during hydration, then switches to its real state. Show a placeholder with the same size as the label, so nothing shifts:
 
 ```tsx
 <Cooldown.Trigger>
@@ -17,10 +17,74 @@ Show a placeholder with the same size as the label, so nothing shifts when the r
 </Cooldown.Trigger>
 ```
 
-## App Router
+## Render the real state with a cookie
 
-The React entry already starts with `'use client'`. Import it in any client component. The core (`input-cooldown/core`) does not touch `window` at import time, so it is safe on the server too.
+Store the cooldown in a cookie with `createCookieStorage()`. The server reads it with `getServerCooldown()` and passes the result as `serverState`. The first HTML then says "Resend in 0:20" instead of a placeholder.
 
-## Why not render the count on the server?
+```tsx title="app/verify/resend.tsx"
+'use client'
 
-Server and client clocks differ, so the server HTML would rarely match the first client render. A cookie-based adapter that renders `counting` on the server is on the roadmap.
+import { Cooldown, createCookieStorage, type ServerCooldownState } from 'input-cooldown'
+
+const storage = createCookieStorage()
+
+export function Resend({ email, serverState }: { email: string; serverState: ServerCooldownState }) {
+  return (
+    <Cooldown.Root
+      storageKey={`otp:${email}`}
+      storage={storage}
+      serverState={serverState}
+      onResend={() => resendCode(email)}
+    >
+      <Cooldown.Trigger>
+        {cd => (cd.status === 'counting' ? <>Resend in <Cooldown.Value /></> : 'Resend code')}
+      </Cooldown.Trigger>
+    </Cooldown.Root>
+  )
+}
+```
+
+```tsx title="app/verify/page.tsx"
+import { getServerCooldown } from 'input-cooldown/core'
+import { cookies } from 'next/headers'
+
+import { Resend } from './resend'
+
+export default async function VerifyPage({ searchParams }: { searchParams: Promise<{ email: string }> }) {
+  const { email } = await searchParams
+  const jar = await cookies()
+  const serverState = getServerCooldown(`otp:${email}`, name => jar.get(name)?.value)
+  return <Resend email={email} serverState={serverState} />
+}
+```
+
+<Callout>
+  On the server, import from `input-cooldown/core`. The main entry starts with `'use client'`, so in a server component its functions can't be called.
+</Callout>
+
+The server HTML and the hydration render use the same cookie value and the same server time (`serverState.now`), so the markup always matches. Right after hydration the browser switches to its own clock.
+
+## Set the cookie on the server
+
+The browser writes the cookie when the cooldown starts. If your server action already knows the rate limit, it can set the cookie itself with `cooldownCookie()`, which returns the object Next.js `cookies().set()` expects:
+
+```ts title="app/verify/actions.ts"
+'use server'
+
+import { cooldownCookie } from 'input-cooldown/core'
+import { cookies } from 'next/headers'
+
+export async function resendCode(email: string) {
+  const { retryAfter } = await sendOtp(email) // your API or rate limiter
+  const now = Date.now()
+  const jar = await cookies()
+  jar.set(cooldownCookie(`otp:${email}`, { startedAt: now, endsAt: now + retryAfter * 1000, attempt: 1 }))
+  return { retryAfter }
+}
+```
+
+## Other frameworks
+
+`getServerCooldown()` takes any function that returns a request cookie by name, such as `name => req.cookies[name]`. To set the cookie in a response, `serializeCooldownCookie()` returns a `Set-Cookie` header value.
+
+The cookie isn't `httpOnly`, because the browser has to read it. Its value is only two timestamps and an attempt count, but its name contains the `storageKey`. If the key has an email in it and that matters to you, use an ID or a hash instead.

@@ -28,8 +28,18 @@ button.onclick = () => store.trigger()
   rows={[
     { name: 'createLocalStorage(prefix?)', type: 'StorageAdapter', default: "'input-cooldown:'", description: '默认适配器。localStorage 出错时退回到内存。' },
     { name: 'createMemoryStorage()', type: 'StorageAdapter', description: '仅限当前页面。适合测试和演示。' },
+    { name: 'createCookieStorage(options?)', type: 'StorageAdapter', description: '把状态保存在 cookie 中，以便服务器渲染。在标签页之间同步。' },
+    { name: 'withBroadcast(storage, channel?)', type: 'StorageAdapter', default: "'input-cooldown'", description: '让任意存储在标签页之间同步。见下文。' },
   ]}
 />
+
+`localStorage` 已经通过 `storage` 事件在标签页之间同步。其他存储不会，所以用 `withBroadcast()` 包裹它们，通过 [BroadcastChannel](https://developer.mozilla.org/docs/Web/API/BroadcastChannel) 进行同步：
+
+```ts
+const storage = withBroadcast(createMemoryStorage()) // 已打开的标签页保持同步，不做持久化
+```
+
+在没有 `BroadcastChannel` 的环境中（服务器端、非常旧的浏览器），会原样返回该存储。
 
 ## 自定义适配器
 
@@ -58,7 +68,12 @@ export const sessionAdapter: StorageAdapter = {
 <PropsTable
   rows={[
     { name: 'formatRemaining(s)', type: 'string', description: '75 → "1:15"。' },
+    { name: 'formatDuration(s, options?)', type: 'string', description: '本地化格式，例如“1分钟5秒”。选项：locale、style（long | short | narrow）。' },
     { name: 'durationFor(duration, attempt)', type: 'number', description: '退避序列中某次尝试对应的秒数。' },
     { name: 'remainingMs(state, now)', type: 'number', description: '剩余毫秒数，已防范系统时钟变化。' },
+    { name: 'progressAt(state, now)', type: 'number', description: '冷却已经过去的比例，0 到 1。' },
+    { name: 'getServerCooldown(key, getCookie)', type: 'ServerCooldownState', description: '在服务器端读取 cookie：{ cooldown, now }，用于 serverState 选项。' },
+    { name: 'cooldownCookie(key, state, options?)', type: 'object', description: '对象形式的 cookie，用于 Next.js 的 cookies().set()。' },
+    { name: 'serializeCooldownCookie(key, state, options?)', type: 'string', description: 'Set-Cookie 头形式的 cookie。' },
   ]}
 />

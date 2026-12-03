@@ -40,3 +40,30 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NPM_CONFIG_PROVENANCE: true
+
+  # After a release, main has the version commit (package.json, CHANGELOG.md,
+  # consumed changesets) that develop doesn't. Open a PR to bring it back.
+  sync-develop:
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Open a PR from main into develop
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet origin/develop origin/main; then
+            echo "develop already has everything from main."
+            exit 0
+          fi
+          open=$(gh pr list --base develop --head main --state open --json number --jq 'length')
+          if [ "$open" != "0" ]; then
+            echo "A sync PR is already open."
+            exit 0
+          fi
+          gh pr create --base develop --head main \
+            --title 'chore: sync main into develop' \
+            --body 'Brings the release commit (version, CHANGELOG, consumed changesets) from `main` back into `develop`. Merge it with a merge commit, not squash.'
