@@ -3,7 +3,7 @@ import * as React from 'react'
 import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 
-import { Cooldown, createMemoryStorage, useCooldown } from '../src'
+import { Cooldown, createMemoryStorage, useCooldown, useCooldownProgress } from '../src'
 
 describe('React adapter', () => {
   beforeEach(() => {
@@ -124,6 +124,41 @@ describe('React adapter', () => {
     act(() => vi.advanceTimersByTime(9_000))
     expect(screen.getByTestId('a').textContent).toMatch(/^ready:0:1:/)
     expect(screen.getByTestId('b').textContent).toMatch(/^ready:0:1:/)
+  })
+
+  it('useCooldownProgress follows the clock between ticks, then stays at 1', () => {
+    const storage = createMemoryStorage()
+    function Bar() {
+      const cd = useCooldown({ storageKey: 'bar', storage, duration: 10, autoStart: true })
+      const p = useCooldownProgress(cd)
+      return <span data-testid="p">{p.toFixed(2)}</span>
+    }
+    render(<Bar />)
+    const p = () => screen.getByTestId('p').textContent
+    expect(p()).toBe('0.00')
+    act(() => vi.advanceTimersByTime(2_500))
+    expect(p()).toBe('0.25')
+    act(() => vi.advanceTimersByTime(5_000))
+    expect(p()).toBe('0.75')
+    act(() => vi.advanceTimersByTime(3_000))
+    expect(p()).toBe('1.00')
+  })
+
+  it('useCooldownProgress reads <Cooldown.Root> and is 1 on the server', () => {
+    function Ring() {
+      return <i data-p={useCooldownProgress()} />
+    }
+    const storage = createMemoryStorage()
+    storage.set('ring', { startedAt: 1_000_000, endsAt: 1_000_000 + 4_000, attempt: 1 })
+    const tree = (
+      <Cooldown.Root storageKey="ring" storage={storage}>
+        <Ring />
+      </Cooldown.Root>
+    )
+    expect(renderToString(tree)).toContain('data-p="1"')
+    const { container } = render(tree)
+    expect(container.querySelector('i')!.getAttribute('data-p')).toBe('0')
+    expect(() => render(<Ring />)).toThrow(/needs a cooldown/)
   })
 
   it('shares an external store through the cooldown prop', () => {

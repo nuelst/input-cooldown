@@ -9,6 +9,7 @@ export {
   durationFor,
   formatRemaining,
   nextTickDelay,
+  progressAt,
   remainingMs,
 } from './core/time'
 export type * from './core/types'

@@ -1,5 +1,7 @@
 export * from './core'
 export { useCooldown } from './use-cooldown'
+export { useCooldownProgress } from './use-cooldown-progress'
+export type { CooldownProgressSource } from './use-cooldown-progress'
 export type { CooldownApi, UseCooldownOptions } from './use-cooldown'
 export {
   Cooldown,

@@ -23,6 +23,19 @@ export function remainingMs(state: PersistedCooldown, now: number): number {
 }
 
 /**
+ * How much of the cooldown has elapsed, from 0 (just started) to 1 (over).
+ * Use it for smooth progress bars between the 1s ticks.
+ */
+export function progressAt(
+  state: Pick<PersistedCooldown, 'startedAt' | 'endsAt'>,
+  now: number,
+): number {
+  const total = state.endsAt - state.startedAt
+  if (total <= 0) return 1
+  return Math.min(1, Math.max(0, (now - state.startedAt) / total))
+}
+
+/**
  * Delay until the displayed second changes. When the tab is hidden nothing
  * is rendered, so wake up only once, when the cooldown ends.
  */
