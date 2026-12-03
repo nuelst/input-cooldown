@@ -1,4 +1,24 @@
-import { defineConfig } from 'tsup'
+import { defineConfig, type Options } from 'tsup'
+
+type Plugin = NonNullable<Options['esbuildPlugins']>[number]
+
+/**
+ * The React entry imports the core through `./core`. Mark that import as
+ * external and point it at the built core file, so dist/index.* shares
+ * dist/core.* (one store module, one default storage) instead of bundling
+ * a second copy. No code splitting: the shared chunk would get the
+ * 'use client' banner and the core must stay usable on the server.
+ */
+const externalCore: Plugin = {
+  name: 'external-core',
+  setup(build) {
+    const ext = build.initialOptions.format === 'cjs' ? 'cjs' : 'js'
+    build.onResolve({ filter: /^\.\/core$/ }, () => ({
+      path: `./core.${ext}`,
+      external: true,
+    }))
+  },
+}
 
 export default defineConfig([
   {
@@ -16,6 +36,7 @@ export default defineConfig([
     sourcemap: true,
     minify: true,
     external: ['react'],
+    esbuildPlugins: [externalCore],
     // React adapter only: hooks + components must run on the client.
     banner: { js: "'use client'" },
   },

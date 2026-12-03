@@ -52,12 +52,14 @@ Tags: **[S]** small (an hour or two), **[M]** medium (a day), **[L]** large.
 
 Keep the API small. Add things only when a real use case asks for them.
 
-- [ ] **One copy of the core in the bundle.** `tsup` builds `index` and
+- [x] **One copy of the core in the bundle.** `tsup` builds `index` and
   `core` separately, so `dist/index.js` has its own copy of the core. An app
   that imports both `input-cooldown` and `input-cooldown/core` gets two
   `getDefaultStorage()` singletons, and same-key stores on the page don't
-  sync across the two imports. Build both entries in one `tsup` config with
-  `splitting: true`, and add a test for it. **[S]**
+  sync across the two imports. Fixed with an esbuild plugin that keeps
+  `./core` external in the React build (no `splitting`, so the core never
+  gets the `'use client'` banner), checked by `scripts/check-dist.mjs`.
+  **[S]**
 - [ ] **`asChild` on `Cooldown.Trigger`**, to compose with any design-system
   button (Radix Slot pattern). **[M]**
 - [ ] **`useCooldownProgress()`:** a smooth 0–1 progress value driven by
