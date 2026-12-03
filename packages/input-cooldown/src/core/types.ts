@@ -96,4 +96,19 @@ export interface CooldownOptions {
   onError?: (error: unknown) => void
   /** Clock, for tests. Default: Date.now. */
   now?: () => number
+  /**
+   * What the server read from the request cookie, from `getServerCooldown()`.
+   * With it, the server HTML and the hydration render show the real status
+   * (e.g. `counting`) instead of `hydrating`. Use it with
+   * `createCookieStorage()`, so the client reads the same cookie.
+   */
+  serverState?: ServerCooldownState
+}
+
+/** The cooldown as the server saw it while rendering. */
+export interface ServerCooldownState {
+  /** Persisted state from the cookie, or null when there is none. */
+  cooldown: PersistedCooldown | null
+  /** Server time when it was read, in epoch ms. */
+  now: number
 }

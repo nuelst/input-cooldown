@@ -94,25 +94,26 @@ export function createCooldownStore(initial: CooldownOptions): CooldownStore {
     return p
   }
 
-  function compute(): CooldownSnapshot {
-    const at = now()
-    const p = read(at)
+  /** The snapshot for a persisted state at a given time. */
+  function build(p: PersistedCooldown | null, at: number, live: boolean): CooldownSnapshot {
     const attempt = p?.attempt ?? 0
     const msLeft = p ? remainingMs(p, at) : 0
     const max = opts.maxAttempts
     const attemptsLeft = max == null ? null : Math.max(0, max - attempt)
+    const failed = live && hasError
 
-    const status: CooldownSnapshot['status'] = loading
-      ? 'loading'
-      : msLeft > 0
-        ? 'counting'
-        : attemptsLeft === 0
-          ? 'exhausted'
-          : hasError
-            ? 'error'
-            : attempt > 0
-              ? 'ready'
-              : 'idle'
+    const status: CooldownSnapshot['status'] =
+      live && loading
+        ? 'loading'
+        : msLeft > 0
+          ? 'counting'
+          : attemptsLeft === 0
+            ? 'exhausted'
+            : failed
+              ? 'error'
+              : attempt > 0
+                ? 'ready'
+                : 'idle'
 
     return {
       status,
@@ -123,9 +124,21 @@ export function createCooldownStore(initial: CooldownOptions): CooldownStore {
       attemptsLeft,
       canResend:
         status === 'idle' || status === 'ready' || status === 'error',
-      error: hasError ? error : undefined,
+      error: failed ? error : undefined,
     }
   }
+
+  function compute(): CooldownSnapshot {
+    const at = now()
+    return build(read(at), at, true)
+  }
+
+  // Rendered on the server and during hydration. With serverState, both use
+  // the same cookie value and the same server time, so the markup matches
+  // and can already show the real status.
+  const serverSnapshot: CooldownSnapshot = opts.serverState
+    ? Object.freeze(build(opts.serverState.cooldown, opts.serverState.now, false))
+    : HYDRATING_SNAPSHOT
 
   let snapshot = isBrowser() ? compute() : HYDRATING_SNAPSHOT
 
@@ -229,7 +242,7 @@ export function createCooldownStore(initial: CooldownOptions): CooldownStore {
 
   return {
     getSnapshot: () => snapshot,
-    getServerSnapshot: () => HYDRATING_SNAPSHOT,
+    getServerSnapshot: () => serverSnapshot,
     subscribe,
     trigger,
     start,

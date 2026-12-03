@@ -28,6 +28,7 @@ Les minuteurs et les listeners ne tournent que tant qu'il reste au moins un abon
   rows={[
     { name: 'createLocalStorage(prefix?)', type: 'StorageAdapter', default: "'input-cooldown:'", description: 'Celui par défaut. Bascule en mémoire quand localStorage échoue.' },
     { name: 'createMemoryStorage()', type: 'StorageAdapter', description: 'Limité à la page. Pratique pour les tests et les démos.' },
+    { name: 'createCookieStorage(options?)', type: 'StorageAdapter', description: "Conserve l'état dans un cookie, pour que le serveur puisse l'afficher. Synchronisé entre onglets." },
     { name: 'withBroadcast(storage, channel?)', type: 'StorageAdapter', default: "'input-cooldown'", description: "Synchronise n'importe quel stockage entre onglets. Voir plus bas." },
   ]}
 />
@@ -71,5 +72,8 @@ Passez la même instance d'adaptateur à chaque rendu (définissez-la au niveau 
     { name: 'durationFor(duration, attempt)', type: 'number', description: "Secondes pour une tentative donnée d'une suite de backoff." },
     { name: 'remainingMs(state, now)', type: 'number', description: "Millisecondes restantes, protégées contre les changements d'horloge." },
     { name: 'progressAt(state, now)', type: 'number', description: 'Part écoulée du cooldown, de 0 à 1.' },
+    { name: 'getServerCooldown(key, getCookie)', type: 'ServerCooldownState', description: "Lit le cookie côté serveur : { cooldown, now }, pour l'option serverState." },
+    { name: 'cooldownCookie(key, state, options?)', type: 'object', description: "Le cookie sous forme d'objet, pour cookies().set() de Next.js." },
+    { name: 'serializeCooldownCookie(key, state, options?)', type: 'string', description: "Le cookie sous forme de valeur d'en-tête Set-Cookie." },
   ]}
 />

@@ -68,7 +68,7 @@ Keep the API small. Add things only when a real use case asks for them.
 - [x] **Localised formatting:** a `formatRemaining` option based on
   `Intl.NumberFormat` and `Intl.DurationFormat` when available, for example
   "1 min 05 s". **[S]**
-- [ ] **SSR with a cookie:** the server reads the persisted state, so the
+- [x] **SSR with a cookie:** the server reads the persisted state, so the
   first HTML already shows `counting` instead of `hydrating`. This needs a
   small server helper for Next.js (App Router), plus docs. **[M]**
 - [x] **Development warnings:**
