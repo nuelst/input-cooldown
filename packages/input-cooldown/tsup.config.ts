@@ -55,4 +55,5 @@ export default defineConfig([
     banner: { js: "'use client'" },
   },
   adapter('element'),
+  adapter('vue', ['vue']),
 ])

@@ -46,4 +46,12 @@ module.exports = [
     limit: '2.85 kB',
     modifyRolldownConfig: production,
   },
+  {
+    name: 'input-cooldown/vue',
+    path: 'dist/vue.js',
+    import: '{ useCooldown }',
+    ignore: ['vue'],
+    limit: '1.95 kB',
+    modifyRolldownConfig: production,
+  },
 ]
