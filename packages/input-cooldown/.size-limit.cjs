@@ -39,4 +39,11 @@ module.exports = [
     limit: '1.65 kB',
     modifyRolldownConfig: production,
   },
+  {
+    name: 'input-cooldown/element',
+    path: 'dist/element.js',
+    import: '{ defineCooldownElement }',
+    limit: '2.85 kB',
+    modifyRolldownConfig: production,
+  },
 ]
