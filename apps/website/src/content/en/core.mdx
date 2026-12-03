@@ -58,6 +58,7 @@ Pass the same adapter instance on every render (define it at module level). A ne
 <PropsTable
   rows={[
     { name: 'formatRemaining(s)', type: 'string', description: '75 → "1:15".' },
+    { name: 'formatDuration(s, options?)', type: 'string', description: 'Localised, e.g. "1 min, 5 sec". Options: locale, style (long | short | narrow).' },
     { name: 'durationFor(duration, attempt)', type: 'number', description: 'Seconds for a given attempt of a backoff schedule.' },
     { name: 'remainingMs(state, now)', type: 'number', description: 'Milliseconds left, clamped against clock changes.' },
     { name: 'progressAt(state, now)', type: 'number', description: 'Elapsed fraction of the cooldown, 0 to 1.' },

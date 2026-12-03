@@ -52,6 +52,14 @@ A `<span>` with the remaining time, using tabular numbers.
   ]}
 />
 
+For a localised label, pass `formatDuration` from the core. It uses `Intl.DurationFormat` where the runtime has it:
+
+```tsx
+<Cooldown.Value format={s => formatDuration(s, { locale: 'pt-PT' })} />
+```
+
+<FormatDemo />
+
 ## Cooldown.Announcer
 
 A visually hidden polite live region. It speaks when the status changes, never every second.

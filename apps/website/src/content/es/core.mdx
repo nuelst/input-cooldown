@@ -58,6 +58,7 @@ Pasa la misma instancia del adaptador en cada render (defínela a nivel de módu
 <PropsTable
   rows={[
     { name: 'formatRemaining(s)', type: 'string', description: '75 → "1:15".' },
+    { name: 'formatDuration(s, options?)', type: 'string', description: 'Localizado, por ejemplo "1 min y 5 s". Opciones: locale, style (long | short | narrow).' },
     { name: 'durationFor(duration, attempt)', type: 'number', description: 'Segundos para un intento dado de una secuencia de backoff.' },
     { name: 'remainingMs(state, now)', type: 'number', description: 'Milisegundos restantes, protegidos frente a cambios de reloj.' },
     { name: 'progressAt(state, now)', type: 'number', description: 'Fracción del cooldown que ha pasado, de 0 a 1.' },

@@ -58,6 +58,7 @@ Passez la même instance d'adaptateur à chaque rendu (définissez-la au niveau 
 <PropsTable
   rows={[
     { name: 'formatRemaining(s)', type: 'string', description: '75 → "1:15".' },
+    { name: 'formatDuration(s, options?)', type: 'string', description: 'Localisé, par exemple "1 min et 5 s". Options : locale, style (long | short | narrow).' },
     { name: 'durationFor(duration, attempt)', type: 'number', description: "Secondes pour une tentative donnée d'une suite de backoff." },
     { name: 'remainingMs(state, now)', type: 'number', description: "Millisecondes restantes, protégées contre les changements d'horloge." },
     { name: 'progressAt(state, now)', type: 'number', description: 'Part écoulée du cooldown, de 0 à 1.' },

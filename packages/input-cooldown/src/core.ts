@@ -12,4 +12,6 @@ export {
   progressAt,
   remainingMs,
 } from './core/time'
+export { formatDuration } from './core/format'
+export type { FormatDurationOptions } from './core/format'
 export type * from './core/types'
