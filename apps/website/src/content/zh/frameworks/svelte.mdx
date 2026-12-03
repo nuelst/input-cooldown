@@ -1,0 +1,71 @@
+export const meta = {
+  title: 'Svelte',
+  lead: 'cooldown() 返回一个 Svelte store。在 Svelte 4 和 5 中用 $cd 读取，不依赖 svelte 本身。',
+}
+
+## 安装
+
+```bash title="Terminal"
+npm install input-cooldown
+```
+
+从 `input-cooldown/svelte` 导入。它遵循 store 约定，因此可用于 Svelte 4、Svelte 5 和 SvelteKit。
+
+## 用法
+
+```svelte title="ResendCode.svelte"
+<script lang="ts">
+  import { cooldown, triggerAttributes } from 'input-cooldown/svelte'
+
+  let { email }: { email: string } = $props()
+
+  const cd = cooldown({
+    storageKey: `otp:${email}`,
+    duration: [30, 60, 120],
+    maxAttempts: 5,
+    onResend: async () => {
+      const res = await fetch('/api/otp/resend', { method: 'POST' })
+      if (res.status === 429) return { retryAfter: Number(res.headers.get('Retry-After')) }
+      if (!res.ok) throw new Error('Failed')
+    },
+  })
+</script>
+
+<button type="button" {...triggerAttributes($cd)} onclick={() => cd.trigger()}>
+  {#if $cd.status === 'counting'}Resend in {$cd.remaining}s{:else}Resend code{/if}
+</button>
+```
+
+`$cd` 是快照（`status`、`remaining`、`attempt`…）。`cd.trigger()`、`cd.start()` 和 `cd.reset()` 在 store 上。在 Svelte 4 中，写 `export let email` 和 `on:click`。
+
+<Callout>
+  在组件内部创建 store，而不是在共享模块中：在服务器端，模块级的 store 会被所有请求共享。
+</Callout>
+
+<PropsTable
+  rows={[
+    { name: 'cooldown(options)', type: 'CooldownReadable', description: 'useCooldown() 的选项。快照的 store，外加 trigger()、start() 和 reset()。' },
+    { name: 'progress(cd)', type: 'Readable<number>', description: '已过比例，0 到 1，计时期间每个动画帧更新。' },
+    { name: 'triggerAttributes($cd)', type: 'object', description: '展开到按钮上的 ARIA 和 data 属性。' },
+    { name: 'createAnnouncer(messages?)', type: 'function', description: '实时区域的文本，仅在 status 变化时。' },
+  ]}
+/>
+
+只有在有订阅者时计时器才会运行。最后一个组件取消订阅后，store 停止监听。
+
+## SSR 与 SvelteKit
+
+订阅者首先获得服务器快照：`hydrating`，或传入 `serverState` 时的 cookie 状态。真实状态在一个 microtask 之后到来，即水合之后、浏览器绘制之前，因此标记始终一致。
+
+要在服务器端渲染真实状态，把 cooldown 保存在 cookie 中（参见 [SSR 与 Next.js](/guides/ssr)），并在 `load` 函数中读取：
+
+```ts title="+page.server.ts"
+import { getServerCooldown } from 'input-cooldown/core'
+
+export function load({ cookies, url }) {
+  const key = `otp:${url.searchParams.get('email')}`
+  return { serverState: getServerCooldown(key, name => cookies.get(name)) }
+}
+```
+
+然后把 `data.serverState` 和一个 `createCookieStorage()` 传给 `cooldown()`。

@@ -32,7 +32,8 @@
     "accessibility": "Acessibilidade",
     "ssr": "SSR e Next.js",
     "vanilla": "Vanilla e web component",
-    "vue": "Vue"
+    "vue": "Vue",
+    "svelte": "Svelte"
   },
   "docs": {
     "documentation": "Documentação",
