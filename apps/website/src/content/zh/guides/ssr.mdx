@@ -1,26 +1,90 @@
 export const meta = {
   title: 'SSR 与 Next.js',
-  lead: '服务器无法读取 localStorage，所以每个冷却在服务器端和水合期间都会渲染为 hydrating，之后再切换到真实状态。',
+  lead: '服务器无法读取 localStorage，所以默认情况下，冷却在浏览器接管之前都渲染为 hydrating。把它存进 cookie，第一份 HTML 就能显示真实状态。',
 }
 
-## 渲染 hydrating 状态
+## 默认：hydrating
 
-显示一个与文字同样大小的占位符，这样真实状态到来时页面不会跳动：
+不做任何处理时，每个冷却在服务器端和 hydration 期间都渲染为 `hydrating`，之后才切换到真实状态。显示一个和文字同样大小的占位，避免布局跳动：
 
 ```tsx
 <Cooldown.Trigger>
   {cd =>
     cd.status === 'hydrating' ? <span className="skeleton">重新发送验证码</span>
-    : cd.status === 'counting' ? <><Cooldown.Value /> 后重发</>
+    : cd.status === 'counting' ? <><Cooldown.Value /> 后重新发送</>
     : '重新发送验证码'
   }
 </Cooldown.Trigger>
 ```
 
-## App Router
+## 用 cookie 渲染真实状态
 
-React 入口文件已经以 `'use client'` 开头，可以在任何客户端组件中导入。核心（`input-cooldown/core`）在导入时不会访问 `window`，因此在服务器端同样安全。
+用 `createCookieStorage()` 把冷却存进 cookie。服务器用 `getServerCooldown()` 读取，并把结果作为 `serverState` 传入。这样第一份 HTML 就会显示“0:20 后重新发送”，而不是占位。
 
-## 为什么不在服务器端渲染倒计时？
+```tsx title="app/verify/resend.tsx"
+'use client'
 
-服务器和客户端的时钟并不一致，所以服务器生成的 HTML 很少能与客户端的首次渲染完全吻合。基于 cookie、能在服务器端渲染 `counting` 的适配器已列入路线图。
+import { Cooldown, createCookieStorage, type ServerCooldownState } from 'input-cooldown'
+
+const storage = createCookieStorage()
+
+export function Resend({ email, serverState }: { email: string; serverState: ServerCooldownState }) {
+  return (
+    <Cooldown.Root
+      storageKey={`otp:${email}`}
+      storage={storage}
+      serverState={serverState}
+      onResend={() => resendCode(email)}
+    >
+      <Cooldown.Trigger>
+        {cd => (cd.status === 'counting' ? <><Cooldown.Value /> 后重新发送</> : '重新发送验证码')}
+      </Cooldown.Trigger>
+    </Cooldown.Root>
+  )
+}
+```
+
+```tsx title="app/verify/page.tsx"
+import { getServerCooldown } from 'input-cooldown/core'
+import { cookies } from 'next/headers'
+
+import { Resend } from './resend'
+
+export default async function VerifyPage({ searchParams }: { searchParams: Promise<{ email: string }> }) {
+  const { email } = await searchParams
+  const jar = await cookies()
+  const serverState = getServerCooldown(`otp:${email}`, name => jar.get(name)?.value)
+  return <Resend email={email} serverState={serverState} />
+}
+```
+
+<Callout>
+  在服务器端，请从 `input-cooldown/core` 导入。主入口以 `'use client'` 开头，所以在 server component 中无法调用它的函数。
+</Callout>
+
+服务器 HTML 和 hydration 渲染使用相同的 cookie 值和相同的服务器时间（`serverState.now`），所以 markup 始终一致。hydration 完成后，浏览器立即切换到自己的时钟。
+
+## 在服务器端设置 cookie
+
+冷却开始时，浏览器会写入 cookie。如果你的 server action 已经知道限流时间，也可以用 `cooldownCookie()` 自己设置 cookie，它返回的对象正是 Next.js `cookies().set()` 所需要的：
+
+```ts title="app/verify/actions.ts"
+'use server'
+
+import { cooldownCookie } from 'input-cooldown/core'
+import { cookies } from 'next/headers'
+
+export async function resendCode(email: string) {
+  const { retryAfter } = await sendOtp(email) // 你的 API 或限流器
+  const now = Date.now()
+  const jar = await cookies()
+  jar.set(cooldownCookie(`otp:${email}`, { startedAt: now, endsAt: now + retryAfter * 1000, attempt: 1 }))
+  return { retryAfter }
+}
+```
+
+## 其他框架
+
+`getServerCooldown()` 接受任何按名称返回请求 cookie 的函数，例如 `name => req.cookies[name]`。要在响应中设置 cookie，`serializeCooldownCookie()` 会返回一个 `Set-Cookie` 头的值。
+
+这个 cookie 不是 `httpOnly`，因为浏览器需要读取它。它的值只有两个时间戳和尝试次数，但它的名称包含 `storageKey`。如果 key 中含有邮箱并且你在意这一点，请改用 ID 或哈希。

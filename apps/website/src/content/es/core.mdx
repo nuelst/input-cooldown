@@ -28,6 +28,7 @@ Los temporizadores y listeners solo funcionan mientras haya al menos un suscript
   rows={[
     { name: 'createLocalStorage(prefix?)', type: 'StorageAdapter', default: "'input-cooldown:'", description: 'El predeterminado. Pasa a memoria cuando localStorage falla.' },
     { name: 'createMemoryStorage()', type: 'StorageAdapter', description: 'Solo en esta página. Útil para tests y demos.' },
+    { name: 'createCookieStorage(options?)', type: 'StorageAdapter', description: 'Guarda el estado en una cookie, para que el servidor pueda renderizarlo. Sincronizado entre pestañas.' },
     { name: 'withBroadcast(storage, channel?)', type: 'StorageAdapter', default: "'input-cooldown'", description: 'Sincroniza cualquier storage entre pestañas. Ver abajo.' },
   ]}
 />
@@ -71,5 +72,8 @@ Pasa la misma instancia del adaptador en cada render (defínela a nivel de módu
     { name: 'durationFor(duration, attempt)', type: 'number', description: 'Segundos para un intento dado de una secuencia de backoff.' },
     { name: 'remainingMs(state, now)', type: 'number', description: 'Milisegundos restantes, protegidos frente a cambios de reloj.' },
     { name: 'progressAt(state, now)', type: 'number', description: 'Fracción del cooldown que ha pasado, de 0 a 1.' },
+    { name: 'getServerCooldown(key, getCookie)', type: 'ServerCooldownState', description: 'Lee la cookie en el servidor: { cooldown, now }, para la opción serverState.' },
+    { name: 'cooldownCookie(key, state, options?)', type: 'object', description: 'La cookie como objeto, para cookies().set() de Next.js.' },
+    { name: 'serializeCooldownCookie(key, state, options?)', type: 'string', description: 'La cookie como valor de una cabecera Set-Cookie.' },
   ]}
 />

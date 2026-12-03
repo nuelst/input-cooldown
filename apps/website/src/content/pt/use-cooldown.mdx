@@ -32,6 +32,7 @@ const cd = useCooldown({
     { name: 'onReady', type: '() => void', description: 'Chamado quando uma contagem acompanhada por este store chega a ready.' },
     { name: 'onError', type: '(error: unknown) => void', description: 'Chamado quando o onResend lança um erro.' },
     { name: 'now', type: '() => number', default: 'Date.now', description: 'Relógio alternativo, para testes.' },
+    { name: 'serverState', type: 'ServerCooldownState', description: 'Vem do getServerCooldown(). Renderiza o estado real no servidor em vez de hydrating. Ver SSR e Next.js.' },
   ]}
 />
 

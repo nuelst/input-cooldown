@@ -68,7 +68,7 @@ Keep the API small. Add things only when a real use case asks for them.
 - [x] **Localised formatting:** a `formatRemaining` option based on
   `Intl.NumberFormat` and `Intl.DurationFormat` when available, for example
   "1 min 05 s". **[S]**
-- [ ] **SSR with a cookie:** the server reads the persisted state, so the
+- [x] **SSR with a cookie:** the server reads the persisted state, so the
   first HTML already shows `counting` instead of `hydrating`. This needs a
   small server helper for Next.js (App Router), plus docs. **[M]**
 - [x] **Development warnings:**
@@ -79,8 +79,10 @@ Keep the API small. Add things only when a real use case asks for them.
   - the same `storageKey` used with different options. **[S]**
 - [x] **`BroadcastChannel` sync** as an option, next to the `storage` event.
   It would also cover memory storage across tabs. **[S]**
-- [ ] **React 16.8 and 17 support** through the
-  `use-sync-external-store/shim`, only if people ask. **[S]**
+- [x] **React 16.14 and 17 support** with a small `useSyncExternalStore`
+  shim of our own instead of the `use-sync-external-store/shim` package, so
+  there are still no dependencies. The floor is 16.14, not 16.8: the build
+  uses `react/jsx-runtime`, which first shipped in 16.14. **[S]**
 
 ## 4. Other platforms
 

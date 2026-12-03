@@ -1,11 +1,11 @@
 export const meta = {
   title: 'SSR et Next.js',
-  lead: "Le serveur ne peut pas lire localStorage : chaque cooldown s'affiche donc en hydrating côté serveur et pendant l'hydratation, puis passe à son état réel.",
+  lead: "Le serveur ne peut pas lire localStorage : par défaut, un cooldown s'affiche donc en hydrating jusqu'à ce que le navigateur prenne le relais. Stockez-le plutôt dans un cookie, et le premier HTML affiche déjà l'état réel.",
 }
 
-## Afficher l'état hydrating
+## Par défaut : hydrating
 
-Affichez un placeholder de la même taille que le libellé, pour que rien ne bouge quand l'état réel arrive :
+Sans aide, chaque cooldown s'affiche en `hydrating` côté serveur et pendant l'hydratation, puis passe à son état réel. Affichez un placeholder de la même taille que le libellé, pour que rien ne bouge :
 
 ```tsx
 <Cooldown.Trigger>
@@ -17,10 +17,74 @@ Affichez un placeholder de la même taille que le libellé, pour que rien ne bou
 </Cooldown.Trigger>
 ```
 
-## App Router
+## Afficher l'état réel avec un cookie
 
-L'entrée React commence déjà par `'use client'`. Importez-la dans n'importe quel composant client. Le core (`input-cooldown/core`) ne touche pas à `window` à l'import : il est donc sûr côté serveur aussi.
+Stockez le cooldown dans un cookie avec `createCookieStorage()`. Le serveur le lit avec `getServerCooldown()` et passe le résultat en `serverState`. Le premier HTML affiche alors « Renvoyer dans 0:20 » au lieu d'un placeholder.
 
-## Pourquoi ne pas afficher le décompte côté serveur ?
+```tsx title="app/verify/resend.tsx"
+'use client'
 
-Les horloges du serveur et du client diffèrent : le HTML du serveur correspondrait rarement au premier rendu client. Un adaptateur à base de cookies, qui afficherait `counting` côté serveur, est prévu dans la roadmap.
+import { Cooldown, createCookieStorage, type ServerCooldownState } from 'input-cooldown'
+
+const storage = createCookieStorage()
+
+export function Resend({ email, serverState }: { email: string; serverState: ServerCooldownState }) {
+  return (
+    <Cooldown.Root
+      storageKey={`otp:${email}`}
+      storage={storage}
+      serverState={serverState}
+      onResend={() => resendCode(email)}
+    >
+      <Cooldown.Trigger>
+        {cd => (cd.status === 'counting' ? <>Renvoyer dans <Cooldown.Value /></> : 'Renvoyer le code')}
+      </Cooldown.Trigger>
+    </Cooldown.Root>
+  )
+}
+```
+
+```tsx title="app/verify/page.tsx"
+import { getServerCooldown } from 'input-cooldown/core'
+import { cookies } from 'next/headers'
+
+import { Resend } from './resend'
+
+export default async function VerifyPage({ searchParams }: { searchParams: Promise<{ email: string }> }) {
+  const { email } = await searchParams
+  const jar = await cookies()
+  const serverState = getServerCooldown(`otp:${email}`, name => jar.get(name)?.value)
+  return <Resend email={email} serverState={serverState} />
+}
+```
+
+<Callout>
+  Côté serveur, importez depuis `input-cooldown/core`. L'entrée principale commence par `'use client'` : dans un server component, ses fonctions ne peuvent pas être appelées.
+</Callout>
+
+Le HTML du serveur et le rendu d'hydratation utilisent la même valeur de cookie et la même heure serveur (`serverState.now`), donc le markup correspond toujours. Juste après l'hydratation, le navigateur passe à sa propre horloge.
+
+## Définir le cookie côté serveur
+
+Le navigateur écrit le cookie quand le cooldown démarre. Si votre server action connaît déjà la limite, elle peut définir le cookie elle-même avec `cooldownCookie()`, qui renvoie l'objet attendu par `cookies().set()` de Next.js :
+
+```ts title="app/verify/actions.ts"
+'use server'
+
+import { cooldownCookie } from 'input-cooldown/core'
+import { cookies } from 'next/headers'
+
+export async function resendCode(email: string) {
+  const { retryAfter } = await sendOtp(email) // votre API ou votre rate limiter
+  const now = Date.now()
+  const jar = await cookies()
+  jar.set(cooldownCookie(`otp:${email}`, { startedAt: now, endsAt: now + retryAfter * 1000, attempt: 1 }))
+  return { retryAfter }
+}
+```
+
+## Autres frameworks
+
+`getServerCooldown()` accepte n'importe quelle fonction qui renvoie un cookie de la requête à partir de son nom, comme `name => req.cookies[name]`. Pour définir le cookie dans une réponse, `serializeCooldownCookie()` renvoie la valeur d'un en-tête `Set-Cookie`.
+
+Le cookie n'est pas `httpOnly`, car le navigateur doit le lire. Sa valeur ne contient que deux timestamps et un nombre de tentatives, mais son nom contient la `storageKey`. Si la clé contient un e-mail et que cela vous importe, utilisez un identifiant ou un hash.

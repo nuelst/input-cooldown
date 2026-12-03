@@ -12,12 +12,16 @@ to [`input-otp`](https://github.com/guilhermerodz/input-otp).
 - Survives reloads (localStorage, safe in private mode)
 - Syncs across tabs and across components with the same `storageKey`
 - Hidden tabs keep real time but stop re-rendering
-- SSR-safe (`hydrating` status, no hydration mismatch)
+- SSR-safe: `hydrating` by default, or the real state from a cookie, with no
+  hydration mismatch
 - Server is the source of truth (`Retry-After` → `{ retryAfter }`)
 - Backoff schedule and `maxAttempts`
 - Accessible: `aria-disabled`, a live region that speaks only on status changes
-- Zero dependencies, about 2.6 kB min+brotli (1.7 kB for the vanilla core at
-  `input-cooldown/core`), checked by `size-limit` in CI
+- `asChild` on the trigger, a progress hook for rings and bars, localised
+  durations with `Intl`
+- React 16.14 to 19
+- Zero dependencies, about 2.8 kB min+brotli for the components (1.5 kB for
+  the vanilla store at `input-cooldown/core`), checked by `size-limit` in CI
 
 ```tsx
 import { Cooldown } from 'input-cooldown'

@@ -32,6 +32,7 @@ const cd = useCooldown({
     { name: 'onReady', type: '() => void', description: '当此 store 观察到的倒计时进入 ready 时调用。' },
     { name: 'onError', type: '(error: unknown) => void', description: '当 onResend 抛出错误时调用。' },
     { name: 'now', type: '() => number', default: 'Date.now', description: '替换时钟，用于测试。' },
+    { name: 'serverState', type: 'ServerCooldownState', description: '来自 getServerCooldown()。在服务器端渲染真实状态，而不是 hydrating。参见 SSR 与 Next.js。' },
   ]}
 />
 
