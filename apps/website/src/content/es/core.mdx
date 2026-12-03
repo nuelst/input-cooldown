@@ -28,8 +28,17 @@ Los temporizadores y listeners solo funcionan mientras haya al menos un suscript
   rows={[
     { name: 'createLocalStorage(prefix?)', type: 'StorageAdapter', default: "'input-cooldown:'", description: 'El predeterminado. Pasa a memoria cuando localStorage falla.' },
     { name: 'createMemoryStorage()', type: 'StorageAdapter', description: 'Solo en esta página. Útil para tests y demos.' },
+    { name: 'withBroadcast(storage, channel?)', type: 'StorageAdapter', default: "'input-cooldown'", description: 'Sincroniza cualquier storage entre pestañas. Ver abajo.' },
   ]}
 />
+
+`localStorage` ya se sincroniza entre pestañas con el evento `storage`. Los demás storages no, así que envuélvelos en `withBroadcast()` para sincronizarlos con un [BroadcastChannel](https://developer.mozilla.org/docs/Web/API/BroadcastChannel):
+
+```ts
+const storage = withBroadcast(createMemoryStorage()) // las pestañas abiertas se sincronizan, no se guarda nada
+```
+
+Donde `BroadcastChannel` no existe (en el servidor, en navegadores muy antiguos), devuelve el storage sin cambios.
 
 ## Adaptador propio
 

@@ -28,8 +28,17 @@ button.onclick = () => store.trigger()
   rows={[
     { name: 'createLocalStorage(prefix?)', type: 'StorageAdapter', default: "'input-cooldown:'", description: '默认适配器。localStorage 出错时退回到内存。' },
     { name: 'createMemoryStorage()', type: 'StorageAdapter', description: '仅限当前页面。适合测试和演示。' },
+    { name: 'withBroadcast(storage, channel?)', type: 'StorageAdapter', default: "'input-cooldown'", description: '让任意存储在标签页之间同步。见下文。' },
   ]}
 />
+
+`localStorage` 已经通过 `storage` 事件在标签页之间同步。其他存储不会，所以用 `withBroadcast()` 包裹它们，通过 [BroadcastChannel](https://developer.mozilla.org/docs/Web/API/BroadcastChannel) 进行同步：
+
+```ts
+const storage = withBroadcast(createMemoryStorage()) // 已打开的标签页保持同步，不做持久化
+```
+
+在没有 `BroadcastChannel` 的环境中（服务器端、非常旧的浏览器），会原样返回该存储。
 
 ## 自定义适配器
 
