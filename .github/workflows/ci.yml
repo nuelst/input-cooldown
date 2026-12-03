@@ -46,6 +46,42 @@ jobs:
       - name: Build the docs site
         run: pnpm --filter website build
 
+  # The main job tests on React 19. This one runs test/compat.test.tsx on
+  # the older versions in the peer range (17 uses the built-in
+  # useSyncExternalStore shim).
+  react-compat:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - react: 17
+            testing-library: 12
+          - react: 18
+            testing-library: 16
+    name: react-compat (React ${{ matrix.react }})
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Install React ${{ matrix.react }}
+        run: >
+          pnpm --filter input-cooldown add -D
+          react@${{ matrix.react }}
+          react-dom@${{ matrix.react }}
+          @testing-library/react@${{ matrix.testing-library }}
+
+      - name: Test
+        run: pnpm --filter input-cooldown exec vitest run test/compat.test.tsx
+
   # A PR that changes the published code (packages/input-cooldown/src or its
   # build config) needs a changeset. Docs, site, tests and tooling don't.
   changeset:

@@ -109,11 +109,18 @@ the countdown keeps going instead of freezing until the clock catches up.
 `key` is reserved by React: `<Cooldown.Root key="...">` would never arrive as
 a prop. This came up in the first test and is why the name changed.
 
-### 3.10 React 18 or newer
+### 3.10 React 16.14 or newer
 The adapter uses `useSyncExternalStore`, which is built in from React 18 on.
-input-otp supports 16.8 and up, but supporting older versions would need the
-`use-sync-external-store/shim` package as a dependency. That is on the
-roadmap, if people ask for it.
+For 16.14 and 17 it falls back to a small shim of its own
+(`src/use-sync-external-store.ts`) instead of depending on
+`use-sync-external-store`. The shim's first render always uses the server
+snapshot, so `hydrate()` matches the server HTML, then a layout effect
+switches to the real snapshot before paint.
+
+The floor is 16.14 and not 16.8 (where hooks arrived) because the build uses
+the automatic JSX runtime, `react/jsx-runtime`, which first shipped in
+16.14. CI runs `test/compat.test.tsx` on React 17 and 18; the main test job
+runs everything on 19.
 
 ## 4. API
 
