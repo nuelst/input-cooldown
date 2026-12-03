@@ -64,7 +64,8 @@
     "type-check": "tsc --noEmit",
     "prepack": "cp ../../README.md ../../LICENSE . && pnpm build && pnpm test",
     "check:exports": "publint --strict && attw --pack . --profile node16",
-    "size": "size-limit"
+    "size": "size-limit",
+    "check:dist": "node scripts/check-dist.mjs"
   },
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0"

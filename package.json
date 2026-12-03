@@ -11,7 +11,7 @@
     "format": "prettier --write .",
     "dev:website": "pnpm --filter input-cooldown build && pnpm --filter website dev",
     "build:website": "pnpm --filter input-cooldown build && pnpm --filter website build",
-    "check:package": "pnpm --filter input-cooldown check:exports && pnpm --filter input-cooldown size",
+    "check:package": "pnpm --filter input-cooldown check:exports && pnpm --filter input-cooldown check:dist && pnpm --filter input-cooldown size",
     "changeset": "changeset",
     "version-packages": "changeset version",
     "release": "node scripts/publish.mjs"

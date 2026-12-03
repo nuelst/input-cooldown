@@ -1,7 +1,6 @@
 import * as React from 'react'
 
-import { formatRemaining } from './core/time'
-import type { CooldownStatus } from './core/types'
+import { formatRemaining, type CooldownStatus } from './core'
 import { useCooldown, type CooldownApi, type UseCooldownOptions } from './use-cooldown'
 
 export const CooldownContext = React.createContext<CooldownApi | null>(null)
