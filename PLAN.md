@@ -71,9 +71,10 @@ Keep the API small. Add things only when a real use case asks for them.
 - [ ] **SSR with a cookie:** the server reads the persisted state, so the
   first HTML already shows `counting` instead of `hydrating`. This needs a
   small server helper for Next.js (App Router), plus docs. **[M]**
-- [ ] **Development warnings:**
-  - `maxAttempts` greater than the length of `duration` (fine, but worth a
-    note);
+- [x] **Development warnings:**
+  - a backoff `duration` with more steps than `maxAttempts` (the extra steps
+    are never used). The opposite, more attempts than steps, is documented
+    behavior (the last step repeats), so it doesn't warn;
   - an empty `storageKey`;
   - the same `storageKey` used with different options. **[S]**
 - [ ] **`BroadcastChannel` sync** as an option, next to the `storage` event.
