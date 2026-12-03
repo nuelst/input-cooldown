@@ -52,6 +52,14 @@ export const meta = {
   ]}
 />
 
+需要本地化的文本时，传入 core 中的 `formatDuration`。运行环境支持时会使用 `Intl.DurationFormat`：
+
+```tsx
+<Cooldown.Value format={s => formatDuration(s, { locale: 'zh-Hans' })} />
+```
+
+<FormatDemo />
+
 ## Cooldown.Announcer
 
 一个视觉上隐藏的 polite 实时区域。只在状态变化时播报，绝不会每秒播报。

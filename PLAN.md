@@ -65,7 +65,7 @@ Keep the API small. Add things only when a real use case asks for them.
 - [x] **`useCooldownProgress()`:** a smooth 0–1 progress value driven by
   requestAnimationFrame, from `startedAt` and `endsAt`. The site's progress
   ring and pixel wordmark both rebuild this by hand. **[S]**
-- [ ] **Localised formatting:** a `formatRemaining` option based on
+- [x] **Localised formatting:** a `formatRemaining` option based on
   `Intl.NumberFormat` and `Intl.DurationFormat` when available, for example
   "1 min 05 s". **[S]**
 - [ ] **SSR with a cookie:** the server reads the persisted state, so the

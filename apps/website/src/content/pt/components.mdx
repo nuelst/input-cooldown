@@ -52,6 +52,14 @@ Um `<span>` com o tempo que falta, em algarismos tabulares.
   ]}
 />
 
+Para um texto localizado, passa o `formatDuration` do core. Usa o `Intl.DurationFormat` quando o ambiente o tem:
+
+```tsx
+<Cooldown.Value format={s => formatDuration(s, { locale: 'pt-PT' })} />
+```
+
+<FormatDemo />
+
 ## Cooldown.Announcer
 
 Uma região live educada (polite), visualmente oculta. Fala quando o estado muda, nunca a cada segundo.
