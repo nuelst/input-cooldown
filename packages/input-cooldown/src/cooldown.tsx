@@ -2,6 +2,7 @@ import * as React from 'react'
 
 import { formatRemaining, type CooldownStatus } from './core'
 import { CooldownContext, useCooldownContext } from './context'
+import { Slot } from './slot'
 import { useCooldown, type CooldownApi, type UseCooldownOptions } from './use-cooldown'
 
 export { CooldownContext, useCooldownContext } from './context'
@@ -52,6 +53,13 @@ function OwnedRoot({
 export interface CooldownTriggerProps
   extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
   children?: Children
+  /**
+   * Render your own element instead of a `<button>`, e.g. your design
+   * system's `<Button>` or a link. It must be a single element that
+   * forwards props and ref; the trigger's props and state attributes are
+   * merged into it.
+   */
+  asChild?: boolean
 }
 
 /**
@@ -61,25 +69,33 @@ export interface CooldownTriggerProps
 export const CooldownTrigger = React.forwardRef<
   HTMLButtonElement,
   CooldownTriggerProps
->(({ children, onClick, type = 'button', disabled, ...props }, ref) => {
+>(({ children, onClick, type, disabled, asChild, ...props }, ref) => {
   const api = useCooldownContext()
   const blocked = disabled || !api.canResend
+  const triggerProps = {
+    ...props,
+    'aria-disabled': blocked || undefined,
+    'aria-busy': api.status === 'loading' || undefined,
+    'data-state': api.status,
+    'data-remaining': api.status === 'counting' ? api.remaining : undefined,
+    onClick: (e: React.MouseEvent<HTMLButtonElement>) => {
+      onClick?.(e)
+      if (e.defaultPrevented || blocked) return
+      void api.trigger()
+    },
+  }
+  const content = renderChildren(children, api)
+
+  if (asChild) {
+    return (
+      <Slot ref={ref as React.Ref<HTMLElement>} {...triggerProps}>
+        {content}
+      </Slot>
+    )
+  }
   return (
-    <button
-      ref={ref}
-      type={type}
-      {...props}
-      aria-disabled={blocked || undefined}
-      aria-busy={api.status === 'loading' || undefined}
-      data-state={api.status}
-      data-remaining={api.status === 'counting' ? api.remaining : undefined}
-      onClick={e => {
-        onClick?.(e)
-        if (e.defaultPrevented || blocked) return
-        void api.trigger()
-      }}
-    >
-      {renderChildren(children, api)}
+    <button ref={ref} type={type ?? 'button'} {...triggerProps}>
+      {content}
     </button>
   )
 })

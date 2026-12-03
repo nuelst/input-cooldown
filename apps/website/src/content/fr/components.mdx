@@ -32,8 +32,17 @@ Un `<button type="button">` natif. Il accepte toutes les props d'un bouton et tr
   rows={[
     { name: 'children', type: 'ReactNode | (cd) => ReactNode', description: 'Libellé, ou fonction de rendu.' },
     { name: 'disabled', type: 'boolean', description: 'Le bloque comme un cooldown (il reste focalisable).' },
+    { name: 'asChild', type: 'boolean', default: 'false', description: "Affiche votre propre élément au lieu d'un bouton. Ses props, sa ref et ses handlers sont fusionnés." },
   ]}
 />
+
+Utilisez `asChild` pour afficher le bouton de votre design system, ou un lien, à la place du `<button>` natif. L'enfant doit être un seul élément qui transmet ses props et sa ref :
+
+```tsx
+<Cooldown.Trigger asChild>
+  <Button variant="ghost">Renvoyer le code</Button>
+</Cooldown.Trigger>
+```
 
 | Attribut | Valeurs |
 | --- | --- |

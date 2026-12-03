@@ -60,7 +60,7 @@ Keep the API small. Add things only when a real use case asks for them.
   `./core` external in the React build (no `splitting`, so the core never
   gets the `'use client'` banner), checked by `scripts/check-dist.mjs`.
   **[S]**
-- [ ] **`asChild` on `Cooldown.Trigger`**, to compose with any design-system
+- [x] **`asChild` on `Cooldown.Trigger`**, to compose with any design-system
   button (Radix Slot pattern). **[M]**
 - [x] **`useCooldownProgress()`:** a smooth 0–1 progress value driven by
   requestAnimationFrame, from `startedAt` and `endsAt`. The site's progress
