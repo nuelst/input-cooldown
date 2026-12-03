@@ -1,6 +1,6 @@
 {
   "name": "input-cooldown",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Headless, drift-free resend/cooldown primitive for React. The companion to input-otp.",
   "license": "MIT",
   "author": "nuelst",

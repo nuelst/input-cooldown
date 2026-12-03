@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, develop]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -45,3 +45,25 @@ jobs:
 
       - name: Build the docs site
         run: pnpm --filter website build
+
+  # A PR that changes the published code (packages/input-cooldown/src or its
+  # build config) needs a changeset. Docs, site, tests and tooling don't.
+  changeset:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Check for a changeset
+        run: pnpm changeset status --since=origin/${{ github.base_ref }}

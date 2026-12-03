@@ -22,7 +22,7 @@ Tags: **[S]** small (an hour or two), **[M]** medium (a day), **[L]** large.
   README). **[S]**
 - [x] **Favicon and Open Graph image.** `/favicon.ico` returns 404 today.
   Reuse the logo mark and the pixel wordmark. **[S]**
-- [ ] **Clean up merged local branches** (`feat/i18n`, then
+- [x] **Clean up merged local branches** (`feat/i18n`, then
   `feat/redesign` once it's merged). **[S]**
 
 ## 2. Release & quality
