@@ -1,5 +1,6 @@
 import { getDefaultStorage } from './storage'
 import { durationFor, nextTickDelay, remainingMs } from './time'
+import { checkOptions } from './warn'
 import type {
   CooldownOptions,
   CooldownSnapshot,
@@ -56,6 +57,13 @@ export function createCooldownStore(initial: CooldownOptions): CooldownStore {
   let opts = { ...initial }
   const key = opts.storageKey
   const storage = opts.storage ?? getDefaultStorage()
+  // Development only. Bundlers replace process.env.NODE_ENV, so production
+  // builds drop this. The try keeps it safe where `process` doesn't exist.
+  try {
+    if (process.env.NODE_ENV !== 'production') checkOptions(opts, storage)
+  } catch {
+    // no process (native ESM in a browser): skip the checks
+  }
 
   const listeners = new Set<() => void>()
   let loading = false
