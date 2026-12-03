@@ -1,0 +1,54 @@
+export const meta = {
+  title: 'Solid',
+  lead: "createCooldown() pour Solid. Chaque champ est un getter réactif, donc vous lisez cd.status dans le JSX comme une prop.",
+}
+
+## Installation
+
+```bash title="Terminal"
+npm install input-cooldown
+```
+
+Solid 1.6 ou plus récent. Importez depuis `input-cooldown/solid`.
+
+## Utilisation
+
+```tsx title="ResendCode.tsx"
+import { createCooldown, triggerAttributes } from 'input-cooldown/solid'
+
+export function ResendCode(props: { email: string }) {
+  const cd = createCooldown({
+    storageKey: `otp:${props.email}`,
+    duration: [30, 60, 120],
+    maxAttempts: 5,
+    onResend: async () => {
+      const res = await fetch('/api/otp/resend', { method: 'POST' })
+      if (res.status === 429) return { retryAfter: Number(res.headers.get('Retry-After')) }
+      if (!res.ok) throw new Error('Failed')
+    },
+  })
+
+  return (
+    <button type="button" {...triggerAttributes(cd)} onClick={() => cd.trigger()}>
+      {cd.status === 'counting' ? `Resend in ${cd.remaining}s` : 'Resend code'}
+    </button>
+  )
+}
+```
+
+Ne déstructurez pas `cd` : comme les props, ses champs sont des getters, et la déstructuration ne les lit qu'une fois. `cd.snapshot()` donne le snapshot complet sous forme d'accessor.
+
+<PropsTable
+  rows={[
+    { name: 'createCooldown(options)', type: 'CooldownApi', description: 'Les options de useCooldown(). Champs réactifs, plus snapshot(), trigger(), start() et reset().' },
+    { name: 'createCooldownProgress(cd)', type: 'Accessor<number>', description: 'Fraction écoulée, de 0 à 1, mise à jour à chaque animation frame pendant le décompte.' },
+    { name: 'triggerAttributes(cd)', type: 'object', description: 'Attributs ARIA et data à étaler sur le bouton.' },
+    { name: 'createAnnouncer(messages?)', type: 'function', description: 'Texte pour une live region, seulement quand le status change.' },
+  ]}
+/>
+
+Appelez-les dans un composant ou un `createRoot`. Ils arrêtent d'écouter quand l'owner est détruit.
+
+## SSR et SolidStart
+
+Côté serveur et pendant l'hydratation, `cd.status` vaut `hydrating` ; l'état réel prend le relais au montage, donc le markup correspond. Pour afficher l'état réel côté serveur, gardez le cooldown dans un cookie (voir [SSR et Next.js](/guides/ssr)) : lisez-le avec `getServerCooldown()` de `input-cooldown/core` dans une server function, et passez le résultat comme `serverState` avec un `createCookieStorage()`.

@@ -1,0 +1,54 @@
+export const meta = {
+  title: 'Solid',
+  lead: '用于 Solid 的 createCooldown()。每个字段都是响应式 getter，因此可以像读取 prop 一样在 JSX 中读取 cd.status。',
+}
+
+## 安装
+
+```bash title="Terminal"
+npm install input-cooldown
+```
+
+需要 Solid 1.6 或更高版本。从 `input-cooldown/solid` 导入。
+
+## 用法
+
+```tsx title="ResendCode.tsx"
+import { createCooldown, triggerAttributes } from 'input-cooldown/solid'
+
+export function ResendCode(props: { email: string }) {
+  const cd = createCooldown({
+    storageKey: `otp:${props.email}`,
+    duration: [30, 60, 120],
+    maxAttempts: 5,
+    onResend: async () => {
+      const res = await fetch('/api/otp/resend', { method: 'POST' })
+      if (res.status === 429) return { retryAfter: Number(res.headers.get('Retry-After')) }
+      if (!res.ok) throw new Error('Failed')
+    },
+  })
+
+  return (
+    <button type="button" {...triggerAttributes(cd)} onClick={() => cd.trigger()}>
+      {cd.status === 'counting' ? `Resend in ${cd.remaining}s` : 'Resend code'}
+    </button>
+  )
+}
+```
+
+不要解构 `cd`：和 props 一样，它的字段是 getter，解构只会读取一次。`cd.snapshot()` 以 accessor 形式提供完整快照。
+
+<PropsTable
+  rows={[
+    { name: 'createCooldown(options)', type: 'CooldownApi', description: 'useCooldown() 的选项。响应式字段，外加 snapshot()、trigger()、start() 和 reset()。' },
+    { name: 'createCooldownProgress(cd)', type: 'Accessor<number>', description: '已过比例，0 到 1，计时期间每个动画帧更新。' },
+    { name: 'triggerAttributes(cd)', type: 'object', description: '展开到按钮上的 ARIA 和 data 属性。' },
+    { name: 'createAnnouncer(messages?)', type: 'function', description: '实时区域的文本，仅在 status 变化时。' },
+  ]}
+/>
+
+在组件或 `createRoot` 中调用。owner 被销毁时会停止监听。
+
+## SSR 与 SolidStart
+
+在服务器端和水合期间，`cd.status` 为 `hydrating`；挂载后切换为真实状态，因此标记一致。要在服务器端渲染真实状态，把 cooldown 保存在 cookie 中（参见 [SSR 与 Next.js](/guides/ssr)）：在 server function 中用 `input-cooldown/core` 的 `getServerCooldown()` 读取，并把结果作为 `serverState` 与 `createCookieStorage()` 一起传入。

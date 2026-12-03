@@ -20,7 +20,7 @@ assert.equal(cjsIndex.createCooldownStore, cjsCore.createCooldownStore, 'CJS: on
 // import the core build instead of bundling it.
 import { readFile } from 'node:fs/promises'
 
-const adapters = ['element', 'vue', 'svelte']
+const adapters = ['element', 'vue', 'svelte', 'solid']
 for (const name of adapters) {
   await import(`../dist/${name}.js`)
   require(`../dist/${name}.cjs`)
