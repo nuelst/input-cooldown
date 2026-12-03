@@ -62,7 +62,7 @@ Keep the API small. Add things only when a real use case asks for them.
   **[S]**
 - [ ] **`asChild` on `Cooldown.Trigger`**, to compose with any design-system
   button (Radix Slot pattern). **[M]**
-- [ ] **`useCooldownProgress()`:** a smooth 0–1 progress value driven by
+- [x] **`useCooldownProgress()`:** a smooth 0–1 progress value driven by
   requestAnimationFrame, from `startedAt` and `endsAt`. The site's progress
   ring and pixel wordmark both rebuild this by hand. **[S]**
 - [ ] **Localised formatting:** a `formatRemaining` option based on

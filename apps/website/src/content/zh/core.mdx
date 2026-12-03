@@ -60,5 +60,6 @@ export const sessionAdapter: StorageAdapter = {
     { name: 'formatRemaining(s)', type: 'string', description: '75 → "1:15"。' },
     { name: 'durationFor(duration, attempt)', type: 'number', description: '退避序列中某次尝试对应的秒数。' },
     { name: 'remainingMs(state, now)', type: 'number', description: '剩余毫秒数，已防范系统时钟变化。' },
+    { name: 'progressAt(state, now)', type: 'number', description: '冷却已经过去的比例，0 到 1。' },
   ]}
 />

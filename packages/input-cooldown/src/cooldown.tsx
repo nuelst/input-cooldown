@@ -1,19 +1,10 @@
 import * as React from 'react'
 
 import { formatRemaining, type CooldownStatus } from './core'
+import { CooldownContext, useCooldownContext } from './context'
 import { useCooldown, type CooldownApi, type UseCooldownOptions } from './use-cooldown'
 
-export const CooldownContext = React.createContext<CooldownApi | null>(null)
-
-export function useCooldownContext(): CooldownApi {
-  const ctx = React.useContext(CooldownContext)
-  if (!ctx) {
-    throw new Error(
-      'input-cooldown: <Cooldown.*> parts must be rendered inside <Cooldown.Root>.',
-    )
-  }
-  return ctx
-}
+export { CooldownContext, useCooldownContext } from './context'
 
 type Children = React.ReactNode | ((cooldown: CooldownApi) => React.ReactNode)
 

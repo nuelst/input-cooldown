@@ -60,5 +60,6 @@ Passez la même instance d'adaptateur à chaque rendu (définissez-la au niveau 
     { name: 'formatRemaining(s)', type: 'string', description: '75 → "1:15".' },
     { name: 'durationFor(duration, attempt)', type: 'number', description: "Secondes pour une tentative donnée d'une suite de backoff." },
     { name: 'remainingMs(state, now)', type: 'number', description: "Millisecondes restantes, protégées contre les changements d'horloge." },
+    { name: 'progressAt(state, now)', type: 'number', description: 'Part écoulée du cooldown, de 0 à 1.' },
   ]}
 />

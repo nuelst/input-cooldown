@@ -73,6 +73,19 @@ Los mensajes por defecto están en inglés. Tradúcelos con `messages`:
 />
 ```
 
+## useCooldownProgress()
+
+Cuánto del cooldown ha pasado, de `0` a `1`. Se actualiza en cada frame de animación mientras cuenta, así que las barras y los anillos de progreso se mueven con suavidad entre los ticks de un segundo. Vale `1` siempre que el cooldown no está contando, también en el servidor.
+
+```tsx
+function Ring() {
+  const progress = useCooldownProgress() // dentro de <Cooldown.Root>
+  return <circle strokeDashoffset={length * (1 - progress)} />
+}
+```
+
+Fuera de un Root, pasa el cooldown: `useCooldownProgress(cd)`.
+
 ## useCooldownContext()
 
 Lee el estado del Root más cercano, para construir partes propias.

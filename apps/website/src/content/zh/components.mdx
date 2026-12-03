@@ -73,6 +73,19 @@ export const meta = {
 />
 ```
 
+## useCooldownProgress()
+
+冷却已经过去的比例，从 `0` 到 `1`。计时期间每个动画帧都会更新，所以进度条和进度环能在每秒一次的 tick 之间平滑移动。冷却不在计时时（包括服务器端）始终为 `1`。
+
+```tsx
+function Ring() {
+  const progress = useCooldownProgress() // 在 <Cooldown.Root> 内
+  return <circle strokeDashoffset={length * (1 - progress)} />
+}
+```
+
+在 Root 之外使用时，传入 cooldown：`useCooldownProgress(cd)`。
+
 ## useCooldownContext()
 
 读取最近的 Root 的状态，用于构建自定义部分。
