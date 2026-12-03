@@ -30,7 +30,7 @@ Un cooldown de renvoi reflète une limite côté serveur, qui compte en temps r�
 
 ## Changements d'horloge
 
-Si l'utilisateur recule l'horloge du système, `endsAt - now` augmenterait. Le temps restant est plafonné à `endsAt - startedAt`, soit le cooldown complet.
+Si l'utilisateur recule l'horloge du système, `endsAt - now` augmenterait. Le temps restant est plafonné à `endsAt - startedAt`, soit le cooldown complet. Le décompte repart alors de la nouvelle heure et continue, au lieu de rester figé jusqu'à ce que l'horloge rattrape son retard.
 
 ## États
 

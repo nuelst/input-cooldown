@@ -14,7 +14,7 @@
     "system": "跟随系统"
   },
   "footer": {
-    "license": "MIT 许可。由 <author>nuelst</author> 构建。",
+    "license": "MIT 许可证。由 <author>nuelst</author> 开发。",
     "inspired": "灵感来自 <link>input-otp</link>。"
   },
   "nav": {
@@ -53,7 +53,7 @@
     "getStarted": "开始使用",
     "liveTitle": "触发按钮此刻渲染的内容",
     "wordmarkLabel": "重新发送验证码（演示）",
-    "wordmarkHint": "上面的标志就是同一个冷却。倒计时结束后，点击它。",
+    "wordmarkHint": "上面的字标显示的是同一个冷却倒计时。倒计时结束后，点击它即可重新发送。",
     "usageEyebrow": "用法",
     "usage": "包裹你的重新发送按钮",
     "usageText": "倒计时在刷新后保留，在标签页之间同步，并且永不漂移。样式完全由你决定。",
@@ -79,7 +79,7 @@
     "whyA11y": "<strong>屏幕阅读器。</strong>状态变化只播报一次，而不是每秒播报。",
     "howItWorks": "工作原理",
     "ctaTitle": "别再让 F5 重置你的计时器。",
-    "ctaText": "安装它，接上 onResend，让服务器决定节奏。MIT 许可，零依赖。"
+    "ctaText": "安装它，接上 onResend，让服务器决定节奏。MIT 许可证，零依赖。"
   },
   "demo": {
     "heroLabel": "请输入发送到 {email} 的验证码",

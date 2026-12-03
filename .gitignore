@@ -7,3 +7,7 @@ coverage
 out
 next-env.d.ts
 *.tsbuildinfo
+
+# Copied into the package by `prepack`
+packages/input-cooldown/README.md
+packages/input-cooldown/LICENSE

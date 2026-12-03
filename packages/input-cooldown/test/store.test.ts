@@ -159,6 +159,45 @@ describe('createCooldownStore', () => {
     expect(b.getSnapshot()).toMatchObject({ remaining: 6, attempt: 1 })
   })
 
+  it('two autoStart stores with the same key start a single cooldown', () => {
+    const storage = createMemoryStorage()
+    const opts = { storageKey: 'k', storage, duration: 10, autoStart: true }
+    const a = createCooldownStore(opts)
+    const b = createCooldownStore(opts)
+    a.subscribe(() => {})
+    b.subscribe(() => {})
+    expect(a.getSnapshot()).toMatchObject({ status: 'counting', attempt: 1, remaining: 10 })
+    expect(b.getSnapshot()).toEqual(a.getSnapshot())
+
+    // A third one mounting later joins the running cooldown, it doesn't restart it
+    vi.advanceTimersByTime(4_000)
+    const c = createCooldownStore(opts)
+    expect(c.getSnapshot()).toMatchObject({ remaining: 6, attempt: 1, endsAt: a.getSnapshot().endsAt })
+
+    vi.advanceTimersByTime(6_000)
+    expect(a.getSnapshot().status).toBe('ready')
+    expect(b.getSnapshot().status).toBe('ready')
+  })
+
+  it('clock moved backwards mid-cooldown: capped, and still counts down', () => {
+    const storage = createMemoryStorage()
+    const store = createCooldownStore({ storageKey: 'k', storage, duration: 10 })
+    store.subscribe(() => {})
+    store.start()
+    vi.advanceTimersByTime(3_000)
+    expect(store.getSnapshot().remaining).toBe(7)
+
+    // The system clock jumps one hour back (manual change, NTP correction…)
+    vi.setSystemTime(Date.now() - 3_600_000)
+    setVisibility('visible')
+    expect(store.getSnapshot()).toMatchObject({ status: 'counting' })
+    expect(store.getSnapshot().remaining).toBeLessThanOrEqual(10)
+
+    // …and must not stay frozen until the clock catches up again
+    vi.advanceTimersByTime(10_000)
+    expect(store.getSnapshot().status).toBe('ready')
+  })
+
   it('reset forgets everything', () => {
     const store = createCooldownStore({ storageKey: 'k', storage: createMemoryStorage() })
     store.start()

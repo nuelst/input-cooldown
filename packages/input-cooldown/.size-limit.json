@@ -1,0 +1,15 @@
+[
+  {
+    "name": "input-cooldown",
+    "path": "dist/index.js",
+    "import": "*",
+    "ignore": ["react"],
+    "limit": "3 kB"
+  },
+  {
+    "name": "input-cooldown/core",
+    "path": "dist/core.js",
+    "import": "*",
+    "limit": "2 kB"
+  }
+]

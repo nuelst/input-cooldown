@@ -18,7 +18,7 @@
     "inspired": "Inspirado en <link>input-otp</link>."
   },
   "nav": {
-    "basics": "Básico",
+    "basics": "Lo básico",
     "api": "API",
     "guides": "Guías",
     "gettingStarted": "Primeros pasos",
@@ -68,12 +68,12 @@
     "sync": "Sincronizado",
     "syncText": "Todos los cooldowns con el mismo <code>storageKey</code> comparten estado en la página y entre pestañas.",
     "a11y": "Accesible",
-    "a11yText": "El botón sigue siendo enfocable con <code>aria-disabled</code>. Los lectores de pantalla oyen cuando cambia el estado, no cada segundo.",
+    "a11yText": "El botón sigue siendo enfocable con <code>aria-disabled</code>. Los lectores de pantalla anuncian los cambios de estado, no cada segundo.",
     "whyEyebrow": "Por qué",
     "why": "¿Por qué no un setInterval?",
     "whyText": "Prueba lo mismo en ambos. El de la izquierda es el temporizador que casi todos escribimos primero.",
     "whyDrift": "<strong>Desfase.</strong> Los intervalos se retrasan y se limitan en pestañas en segundo plano. input-cooldown guarda un <code>endsAt</code> absoluto.",
-    "whyReloads": "<strong>Recargas.</strong> Un refresh reinicia la mayoría de los temporizadores y permite pulsar el botón sin parar. Este se guarda.",
+    "whyReloads": "<strong>Recargas.</strong> Recargar la página reinicia la mayoría de los temporizadores y permite pulsar el botón sin parar. Este se conserva.",
     "whyHidden": "<strong>Pestañas ocultas.</strong> El tiempo sigue corriendo, como en el servidor, pero no se vuelve a renderizar nada.",
     "whySsr": "<strong>SSR.</strong> Un estado <code>hydrating</code> mantiene igual el HTML del servidor y el del cliente.",
     "whyA11y": "<strong>Lectores de pantalla.</strong> Los cambios de estado se anuncian una vez, no cada segundo.",
@@ -113,7 +113,7 @@
     "secondTab": "Abrir una 2.ª pestaña",
     "restart": "Reiniciar",
     "inSecondTab": "2.ª pestaña",
-    "simulated": "Simulado. Ambos empezaron en 30 segundos.",
+    "simulated": "Simulado. Ambos empezaron con 30 segundos.",
     "noteHide": "Las pestañas en segundo plano ralentizan los temporizadores: el intervalo se ejecutó una vez en 20 segundos.",
     "noteReload": "Una recarga reinicia el intervalo desde cero.",
     "noteTab": "El intervalo vive en una sola pestaña. La otra deja reenviar al usuario."

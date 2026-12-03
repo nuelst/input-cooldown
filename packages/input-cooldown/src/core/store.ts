@@ -75,6 +75,14 @@ export function createCooldownStore(initial: CooldownOptions): CooldownStore {
       storage.remove(key)
       return null
     }
+    if (at < p.startedAt) {
+      // The system clock moved backwards. We can't know how much time really
+      // passed, so restart the full cooldown from now: still capped, and it
+      // keeps counting down instead of freezing until the clock catches up.
+      const rebased = { ...p, startedAt: at, endsAt: at + (p.endsAt - p.startedAt) }
+      storage.set(key, rebased)
+      return rebased
+    }
     return p
   }
 
