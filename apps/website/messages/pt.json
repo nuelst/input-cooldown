@@ -31,7 +31,8 @@
     "styling": "Estilos",
     "accessibility": "Acessibilidade",
     "ssr": "SSR e Next.js",
-    "vanilla": "Vanilla e web component"
+    "vanilla": "Vanilla e web component",
+    "vue": "Vue"
   },
   "docs": {
     "documentation": "Documentação",

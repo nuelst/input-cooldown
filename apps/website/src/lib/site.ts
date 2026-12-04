@@ -47,7 +47,10 @@ export const docsNav: NavGroup[] = [
   },
   {
     title: 'frameworks',
-    items: [{ title: 'vanilla', slug: 'frameworks/vanilla' }],
+    items: [
+      { title: 'vanilla', slug: 'frameworks/vanilla' },
+      { title: 'vue', slug: 'frameworks/vue' },
+    ],
   },
 ]
 
