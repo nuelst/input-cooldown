@@ -21,6 +21,7 @@
     "basics": "Basics",
     "api": "API",
     "guides": "Guides",
+    "frameworks": "Other frameworks",
     "gettingStarted": "Getting Started",
     "howItWorks": "How it works",
     "useCooldown": "useCooldown()",
@@ -29,7 +30,8 @@
     "server": "Server-driven cooldown",
     "styling": "Styling",
     "accessibility": "Accessibility",
-    "ssr": "SSR & Next.js"
+    "ssr": "SSR & Next.js",
+    "vanilla": "Vanilla & web component"
   },
   "docs": {
     "documentation": "Documentation",

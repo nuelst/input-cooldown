@@ -2,6 +2,7 @@ import type { MDXComponents } from 'mdx/types'
 import type { ComponentProps, ReactElement, ReactNode } from 'react'
 
 import { Code } from '@/components/code'
+import { ElementDemo } from '@/components/demos/element-demo'
 import { FormatDemo } from '@/components/demos/format-demo'
 import { Callout, PropsTable } from '@/components/prose'
 import { Link } from '@/i18n/navigation'
@@ -52,6 +53,7 @@ const components: MDXComponents = {
     </div>
   ),
   Callout,
+  ElementDemo,
   FormatDemo,
   PropsTable,
 }

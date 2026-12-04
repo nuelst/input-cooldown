@@ -25,7 +25,10 @@
     "otp",
     "countdown",
     "headless",
-    "accessible"
+    "accessible",
+    "web-component",
+    "custom-element",
+    "vanilla"
   ],
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -52,6 +55,16 @@
       "require": {
         "types": "./dist/core.d.cts",
         "default": "./dist/core.cjs"
+      }
+    },
+    "./element": {
+      "import": {
+        "types": "./dist/element.d.ts",
+        "default": "./dist/element.js"
+      },
+      "require": {
+        "types": "./dist/element.d.cts",
+        "default": "./dist/element.cjs"
       }
     },
     "./package.json": "./package.json"
