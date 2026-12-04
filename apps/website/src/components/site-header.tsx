@@ -6,6 +6,7 @@ import { site } from '@/lib/site'
 import { HeaderFrame } from './header-frame'
 import { GithubIcon } from './icons'
 import { LanguageSwitcher } from './language-switcher'
+import { Search } from './search'
 import { ThemeToggle } from './theme-toggle'
 
 const navLink = 'text-[13px] text-muted transition-colors hover:text-fg'
@@ -28,6 +29,7 @@ export function SiteHeader() {
         </span>
       </div>
       <nav className="flex items-center gap-1 sm:gap-2" aria-label={site.name}>
+        <Search />
         <a href={site.npm} target="_blank" rel="noreferrer" className={`${navLink} px-2 max-sm:hidden`}>
           {t('npm')}
         </a>

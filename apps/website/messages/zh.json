@@ -139,5 +139,11 @@
     "ready": "现在可以重新获取验证码了。",
     "error": "验证码发送失败，请重试。",
     "exhausted": "已没有剩余的尝试次数。"
+  },
+  "search": {
+    "button": "搜索文档",
+    "placeholder": "搜索文档…",
+    "empty": "没有找到“{query}”的结果",
+    "count": "{count, plural, other {# 个结果}}"
   }
 }

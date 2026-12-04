@@ -52,7 +52,8 @@ export default async function LocaleLayout({ children, params }: Props) {
       </head>
       <body>
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
-        <Analytics />
+        {/* Only on Vercel: elsewhere the script route doesn't exist */}
+        {process.env.VERCEL && <Analytics />}
       </body>
     </html>
   )

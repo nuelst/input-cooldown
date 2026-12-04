@@ -139,5 +139,11 @@
     "ready": "Vous pouvez demander un nouveau code dès maintenant.",
     "error": "Impossible d'envoyer le code. Réessayez.",
     "exhausted": "Plus aucune tentative."
+  },
+  "search": {
+    "button": "Rechercher",
+    "placeholder": "Rechercher dans la documentation…",
+    "empty": "Aucun résultat pour « {query} »",
+    "count": "{count, plural, =0 {Aucun résultat} one {# résultat} other {# résultats}}"
   }
 }

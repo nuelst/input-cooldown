@@ -139,5 +139,11 @@
     "ready": "You can request a new code now.",
     "error": "Could not send the code. Try again.",
     "exhausted": "No more attempts left."
+  },
+  "search": {
+    "button": "Search docs",
+    "placeholder": "Search the docs…",
+    "empty": "No results for “{query}”",
+    "count": "{count, plural, =0 {No results} one {# result} other {# results}}"
   }
 }

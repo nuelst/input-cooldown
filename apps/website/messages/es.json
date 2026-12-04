@@ -139,5 +139,11 @@
     "ready": "Ya puedes pedir un nuevo código.",
     "error": "No se pudo enviar el código. Inténtalo de nuevo.",
     "exhausted": "No quedan más intentos."
+  },
+  "search": {
+    "button": "Buscar",
+    "placeholder": "Buscar en la documentación…",
+    "empty": "Sin resultados para “{query}”",
+    "count": "{count, plural, =0 {Sin resultados} one {# resultado} other {# resultados}}"
   }
 }
