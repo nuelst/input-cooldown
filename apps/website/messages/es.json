@@ -11,7 +11,8 @@
     "theme": "Tema",
     "light": "Claro",
     "dark": "Oscuro",
-    "system": "Sistema"
+    "system": "Sistema",
+    "playground": "Playground"
   },
   "footer": {
     "license": "Licencia MIT. Hecho por <author>nuelst</author>.",
@@ -145,5 +146,27 @@
     "placeholder": "Buscar en la documentación…",
     "empty": "Sin resultados para “{query}”",
     "count": "{count, plural, =0 {Sin resultados} one {# resultado} other {# resultados}}"
+  },
+  "playground": {
+    "title": "Playground",
+    "lead": "Todas las opciones como controles. La vista previa ejecuta un cooldown real contra un servidor falso, y el código la acompaña.",
+    "options": "Opciones",
+    "durationHint": "Segundos entre envíos. Una lista de backoff fija un valor por intento; el último se repite.",
+    "fixed": "Fijo",
+    "backoff": "Backoff",
+    "seconds": "Segundos",
+    "steps": "Pasos de backoff, en segundos",
+    "maxAttemptsHint": "Cuántos envíos en total. Vacío significa sin límite.",
+    "expiresAfterHint": "Segundos tras el fin de un cooldown hasta que se olvida el número de intentos.",
+    "autoStartHint": "Empieza a contar al montar, para una página abierta justo después de un envío.",
+    "announceHint": "Una live region educada que anuncia los cambios de estado.",
+    "server": "Servidor falso",
+    "serverHint": "Lo que responde la API simulada. El 429 devuelve '{ retryAfter }' y gana el número del servidor.",
+    "serverOk": "OK",
+    "serverError": "Error",
+    "resetOptions": "Restablecer opciones",
+    "code": "Código",
+    "reset": "Restablecer",
+    "attempt": "Intento {attempt} de {max}"
   }
 }

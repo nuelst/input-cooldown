@@ -24,6 +24,9 @@ export function SiteHeader() {
         <Link href="/getting-started" className={navLink}>
           {t('docs')}
         </Link>
+        <Link href="/playground" className={`${navLink} max-sm:hidden`}>
+          {t('playground')}
+        </Link>
         <span className="rounded-md border border-line px-1.5 py-px font-mono text-[11px] text-faint max-sm:hidden">
           v{site.version}
         </span>
