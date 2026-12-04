@@ -58,7 +58,8 @@
   },
   "code": {
     "copy": "Copier le code",
-    "copied": "Copié"
+    "copied": "Copié",
+    "packageManager": "Gestionnaire de paquets"
   },
   "landing": {
     "eyebrow": "Le compagnon d'input-otp",
