@@ -1,0 +1,79 @@
+export const meta = {
+  title: 'Supabase Auth',
+  lead: 'Códigos por email com signInWithOtp, e um botão que segue o limite por utilizador que o Supabase já aplica.',
+}
+
+## Enviar um código, não um link
+
+O `signInWithOtp` envia um magic link por omissão. Quem decide é o template do email: põe `{{ .Token }}` no template **Magic link or OTP**, e também no **Confirm sign up** se os novos utilizadores entrarem desta forma.
+
+```ts
+const { error } = await supabase.auth.signInWithOtp({
+  email,
+  options: { shouldCreateUser: false },
+})
+```
+
+Verifica o código com `verifyOtp`:
+
+```ts
+const { error } = await supabase.auth.verifyOtp({ email, token: code, type: 'email' })
+```
+
+## Reenviar
+
+O `auth.resend()` cobre a confirmação de registo, a mudança de email e os OTP por telefone. Para um código de login, chama o `signInWithOtp` outra vez.
+
+Por omissão, o Supabase permite um OTP por utilizador a cada **60 segundos** (Authentication → Rate Limits). Usa o mesmo número no `duration`, para o botão nunca oferecer um envio que o servidor vá recusar.
+
+```tsx title="components/resend.tsx"
+'use client'
+
+import { Cooldown } from 'input-cooldown'
+import { isAuthApiError } from '@supabase/supabase-js'
+import { supabase } from '@/lib/supabase'
+
+const INTERVAL = 60 // keep in sync with Authentication → Rate Limits
+
+export function Resend({ email }: { email: string }) {
+  return (
+    <Cooldown.Root
+      storageKey={`otp:${email}`}
+      duration={INTERVAL}
+      autoStart
+      onResend={async () => {
+        const { error } = await supabase.auth.signInWithOtp({
+          email,
+          options: { shouldCreateUser: false },
+        })
+        if (!error) return
+        if (isAuthApiError(error) && error.status === 429) {
+          return { retryAfter: INTERVAL }
+        }
+        throw error
+      }}
+    >
+      <Cooldown.Trigger>
+        {cd => (cd.status === 'counting' ? <>Resend in <Cooldown.Value /></> : 'Resend code')}
+      </Cooldown.Trigger>
+      <Cooldown.Announcer />
+    </Cooldown.Root>
+  )
+}
+```
+
+## Erros de rate limit
+
+O Supabase responde **429** quando um limite é atingido. Identifica os erros pelo `error.code`, não pela mensagem:
+
+| Código | Significado |
+| --- | --- |
+| `over_email_send_rate_limit` | Demasiados emails para este endereço. |
+| `over_request_rate_limit` | Demasiados pedidos deste IP. |
+| `otp_expired` | O código expirou. Envia um novo. |
+
+<Callout>
+  O 429 não diz quanto tempo falta, por isso `retryAfter: INTERVAL` é o limite máximo. Qualquer outro erro é lançado: o botão mostra `error` e o utilizador pode tentar de novo sem perder uma tentativa.
+</Callout>
+
+O fornecedor de email incluído também tem um limite por projeto de poucos emails por hora. Configura um SMTP próprio antes de ir para produção.

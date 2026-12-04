@@ -1,0 +1,65 @@
+export const meta = {
+  title: 'Clerk',
+  lead: "Fluxos personalizados de login e registo com códigos por email. O Clerk obriga a esperar 30 segundos entre códigos: usa o mesmo valor e o botão nunca mente.",
+}
+
+Estes exemplos usam a API atual do Clerk (`@clerk/nextjs` v7+, `@clerk/react` v6+), em que os métodos devolvem `{ error }` em vez de lançar.
+
+## Login com código por email
+
+O `signIn.emailCode.sendCode()` envia o código, e volta a enviá-lo no reenvio.
+
+```tsx title="app/sign-in/verify.tsx"
+'use client'
+
+import { useSignIn } from '@clerk/nextjs'
+import { Cooldown } from 'input-cooldown'
+
+export function ResendSignInCode({ email }: { email: string }) {
+  const { signIn } = useSignIn()
+
+  return (
+    <Cooldown.Root
+      storageKey={`clerk-sign-in:${email}`}
+      duration={30}
+      autoStart
+      onResend={async () => {
+        const { error } = await signIn.emailCode.sendCode()
+        if (error) throw error
+      }}
+    >
+      <Cooldown.Trigger>
+        {cd => (cd.status === 'counting' ? <>Send a new code in <Cooldown.Value /></> : 'Send a new code')}
+      </Cooldown.Trigger>
+      <Cooldown.Announcer />
+    </Cooldown.Root>
+  )
+}
+```
+
+O `autoStart` cobre o primeiro código, enviado depois do `signIn.create({ identifier: email })`. Verifica com `signIn.emailCode.verifyCode({ code })`.
+
+## Verificação no registo
+
+O mesmo botão, outra chamada:
+
+```tsx
+const { signUp } = useSignUp()
+
+onResend={async () => {
+  const { error } = await signUp.verifications.sendEmailCode()
+  if (error) throw error
+}}
+```
+
+Verifica com `signUp.verifications.verifyEmailCode({ code })`.
+
+## Rate limits
+
+- Depois de enviar um código, o utilizador tem de esperar **30 segundos** para pedir outro. É esse o `duration`.
+- Um código é válido durante 10 minutos.
+- O Clerk responde **429** com um header `Retry-After` quando os limites da API são atingidos.
+
+<Callout>
+  Um envio falhado lança o erro, por isso o botão mostra `error` e o utilizador pode tentar de novo sem perder uma tentativa. Os erros do Clerk trazem `code`, `message` e `longMessage`. Mostra o `longMessage` junto ao botão se quiseres explicar o motivo.
+</Callout>

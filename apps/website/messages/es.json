@@ -21,6 +21,7 @@
     "basics": "Lo básico",
     "api": "API",
     "guides": "Guías",
+    "recipes": "Recetas",
     "frameworks": "Otros frameworks",
     "gettingStarted": "Primeros pasos",
     "howItWorks": "Cómo funciona",
@@ -36,7 +37,13 @@
     "svelte": "Svelte",
     "solid": "Solid",
     "angular": "Angular",
-    "reactNative": "React Native"
+    "reactNative": "React Native",
+    "shadcn": "shadcn/ui",
+    "nextjs": "Next.js",
+    "supabase": "Supabase",
+    "clerk": "Clerk",
+    "authjs": "Auth.js",
+    "reactRouterTanstack": "React Router y TanStack"
   },
   "docs": {
     "documentation": "Documentación",

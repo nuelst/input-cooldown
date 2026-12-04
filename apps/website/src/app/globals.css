@@ -258,3 +258,42 @@ html:lang(zh-Hans) {
   --sans: var(--font-geist-sans), 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei',
     ui-sans-serif, system-ui, sans-serif;
 }
+
+/* ------------------------------------------------- shadcn/ui previews */
+/* The registry items (src/registry) use shadcn's theme tokens. They are
+   mapped onto the site's tokens, only inside .shadcn-preview, so light and
+   dark follow the site. */
+@theme inline {
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-border: var(--border);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --animate-caret-blink: caret-blink 1.25s ease-out infinite;
+  @keyframes caret-blink {
+    0%, 70%, 100% { opacity: 1; }
+    20%, 50% { opacity: 0; }
+  }
+}
+
+.shadcn-preview {
+  --primary: var(--fg);
+  --primary-foreground: var(--bg);
+  --secondary: var(--bg-subtle);
+  --secondary-foreground: var(--fg);
+  --background: var(--bg);
+  --foreground: var(--fg);
+  --muted-foreground: var(--fg-muted);
+  --destructive: var(--danger);
+  --input: var(--border-strong);
+  --ring: var(--fg-faint);
+  --radius: 0.625rem;
+}

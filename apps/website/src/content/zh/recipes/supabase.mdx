@@ -1,0 +1,79 @@
+export const meta = {
+  title: 'Supabase Auth',
+  lead: '用 signInWithOtp 发送邮箱验证码，按钮遵循 Supabase 已经执行的按用户限制。',
+}
+
+## 发送验证码，而不是链接
+
+`signInWithOtp` 默认发送 magic link。由邮件模板决定：在 **Magic link or OTP** 模板中加入 `{{ .Token }}`；如果新用户也这样登录，**Confirm sign up** 模板中也要加入。
+
+```ts
+const { error } = await supabase.auth.signInWithOtp({
+  email,
+  options: { shouldCreateUser: false },
+})
+```
+
+用 `verifyOtp` 校验验证码：
+
+```ts
+const { error } = await supabase.auth.verifyOtp({ email, token: code, type: 'email' })
+```
+
+## 重新发送
+
+`auth.resend()` 适用于注册确认、邮箱变更和手机 OTP。登录验证码请再次调用 `signInWithOtp`。
+
+Supabase 默认每个用户每 **60 秒** 只能请求一次 OTP（Authentication → Rate Limits）。`duration` 使用相同的数值，按钮就不会提供服务器会拒绝的发送。
+
+```tsx title="components/resend.tsx"
+'use client'
+
+import { Cooldown } from 'input-cooldown'
+import { isAuthApiError } from '@supabase/supabase-js'
+import { supabase } from '@/lib/supabase'
+
+const INTERVAL = 60 // keep in sync with Authentication → Rate Limits
+
+export function Resend({ email }: { email: string }) {
+  return (
+    <Cooldown.Root
+      storageKey={`otp:${email}`}
+      duration={INTERVAL}
+      autoStart
+      onResend={async () => {
+        const { error } = await supabase.auth.signInWithOtp({
+          email,
+          options: { shouldCreateUser: false },
+        })
+        if (!error) return
+        if (isAuthApiError(error) && error.status === 429) {
+          return { retryAfter: INTERVAL }
+        }
+        throw error
+      }}
+    >
+      <Cooldown.Trigger>
+        {cd => (cd.status === 'counting' ? <>Resend in <Cooldown.Value /></> : 'Resend code')}
+      </Cooldown.Trigger>
+      <Cooldown.Announcer />
+    </Cooldown.Root>
+  )
+}
+```
+
+## 限流错误
+
+达到限制时 Supabase 返回 **429**。用 `error.code` 识别错误，而不是消息文本：
+
+| 代码 | 含义 |
+| --- | --- |
+| `over_email_send_rate_limit` | 发往该地址的邮件过多。 |
+| `over_request_rate_limit` | 该 IP 的请求过多。 |
+| `otp_expired` | 验证码已过期，请发送新的。 |
+
+<Callout>
+  429 不会说明还剩多久，所以 `retryAfter: INTERVAL` 是上限。其他错误会被抛出：按钮显示 `error`，用户可以立即重试，不会消耗次数。
+</Callout>
+
+内置邮件服务还有项目级的限制，每小时只能发送几封邮件。上线前请配置自己的 SMTP。

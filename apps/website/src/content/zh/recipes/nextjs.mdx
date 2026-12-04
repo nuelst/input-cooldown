@@ -1,0 +1,78 @@
+export const meta = {
+  title: 'Next.js Server Actions',
+  lead: '用 Upstash Ratelimit 在 server action 中执行限制，让按钮准确显示服务器的决定。',
+}
+
+## 限流
+
+限制在服务器上，按邮箱计算。`limit()` 返回 `success` 和 `reset`，后者是以毫秒为单位的 Unix 时间戳。使用每个窗口只允许发送一次的固定窗口时，`reset` 恰好就是允许下一次发送的时间，正是 `endsAt` 需要的值。
+
+```bash title="Terminal"
+npm install @upstash/ratelimit @upstash/redis
+```
+
+```ts title="lib/ratelimit.ts"
+import { Ratelimit } from '@upstash/ratelimit'
+import { Redis } from '@upstash/redis'
+
+// Reads UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN
+export const resendLimit = new Ratelimit({
+  redis: Redis.fromEnv(),
+  limiter: Ratelimit.fixedWindow(1, '30 s'),
+  prefix: 'otp-resend',
+})
+```
+
+## Server action
+
+Server action 可以被直接 POST 调用，所以检查要放在 action 里，而不是组件里。
+
+```ts title="app/verify/actions.ts"
+'use server'
+
+import { resendLimit } from '@/lib/ratelimit'
+import { sendCode } from '@/lib/otp'
+
+export async function resendCode(email: string) {
+  const { success, reset } = await resendLimit.limit(`email:${email.toLowerCase()}`)
+  if (!success) return { endsAt: reset }
+
+  await sendCode(email)
+  return { endsAt: reset }
+}
+```
+
+## 按钮
+
+客户端组件导入 action，并在 `onResend` 中调用它。返回的对象就是 `ResendResult`：不需要 fetch，也不需要状态码。
+
+```tsx title="app/verify/resend.tsx"
+'use client'
+
+import { Cooldown } from 'input-cooldown'
+import { resendCode } from './actions'
+
+export function Resend({ email }: { email: string }) {
+  return (
+    <Cooldown.Root
+      storageKey={`otp:${email}`}
+      duration={30}
+      autoStart
+      onResend={() => resendCode(email)}
+    >
+      <Cooldown.Trigger>
+        {cd => (cd.status === 'counting' ? <>Resend in <Cooldown.Value /></> : 'Resend code')}
+      </Cooldown.Trigger>
+      <Cooldown.Announcer />
+    </Cooldown.Root>
+  )
+}
+```
+
+<Callout>
+  当限制拒绝时，按钮显示服务器给出的剩余时间，而不是重新开始 30 秒。两个标签页、一次刷新或直接调用 action 的脚本，看到的都是同一个限制。
+</Callout>
+
+## 刷新时不闪烁
+
+默认情况下，按钮在服务器上渲染为 `hydrating`。要让首个 HTML 就显示 "0:20 后重新发送"，请把冷却保存在 cookie 中：参见 [SSR 与 Next.js](/guides/ssr)。

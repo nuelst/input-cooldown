@@ -106,15 +106,23 @@ thin.
 
 ## 5. Ecosystem & adoption
 
-- [ ] **shadcn/ui registry item:** a styled `ResendButton` that people can
-  install with the shadcn CLI. This is how input-otp spread. **[M]**
-- [ ] **Recipes in the docs:**
-  - Next.js server action that returns `retryAfter`;
-  - Supabase Auth OTP;
-  - Clerk / Auth.js;
-  - Remix / TanStack Start. **[M]**
-- [ ] **Publish the post** (draft in `POST.md`, still untracked) with a short
-  GIF of reload → the countdown keeps going. **[S]**
+- [x] **shadcn/ui registry:** `resend-button` (ui) and `otp-verification`
+  (block), served from `/r/*.json` on the docs site and built by
+  `shadcn build` before `next build`. Docs at `/recipes/shadcn`. **[M]**
+  - Works with both the Radix and the Base UI styles. The button uses
+    `useCooldown` directly instead of `Cooldown.Trigger asChild`, because the
+    shadcn CLI strips `asChild` when it installs into a Base UI project
+    (Base UI composes with `render`). In your own code, `asChild` still works
+    with either Button.
+  - No Base UI-style `render` prop on `Cooldown.Trigger` for now, to keep the
+    API small. Add it if someone asks.
+  - Registry code only uses APIs that are already on npm (0.2.0).
+- [x] **Recipes in the docs:** Next.js server actions (Upstash Ratelimit,
+  `reset` → `endsAt`), Supabase Auth, Clerk, Auth.js, and React Router &
+  TanStack Start. Each was checked against the official docs. **[M]**
+- [x] **Post:** `docs/post/post.mdx` (blog), `docs/post/thread.md` (LinkedIn
+  and X/Bluesky) and `docs/post/reload.gif`, also in the README. Publishing is
+  manual. **[S]**
 
 ## 6. Docs site
 

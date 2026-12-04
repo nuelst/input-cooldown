@@ -4,6 +4,7 @@ import type { ComponentProps, ReactElement, ReactNode } from 'react'
 import { Code } from '@/components/code'
 import { ElementDemo } from '@/components/demos/element-demo'
 import { FormatDemo } from '@/components/demos/format-demo'
+import { ShadcnDemo } from '@/components/demos/shadcn-demo'
 import { Callout, PropsTable } from '@/components/prose'
 import { Link } from '@/i18n/navigation'
 
@@ -56,6 +57,7 @@ const components: MDXComponents = {
   ElementDemo,
   FormatDemo,
   PropsTable,
+  ShadcnDemo,
 }
 
 export function useMDXComponents(overrides: MDXComponents): MDXComponents {

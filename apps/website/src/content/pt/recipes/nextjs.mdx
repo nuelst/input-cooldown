@@ -1,0 +1,78 @@
+export const meta = {
+  title: 'Server actions do Next.js',
+  lead: 'Aplica o limite numa server action com o Upstash Ratelimit e deixa o botão mostrar exatamente o que o servidor decidiu.',
+}
+
+## O rate limit
+
+O limite vive no servidor, por email. O `limit()` devolve `success` e `reset`, um timestamp Unix em milissegundos. Com uma janela fixa de um envio, o `reset` é exatamente quando o próximo envio é permitido: o que o `endsAt` espera.
+
+```bash title="Terminal"
+npm install @upstash/ratelimit @upstash/redis
+```
+
+```ts title="lib/ratelimit.ts"
+import { Ratelimit } from '@upstash/ratelimit'
+import { Redis } from '@upstash/redis'
+
+// Reads UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN
+export const resendLimit = new Ratelimit({
+  redis: Redis.fromEnv(),
+  limiter: Ratelimit.fixedWindow(1, '30 s'),
+  prefix: 'otp-resend',
+})
+```
+
+## A server action
+
+As server actions podem ser chamadas com um POST direto, por isso a verificação fica dentro da action, não no componente.
+
+```ts title="app/verify/actions.ts"
+'use server'
+
+import { resendLimit } from '@/lib/ratelimit'
+import { sendCode } from '@/lib/otp'
+
+export async function resendCode(email: string) {
+  const { success, reset } = await resendLimit.limit(`email:${email.toLowerCase()}`)
+  if (!success) return { endsAt: reset }
+
+  await sendCode(email)
+  return { endsAt: reset }
+}
+```
+
+## O botão
+
+Um client component importa a action e chama-a no `onResend`. O objeto devolvido é o `ResendResult`: sem fetch, sem status codes.
+
+```tsx title="app/verify/resend.tsx"
+'use client'
+
+import { Cooldown } from 'input-cooldown'
+import { resendCode } from './actions'
+
+export function Resend({ email }: { email: string }) {
+  return (
+    <Cooldown.Root
+      storageKey={`otp:${email}`}
+      duration={30}
+      autoStart
+      onResend={() => resendCode(email)}
+    >
+      <Cooldown.Trigger>
+        {cd => (cd.status === 'counting' ? <>Resend in <Cooldown.Value /></> : 'Resend code')}
+      </Cooldown.Trigger>
+      <Cooldown.Announcer />
+    </Cooldown.Root>
+  )
+}
+```
+
+<Callout>
+  Quando o limite diz que não, o botão mostra o tempo que falta segundo o servidor, em vez de começar outros 30 segundos. Dois separadores, um reload ou um script a chamar a action vêem todos o mesmo limite.
+</Callout>
+
+## Sem flash no reload
+
+Por omissão, o botão é renderizado como `hydrating` no servidor. Para o primeiro HTML já mostrar "Reenviar em 0:20", guarda o cooldown num cookie: vê [SSR e Next.js](/guides/ssr).

@@ -1,0 +1,81 @@
+export const meta = {
+  title: 'shadcn/ui',
+  lead: 'Um botão de reenvio com estilo e um bloco completo de verificação OTP, instalados com o CLI do shadcn. Usam o seu Button e o seu InputOTP, Radix ou Base UI.',
+}
+
+## Verificação OTP
+
+Um input de código de 6 dígitos com um botão de reenvio por baixo. O cooldown começa com o primeiro código e sobrevive a reloads. Experimente `123456`.
+
+<ShadcnDemo item="otp-verification" />
+
+```bash title="Terminal"
+npx shadcn@latest add https://input-cooldown.vercel.app/r/otp-verification.json
+```
+
+Acrescenta `components/otp-verification.tsx` e `components/ui/resend-button.tsx`, mais o `button` e o `input-otp` do shadcn se ainda não os tiver.
+
+```tsx title="app/verify/page.tsx"
+'use client'
+
+import { OtpVerification } from '@/components/otp-verification'
+
+export default function VerifyPage() {
+  return (
+    <OtpVerification
+      email="ana@example.com"
+      onVerify={async code => (await fetch('/api/otp/verify', { method: 'POST', body: code })).ok}
+      onResend={async () => {
+        const res = await fetch('/api/otp/resend', { method: 'POST' })
+        if (res.status === 429) return { retryAfter: Number(res.headers.get('Retry-After')) }
+        if (!res.ok) throw new Error('Failed')
+      }}
+    />
+  )
+}
+```
+
+<PropsTable
+  rows={[
+    { name: 'email', type: 'string', description: 'Aparece no texto e define o âmbito do cooldown: otp:${email}.' },
+    { name: 'onVerify', type: '(code) => boolean | Promise<boolean>', description: 'Devolva false, ou lance um erro, quando o código está errado.' },
+    { name: 'onResend', type: '() => ResendResult', description: 'Envia um código novo. Devolva { retryAfter } num 429.' },
+    { name: 'duration', type: 'number | number[]', default: '[30, 60, 120]', description: 'Segundos entre reenvios, ou uma lista de backoff.' },
+    { name: 'maxAttempts', type: 'number', default: '5', description: 'Fica exhausted depois deste número de envios.' },
+  ]}
+/>
+
+## Botão de reenvio
+
+Só o botão, para o seu próprio formulário.
+
+<ShadcnDemo item="resend-button" />
+
+```bash title="Terminal"
+npx shadcn@latest add https://input-cooldown.vercel.app/r/resend-button.json
+```
+
+```tsx
+import { ResendButton } from '@/components/ui/resend-button'
+
+<ResendButton storageKey={`otp:${email}`} duration={[30, 60, 120]} maxAttempts={5} onResend={resend} />
+```
+
+Aceita todas as opções do [useCooldown()](/use-cooldown), mais:
+
+<PropsTable
+  rows={[
+    { name: 'labels', type: 'object', description: 'Texto por status: idle, counting(time), loading, error, exhausted.' },
+    { name: 'variant', type: 'Button variant', default: "'outline'", description: 'Passado ao seu Button.' },
+    { name: 'size', type: 'Button size', description: 'Passado ao seu Button.' },
+    { name: 'announce', type: 'boolean', default: 'true', description: 'Anuncia as mudanças de status aos leitores de ecrã.' },
+  ]}
+/>
+
+Depois de instalado, o ficheiro é seu: mude os textos, o layout ou os estilos diretamente.
+
+## Radix e Base UI
+
+Os dois itens funcionam com qualquer estilo. O botão é ligado diretamente com `useCooldown()` em vez de `<Cooldown.Trigger asChild>`: em projetos Base UI, o CLI do shadcn reescreve os props `asChild` ao instalar um ficheiro, o que deixaria um botão dentro de outro.
+
+No seu próprio código, `<Cooldown.Trigger asChild>` também funciona com o Button de Base UI, porque só faz clone do filho.
