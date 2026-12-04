@@ -1,0 +1,61 @@
+export const meta = {
+  title: 'React Native',
+  lead: 'Os mesmos hooks para React Native e Expo, com AppState em vez da visibilidade da página, persistência em AsyncStorage e anúncios para leitores de ecrã.',
+}
+
+## Instalar
+
+```bash title="Terminal"
+npm install input-cooldown @react-native-async-storage/async-storage
+```
+
+React Native 0.65 ou mais recente, incluindo Expo. Importe de `input-cooldown/native`. O AsyncStorage é opcional: sem ele, o estado fica em memória até a app fechar.
+
+## Utilização
+
+```tsx title="ResendCode.tsx"
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import { createAsyncStorage, formatRemaining, useCooldown, useCooldownAnnouncer } from 'input-cooldown/native'
+import { Pressable, Text } from 'react-native'
+
+const storage = createAsyncStorage(AsyncStorage)
+
+export function ResendCode({ email }: { email: string }) {
+  const cd = useCooldown({
+    storageKey: `otp:${email}`,
+    storage,
+    duration: [30, 60, 120],
+    maxAttempts: 5,
+    onResend: () => api.resendOtp(email),
+  })
+  useCooldownAnnouncer(cd)
+
+  return (
+    <Pressable
+      onPress={() => cd.trigger()}
+      disabled={!cd.canResend}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !cd.canResend, busy: cd.status === 'loading' }}
+    >
+      <Text>{cd.status === 'counting' ? `Resend in ${formatRemaining(cd.remaining)}` : 'Resend code'}</Text>
+    </Pressable>
+  )
+}
+```
+
+O `useCooldown` aceita as mesmas opções e devolve o mesmo objeto que na web. Enquanto a app está em segundo plano, deixa de renderizar mas mantém o tempo real, por isso a contagem está certa quando o utilizador volta.
+
+<PropsTable
+  rows={[
+    { name: 'useCooldown(options)', type: 'CooldownApi', description: 'useCooldown() com AppState para a visibilidade. Storage por omissão: memória.' },
+    { name: 'createAsyncStorage(storage, { prefix? })', type: 'StorageAdapter', description: 'Persiste em AsyncStorage, ou em qualquer coisa com getItem, setItem e removeItem (MMKV, wrappers do SecureStore…).' },
+    { name: 'useCooldownAnnouncer(cd, messages?)', type: 'void', description: 'Anuncia as mudanças de status com o VoiceOver e o TalkBack, nunca a cada segundo.' },
+    { name: 'useCooldownProgress(cd)', type: 'number', description: 'Fração decorrida, de 0 a 1, atualizada a cada animation frame durante a contagem.' },
+  ]}
+/>
+
+## Restaurar depois de reiniciar
+
+O AsyncStorage é assíncrono, por isso cada key carrega no primeiro uso. Até carregar, `cd.status` é `hydrating` e o botão não deixa reenviar. Mostre um placeholder durante esse breve momento. O `autoStart` também espera pelo carregamento, por isso um cooldown que já estava a correr é restaurado em vez de recomeçar.
+
+Crie o storage uma só vez, ao nível do módulo, para que todos os ecrãs o partilhem e fiquem sincronizados.

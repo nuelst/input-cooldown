@@ -33,6 +33,7 @@ const cd = useCooldown({
     { name: 'onError', type: '(error: unknown) => void', description: 'Se llama cuando onResend lanza un error.' },
     { name: 'now', type: '() => number', default: 'Date.now', description: 'Reloj alternativo, para tests.' },
     { name: 'serverState', type: 'ServerCooldownState', description: 'Viene de getServerCooldown(). Renderiza el estado real en el servidor en lugar de hydrating. Ver SSR y Next.js.' },
+    { name: 'visibility', type: 'VisibilitySource', description: 'De dónde viene el estado oculto: { hidden(), subscribe() }. Por defecto: document.visibilityState. React Native usa AppState.' },
   ]}
 />
 

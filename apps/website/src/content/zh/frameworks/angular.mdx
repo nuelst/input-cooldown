@@ -1,0 +1,64 @@
+export const meta = {
+  title: 'Angular',
+  lead: 'injectCooldown() 把 cooldown 变成 signals。无需模块或指令：在组件中调用它，然后在模板中绑定 signals。',
+}
+
+## 安装
+
+```bash title="Terminal"
+npm install input-cooldown
+```
+
+需要 Angular 19 或更高版本。从 `input-cooldown/angular` 导入。有无 zone.js 都可以使用。
+
+## 用法
+
+```ts title="resend-code.component.ts"
+import { Component, input } from '@angular/core'
+import { injectCooldown } from 'input-cooldown/angular'
+
+@Component({
+  selector: 'app-resend-code',
+  template: `
+    <button
+      type="button"
+      [attr.aria-disabled]="cd.attributes()['aria-disabled']"
+      [attr.aria-busy]="cd.attributes()['aria-busy']"
+      [attr.data-state]="cd.status()"
+      (click)="cd.trigger()"
+    >
+      @if (cd.status() === 'counting') { Resend in {{ cd.remaining() }}s } @else { Resend code }
+    </button>
+  `,
+})
+export class ResendCodeComponent {
+  readonly cd = injectCooldown({
+    storageKey: 'otp',
+    duration: [30, 60, 120],
+    maxAttempts: 5,
+    onResend: async () => {
+      const res = await fetch('/api/otp/resend', { method: 'POST' })
+      if (res.status === 429) return { retryAfter: Number(res.headers.get('Retry-After')) }
+      if (!res.ok) throw new Error('Failed')
+    },
+  })
+}
+```
+
+在注入上下文中调用 `injectCooldown()`：字段初始化器或构造函数中。在其他地方（例如在 `ngOnInit` 中，已知某个 input 之后），把 `{ injector }` 作为第二个参数传入。组件销毁时它会停止监听。
+
+<PropsTable
+  rows={[
+    { name: 'injectCooldown(options, { injector? })', type: 'CooldownRef', description: 'useCooldown() 的选项。Signals：state、status、remaining、canResend、attributes。方法：trigger()、start()、reset()。' },
+    { name: 'injectCooldownProgress(cd, { injector? })', type: 'Signal<number>', description: '已过比例，0 到 1，计时期间每个动画帧更新。' },
+    { name: 'createAnnouncer(messages?)', type: 'function', description: '实时区域的文本，仅在 status 变化时。' },
+  ]}
+/>
+
+`cd.attributes()` 是 `triggerAttributes()` 的结果：用 `[attr.…]` 绑定每一项，[样式](/guides/styling)指南即可直接适用。
+
+## SSR 与水合
+
+服务器渲染和水合渲染使用服务器快照：`hydrating`，或传入 `serverState` 时的 cookie 状态。真实状态在 `afterNextRender` 中接管，它只在浏览器中运行，因此标记始终一致。
+
+要在服务器端渲染真实状态，把 cooldown 保存在 cookie 中（参见 [SSR 与 Next.js](/guides/ssr)），并用 `input-cooldown/core` 的 `getServerCooldown()` 从服务器传给 Angular 的请求中读取。

@@ -63,6 +63,8 @@ export const sessionAdapter: StorageAdapter = {
 
 Pasa la misma instancia del adaptador en cada render (defínela a nivel de módulo). Un adaptador nuevo significa un store nuevo.
 
+Para un storage asíncrono, añade `pending(key)`: mientras devuelva true, el cooldown se queda en `hydrating`, y cuando la key haya cargado, llama a los listeners de `subscribe`. `createAsyncStorage()` de [React Native](/frameworks/react-native) funciona así.
+
 ## Utilidades
 
 <PropsTable
@@ -72,6 +74,10 @@ Pasa la misma instancia del adaptador en cada render (defínela a nivel de módu
     { name: 'durationFor(duration, attempt)', type: 'number', description: 'Segundos para un intento dado de una secuencia de backoff.' },
     { name: 'remainingMs(state, now)', type: 'number', description: 'Milisegundos restantes, protegidos frente a cambios de reloj.' },
     { name: 'progressAt(state, now)', type: 'number', description: 'Fracción del cooldown que ha pasado, de 0 a 1.' },
+    { name: 'initialProgress(snapshot)', type: 'number', description: 'Fracción transcurrida para el primer render, solo a partir del snapshot, para que el SSR coincida.' },
+    { name: 'watchProgress(state, onFrame)', type: '() => void', description: 'Llama a una función con el progreso en cada animation frame. Devuelve stop().' },
+    { name: 'triggerAttributes(snapshot, options?)', type: 'object', description: 'aria-disabled, aria-busy, data-state y data-remaining para un trigger en cualquier framework.' },
+    { name: 'createAnnouncer(messages?)', type: '(snapshot) => string | null', description: 'Devuelve lo que debe decir una live region para un snapshot: solo cuando cambia el status.' },
     { name: 'getServerCooldown(key, getCookie)', type: 'ServerCooldownState', description: 'Lee la cookie en el servidor: { cooldown, now }, para la opción serverState.' },
     { name: 'cooldownCookie(key, state, options?)', type: 'object', description: 'La cookie como objeto, para cookies().set() de Next.js.' },
     { name: 'serializeCooldownCookie(key, state, options?)', type: 'string', description: 'La cookie como valor de una cabecera Set-Cookie.' },

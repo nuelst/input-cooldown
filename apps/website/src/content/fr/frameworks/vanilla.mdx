@@ -1,0 +1,92 @@
+export const meta = {
+  title: 'Vanilla et web component',
+  lead: "Sans framework. Utilisez <cooldown-button>, ou reliez n'importe quel bouton à un store avec bindTrigger().",
+}
+
+<ElementDemo />
+
+## Le web component
+
+`<cooldown-button>` enveloppe votre propre `<button>`. Il n'y a pas de shadow DOM, donc votre CSS s'applique toujours, et sans JavaScript c'est un bouton normal.
+
+```html title="index.html"
+<cooldown-button storage-key="otp" duration="30,60,120" max-attempts="5" announce>
+  <button class="resend">
+    <span data-cooldown-show="idle ready error">Resend code</span>
+    <span data-cooldown-show="counting" hidden>Resend in <span data-cooldown-value></span></span>
+  </button>
+</cooldown-button>
+
+<script type="module">
+  import { defineCooldownElement } from 'input-cooldown/element'
+
+  defineCooldownElement()
+
+  const el = document.querySelector('cooldown-button')
+  el.onResend = async () => {
+    const res = await fetch('/api/otp/resend', { method: 'POST' })
+    if (res.status === 429) return { retryAfter: Number(res.headers.get('Retry-After')) }
+    if (!res.ok) throw new Error('Failed')
+  }
+</script>
+```
+
+Dans l'élément, `[data-cooldown-value]` affiche le temps restant et les éléments `[data-cooldown-show]` ne sont visibles que dans les status qu'ils listent. Le bouton reçoit les mêmes attributs que `Cooldown.Trigger`, et l'élément lui-même reçoit `data-state` et `data-remaining`, pour le CSS.
+
+<PropsTable
+  rows={[
+    { name: 'storage-key', type: 'string', description: 'Obligatoire. Persistance et synchronisation, comme storageKey.' },
+    { name: 'duration', type: 'string', default: '30', description: 'Secondes, ou une liste séparée par des virgules pour le backoff : "30,60,120".' },
+    { name: 'max-attempts', type: 'string', description: 'Passe en exhausted après ce nombre d\'envois.' },
+    { name: 'expires-after', type: 'string', default: '900', description: 'Secondes pendant lesquelles l\'état est conservé après la fin.' },
+    { name: 'auto-start', type: 'boolean', description: 'Commence à compter au chargement, quand rien n\'est enregistré.' },
+    { name: 'announce', type: 'boolean', description: 'Ajoute une live region polite qui parle quand le status change.' },
+  ]}
+/>
+
+Propriétés : `onResend`, `storage` (à définir avant que l'élément soit connecté), `format` et `store`. Utilisez `el.store.start({ retryAfter })` quand le serveur répond 429 ailleurs. Événements : `cooldown-change` (le snapshot dans `detail`), `cooldown-ready` et `cooldown-error`.
+
+`defineCooldownElement('my-tag')` enregistre un autre nom de balise. Il ne fait rien côté serveur ni quand la balise est déjà définie.
+
+## bindTrigger()
+
+Vous avez déjà un bouton ? Reliez-le à un store :
+
+```ts
+import { createCooldownStore } from 'input-cooldown/core'
+import { bindTrigger } from 'input-cooldown/element'
+
+const store = createCooldownStore({ storageKey: 'otp', duration: 30, onResend })
+const unbind = bindTrigger(document.querySelector('#resend')!, store, { announce: true })
+```
+
+<PropsTable
+  rows={[
+    { name: 'root', type: 'ParentNode', default: 'le bouton', description: 'Où chercher [data-cooldown-value] et [data-cooldown-show].' },
+    { name: 'format', type: '(seconds) => string', default: 'm:ss', description: 'Texte de [data-cooldown-value].' },
+    { name: 'announce', type: 'boolean | messages', description: 'Ajoute une live region après le bouton. Passez des messages pour changer ce qu\'elle dit.' },
+    { name: 'onChange', type: '(snapshot) => void', description: 'Appelé avec chaque snapshot, après la mise à jour du DOM.' },
+  ]}
+/>
+
+## Le store seul
+
+Pour un contrôle total, utilisez directement le store et les helpers de `input-cooldown/core`. `triggerAttributes()` donne les attributs, `createAnnouncer()` le texte de la live region :
+
+```ts
+import { createAnnouncer, createCooldownStore, formatRemaining, triggerAttributes } from 'input-cooldown/core'
+
+const store = createCooldownStore({ storageKey: 'otp', onResend })
+const announce = createAnnouncer()
+
+store.subscribe(() => {
+  const s = store.getSnapshot()
+  for (const [name, value] of Object.entries(triggerAttributes(s))) {
+    value === undefined ? button.removeAttribute(name) : button.setAttribute(name, String(value))
+  }
+  label.textContent = s.status === 'counting' ? `Resend in ${formatRemaining(s.remaining)}` : 'Resend code'
+  const text = announce(s)
+  if (text) liveRegion.textContent = text
+})
+button.addEventListener('click', () => store.trigger())
+```

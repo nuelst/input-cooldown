@@ -1,0 +1,61 @@
+export const meta = {
+  title: 'React Native',
+  lead: '适用于 React Native 和 Expo 的相同 hooks：用 AppState 代替页面可见性，用 AsyncStorage 持久化，并为读屏器播报。',
+}
+
+## 安装
+
+```bash title="Terminal"
+npm install input-cooldown @react-native-async-storage/async-storage
+```
+
+需要 React Native 0.65 或更高版本，包括 Expo。从 `input-cooldown/native` 导入。AsyncStorage 是可选的：没有它时，状态保存在内存中，直到应用关闭。
+
+## 用法
+
+```tsx title="ResendCode.tsx"
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import { createAsyncStorage, formatRemaining, useCooldown, useCooldownAnnouncer } from 'input-cooldown/native'
+import { Pressable, Text } from 'react-native'
+
+const storage = createAsyncStorage(AsyncStorage)
+
+export function ResendCode({ email }: { email: string }) {
+  const cd = useCooldown({
+    storageKey: `otp:${email}`,
+    storage,
+    duration: [30, 60, 120],
+    maxAttempts: 5,
+    onResend: () => api.resendOtp(email),
+  })
+  useCooldownAnnouncer(cd)
+
+  return (
+    <Pressable
+      onPress={() => cd.trigger()}
+      disabled={!cd.canResend}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !cd.canResend, busy: cd.status === 'loading' }}
+    >
+      <Text>{cd.status === 'counting' ? `Resend in ${formatRemaining(cd.remaining)}` : 'Resend code'}</Text>
+    </Pressable>
+  )
+}
+```
+
+`useCooldown` 接受与 Web 相同的选项并返回相同的对象。应用在后台时，它停止重新渲染但保持真实时间，因此用户返回时倒计时是准确的。
+
+<PropsTable
+  rows={[
+    { name: 'useCooldown(options)', type: 'CooldownApi', description: '使用 AppState 判断可见性的 useCooldown()。默认存储：内存。' },
+    { name: 'createAsyncStorage(storage, { prefix? })', type: 'StorageAdapter', description: '持久化到 AsyncStorage，或任何具有 getItem、setItem 和 removeItem 的存储（MMKV、SecureStore 封装…）。' },
+    { name: 'useCooldownAnnouncer(cd, messages?)', type: 'void', description: '用 VoiceOver 和 TalkBack 播报 status 变化，从不每秒播报。' },
+    { name: 'useCooldownProgress(cd)', type: 'number', description: '已过比例，0 到 1，计时期间每个动画帧更新。' },
+  ]}
+/>
+
+## 重启后恢复
+
+AsyncStorage 是异步的，因此每个 key 在首次使用时加载。加载完成前，`cd.status` 为 `hydrating`，按钮无法重新发送。在这短暂的时间里显示占位内容。`autoStart` 也会等待加载完成，因此已经在运行的 cooldown 会被恢复而不是重新开始。
+
+在模块级别只创建一次 storage，让所有页面共享并保持同步。

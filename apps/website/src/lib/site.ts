@@ -45,6 +45,17 @@ export const docsNav: NavGroup[] = [
       { title: 'ssr', slug: 'guides/ssr' },
     ],
   },
+  {
+    title: 'frameworks',
+    items: [
+      { title: 'vanilla', slug: 'frameworks/vanilla' },
+      { title: 'vue', slug: 'frameworks/vue' },
+      { title: 'svelte', slug: 'frameworks/svelte' },
+      { title: 'solid', slug: 'frameworks/solid' },
+      { title: 'angular', slug: 'frameworks/angular' },
+      { title: 'reactNative', slug: 'frameworks/react-native' },
+    ],
+  },
 ]
 
 export const flatNav = docsNav.flatMap(g => g.items)

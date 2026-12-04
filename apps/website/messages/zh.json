@@ -21,6 +21,7 @@
     "basics": "基础",
     "api": "API",
     "guides": "指南",
+    "frameworks": "其他框架",
     "gettingStarted": "快速开始",
     "howItWorks": "工作原理",
     "useCooldown": "useCooldown()",
@@ -29,7 +30,13 @@
     "server": "由服务器决定冷却时间",
     "styling": "样式",
     "accessibility": "无障碍",
-    "ssr": "SSR 与 Next.js"
+    "ssr": "SSR 与 Next.js",
+    "vanilla": "原生 JS 与 Web Component",
+    "vue": "Vue",
+    "svelte": "Svelte",
+    "solid": "Solid",
+    "angular": "Angular",
+    "reactNative": "React Native"
   },
   "docs": {
     "documentation": "文档",

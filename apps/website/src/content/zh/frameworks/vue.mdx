@@ -1,0 +1,72 @@
+export const meta = {
+  title: 'Vue',
+  lead: 'useCooldown() 作为 Vue 3 组合式函数。同样的 store、同样的持久化与同步，为模板提供响应式状态。',
+}
+
+## 安装
+
+```bash title="Terminal"
+npm install input-cooldown
+```
+
+需要 Vue 3.3 或更高版本。从 `input-cooldown/vue` 导入，不会加载任何 React 代码。
+
+## 用法
+
+```vue title="ResendCode.vue"
+<script setup lang="ts">
+import { triggerAttributes, useCooldown } from 'input-cooldown/vue'
+
+const props = defineProps<{ email: string }>()
+
+const cd = useCooldown({
+  storageKey: () => `otp:${props.email}`,
+  duration: [30, 60, 120],
+  maxAttempts: 5,
+  onResend: async () => {
+    const res = await fetch('/api/otp/resend', { method: 'POST' })
+    if (res.status === 429) return { retryAfter: Number(res.headers.get('Retry-After')) }
+    if (!res.ok) throw new Error('Failed')
+  },
+})
+</script>
+
+<template>
+  <button type="button" v-bind="triggerAttributes(cd)" @click="cd.trigger()">
+    <template v-if="cd.status === 'counting'">Resend in {{ cd.remaining }}s</template>
+    <template v-else>Resend code</template>
+  </button>
+</template>
+```
+
+`cd` 是一个只读响应式对象，包含快照的所有字段（`status`、`remaining`、`attempt`…）以及 `trigger()`、`start()` 和 `reset()`。`storageKey` 可以是字符串、ref 或 getter：变化时，`cd` 会切换到该 key 的状态。
+
+`triggerAttributes(cd)` 设置 `aria-disabled`、`aria-busy`、`data-state` 和 `data-remaining`，因此[样式](/guides/styling)和[无障碍](/guides/accessibility)指南可以直接适用。如需语音播报，把 `createAnnouncer()` 的结果写入 `role="status"` 元素。
+
+<PropsTable
+  rows={[
+    { name: 'useCooldown(options)', type: 'Readonly<CooldownApi>', description: 'useCooldown() 的选项；storageKey 也接受 ref 或 getter。' },
+    { name: 'useCooldownProgress(cd)', type: 'Readonly<Ref<number>>', description: '已过比例，0 到 1，计时期间每个动画帧更新。' },
+    { name: 'triggerAttributes(cd)', type: 'object', description: '用于 v-bind 的 ARIA 和 data 属性。' },
+    { name: 'createAnnouncer(messages?)', type: 'function', description: '实时区域的文本，仅在 status 变化时。' },
+  ]}
+/>
+
+在 `setup()` 或 `effectScope()` 中调用这两个组合式函数。组件卸载时它们会停止监听。
+
+## SSR 与 Nuxt
+
+在服务器端和水合期间，`cd.status` 为 `hydrating`。挂载后切换为真实状态，因此标记始终一致。
+
+要在服务器端渲染真实状态，把 cooldown 保存在 cookie 中（参见 [SSR 与 Next.js](/guides/ssr)）并传入 `serverState`。在 Nuxt 中，`useState` 会把服务器的值传给客户端，因此两次渲染使用相同的数据：
+
+```ts title="ResendCode.vue (Nuxt)"
+import { createCookieStorage, getServerCooldown } from 'input-cooldown/core'
+
+const storage = createCookieStorage()
+const key = `otp:${props.email}`
+const serverState = useState(`cooldown:${key}`, () =>
+  getServerCooldown(key, name => useCookie(name, { decode: v => v }).value),
+)
+const cd = useCooldown({ storageKey: key, storage, serverState: serverState.value, onResend })
+```

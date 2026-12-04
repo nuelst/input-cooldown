@@ -1,0 +1,92 @@
+export const meta = {
+  title: '原生 JS 与 Web Component',
+  lead: '无需框架。直接使用 <cooldown-button>，或用 bindTrigger() 把任意按钮连接到 store。',
+}
+
+<ElementDemo />
+
+## Web Component
+
+`<cooldown-button>` 包裹你自己的 `<button>`。没有 shadow DOM，所以你的 CSS 依然生效；没有 JavaScript 时它就是一个普通按钮。
+
+```html title="index.html"
+<cooldown-button storage-key="otp" duration="30,60,120" max-attempts="5" announce>
+  <button class="resend">
+    <span data-cooldown-show="idle ready error">Resend code</span>
+    <span data-cooldown-show="counting" hidden>Resend in <span data-cooldown-value></span></span>
+  </button>
+</cooldown-button>
+
+<script type="module">
+  import { defineCooldownElement } from 'input-cooldown/element'
+
+  defineCooldownElement()
+
+  const el = document.querySelector('cooldown-button')
+  el.onResend = async () => {
+    const res = await fetch('/api/otp/resend', { method: 'POST' })
+    if (res.status === 429) return { retryAfter: Number(res.headers.get('Retry-After')) }
+    if (!res.ok) throw new Error('Failed')
+  }
+</script>
+```
+
+在元素内部，`[data-cooldown-value]` 显示剩余时间，`[data-cooldown-show]` 元素只在其列出的 status 下可见。按钮获得与 `Cooldown.Trigger` 相同的属性，元素本身获得 `data-state` 和 `data-remaining`，供 CSS 使用。
+
+<PropsTable
+  rows={[
+    { name: 'storage-key', type: 'string', description: '必填。用于持久化和同步，与 storageKey 相同。' },
+    { name: 'duration', type: 'string', default: '30', description: '秒数，或用逗号分隔的退避列表："30,60,120"。' },
+    { name: 'max-attempts', type: 'string', description: '发送这么多次后进入 exhausted。' },
+    { name: 'expires-after', type: 'string', default: '900', description: '结束后状态保留的秒数。' },
+    { name: 'auto-start', type: 'boolean', description: '页面加载时开始计时（仅当没有已保存的状态时）。' },
+    { name: 'announce', type: 'boolean', description: '添加一个 polite 实时区域，在 status 变化时播报。' },
+  ]}
+/>
+
+属性：`onResend`、`storage`（在元素连接到 DOM 之前设置）、`format` 和 `store`。当服务器在别处返回 429 时，使用 `el.store.start({ retryAfter })`。事件：`cooldown-change`（快照在 `detail` 中）、`cooldown-ready` 和 `cooldown-error`。
+
+`defineCooldownElement('my-tag')` 注册另一个标签名。在服务器端或标签已定义时不做任何事。
+
+## bindTrigger()
+
+已经有按钮了？把它连接到 store：
+
+```ts
+import { createCooldownStore } from 'input-cooldown/core'
+import { bindTrigger } from 'input-cooldown/element'
+
+const store = createCooldownStore({ storageKey: 'otp', duration: 30, onResend })
+const unbind = bindTrigger(document.querySelector('#resend')!, store, { announce: true })
+```
+
+<PropsTable
+  rows={[
+    { name: 'root', type: 'ParentNode', default: '按钮本身', description: '在哪里查找 [data-cooldown-value] 和 [data-cooldown-show]。' },
+    { name: 'format', type: '(seconds) => string', default: 'm:ss', description: '[data-cooldown-value] 的文本。' },
+    { name: 'announce', type: 'boolean | messages', description: '在按钮后添加实时区域。传入 messages 可更改播报内容。' },
+    { name: 'onChange', type: '(snapshot) => void', description: '每次快照更新并完成 DOM 更新后调用。' },
+  ]}
+/>
+
+## 只用 store
+
+如需完全控制，可直接使用 `input-cooldown/core` 中的 store 和辅助函数。`triggerAttributes()` 提供属性，`createAnnouncer()` 提供实时区域的文本：
+
+```ts
+import { createAnnouncer, createCooldownStore, formatRemaining, triggerAttributes } from 'input-cooldown/core'
+
+const store = createCooldownStore({ storageKey: 'otp', onResend })
+const announce = createAnnouncer()
+
+store.subscribe(() => {
+  const s = store.getSnapshot()
+  for (const [name, value] of Object.entries(triggerAttributes(s))) {
+    value === undefined ? button.removeAttribute(name) : button.setAttribute(name, String(value))
+  }
+  label.textContent = s.status === 'counting' ? `Resend in ${formatRemaining(s.remaining)}` : 'Resend code'
+  const text = announce(s)
+  if (text) liveRegion.textContent = text
+})
+button.addEventListener('click', () => store.trigger())
+```

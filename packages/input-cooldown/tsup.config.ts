@@ -20,6 +20,20 @@ const externalCore: Plugin = {
   },
 }
 
+/**
+ * A framework adapter (`input-cooldown/<name>`): its own entry, sharing the
+ * core like the React build, with the framework left to the app.
+ */
+const adapter = (name: string, external: string[] = []): Options => ({
+  entry: { [name]: `src/${name}.ts` },
+  format: ['esm', 'cjs'],
+  dts: true,
+  sourcemap: true,
+  minify: true,
+  external,
+  esbuildPlugins: [externalCore],
+})
+
 export default defineConfig([
   {
     entry: { core: 'src/core.ts' },
@@ -40,4 +54,10 @@ export default defineConfig([
     // React adapter only: hooks + components must run on the client.
     banner: { js: "'use client'" },
   },
+  adapter('element'),
+  adapter('vue', ['vue']),
+  adapter('svelte'),
+  adapter('solid', ['solid-js']),
+  adapter('angular', ['@angular/core']),
+  adapter('native', ['react',  'react-native']),
 ])

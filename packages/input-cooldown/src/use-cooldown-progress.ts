@@ -1,10 +1,9 @@
 import * as React from 'react'
 
-import { progressAt } from './core'
+import { initialProgress, watchProgress, type ProgressSource } from './core'
 import { CooldownContext } from './context'
-import type { CooldownApi } from './use-cooldown'
 
-export type CooldownProgressSource = Pick<CooldownApi, 'status' | 'remaining' | 'startedAt' | 'endsAt'>
+export type CooldownProgressSource = ProgressSource
 
 /**
  * How much of the cooldown has elapsed, from 0 to 1, updated on every
@@ -28,20 +27,12 @@ export function useCooldownProgress(cooldown?: CooldownProgressSource): number {
   // First value from the snapshot only (no Date.now()), so the server HTML
   // and the hydration render agree. The frame loop refines it right after.
   const [progress, setProgress] = React.useState(() =>
-    counting ? Math.min(1, Math.max(0, 1 - (remaining * 1000) / (endsAt - startedAt))) : 1,
+    initialProgress({ status, remaining, startedAt, endsAt }),
   )
 
   React.useEffect(() => {
     if (!counting) return
-    const state = { startedAt, endsAt }
-    let frame = 0
-    const loop = () => {
-      const p = progressAt(state, Date.now())
-      setProgress(p)
-      if (p < 1) frame = requestAnimationFrame(loop)
-    }
-    loop()
-    return () => cancelAnimationFrame(frame)
+    return watchProgress({ startedAt, endsAt }, setProgress)
   }, [counting, startedAt, endsAt])
 
   return counting ? progress : 1

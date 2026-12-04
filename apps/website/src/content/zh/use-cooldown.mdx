@@ -33,6 +33,7 @@ const cd = useCooldown({
     { name: 'onError', type: '(error: unknown) => void', description: '当 onResend 抛出错误时调用。' },
     { name: 'now', type: '() => number', default: 'Date.now', description: '替换时钟，用于测试。' },
     { name: 'serverState', type: 'ServerCooldownState', description: '来自 getServerCooldown()。在服务器端渲染真实状态，而不是 hydrating。参见 SSR 与 Next.js。' },
+    { name: 'visibility', type: 'VisibilitySource', description: '隐藏状态的来源：{ hidden(), subscribe() }。默认：document.visibilityState。React Native 使用 AppState。' },
   ]}
 />
 

@@ -63,6 +63,8 @@ export const sessionAdapter: StorageAdapter = {
 
 Pass the same adapter instance on every render (define it at module level). A new adapter means a new store.
 
+For an asynchronous storage, add `pending(key)`: while it returns true the cooldown stays `hydrating`, and once the key has loaded, call the `subscribe` listeners. `createAsyncStorage()` in [React Native](/frameworks/react-native) works this way.
+
 ## Helpers
 
 <PropsTable
@@ -72,6 +74,10 @@ Pass the same adapter instance on every render (define it at module level). A ne
     { name: 'durationFor(duration, attempt)', type: 'number', description: 'Seconds for a given attempt of a backoff schedule.' },
     { name: 'remainingMs(state, now)', type: 'number', description: 'Milliseconds left, clamped against clock changes.' },
     { name: 'progressAt(state, now)', type: 'number', description: 'Elapsed fraction of the cooldown, 0 to 1.' },
+    { name: 'initialProgress(snapshot)', type: 'number', description: 'Elapsed fraction to render first, from the snapshot alone, so SSR matches.' },
+    { name: 'watchProgress(state, onFrame)', type: '() => void', description: 'Calls a function with the progress on every animation frame. Returns stop().' },
+    { name: 'triggerAttributes(snapshot, options?)', type: 'object', description: 'aria-disabled, aria-busy, data-state and data-remaining for a trigger in any framework.' },
+    { name: 'createAnnouncer(messages?)', type: '(snapshot) => string | null', description: 'Returns what a live region should say for a snapshot: only on status changes.' },
     { name: 'getServerCooldown(key, getCookie)', type: 'ServerCooldownState', description: 'Reads the cookie on the server: { cooldown, now }, for the serverState option.' },
     { name: 'cooldownCookie(key, state, options?)', type: 'object', description: 'The cookie as an object, for cookies().set() in Next.js.' },
     { name: 'serializeCooldownCookie(key, state, options?)', type: 'string', description: 'The cookie as a Set-Cookie header value.' },

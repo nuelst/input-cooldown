@@ -21,6 +21,7 @@
     "basics": "Bases",
     "api": "API",
     "guides": "Guides",
+    "frameworks": "Autres frameworks",
     "gettingStarted": "Prise en main",
     "howItWorks": "Fonctionnement",
     "useCooldown": "useCooldown()",
@@ -29,7 +30,13 @@
     "server": "Cooldown piloté par le serveur",
     "styling": "Styles",
     "accessibility": "Accessibilité",
-    "ssr": "SSR et Next.js"
+    "ssr": "SSR et Next.js",
+    "vanilla": "Vanilla et web component",
+    "vue": "Vue",
+    "svelte": "Svelte",
+    "solid": "Solid",
+    "angular": "Angular",
+    "reactNative": "React Native"
   },
   "docs": {
     "documentation": "Documentation",

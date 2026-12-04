@@ -1,0 +1,54 @@
+export const meta = {
+  title: 'Solid',
+  lead: 'createCooldown() para Solid. Cada campo é um getter reativo, por isso lê cd.status no JSX como uma prop.',
+}
+
+## Instalar
+
+```bash title="Terminal"
+npm install input-cooldown
+```
+
+Solid 1.6 ou mais recente. Importe de `input-cooldown/solid`.
+
+## Utilização
+
+```tsx title="ResendCode.tsx"
+import { createCooldown, triggerAttributes } from 'input-cooldown/solid'
+
+export function ResendCode(props: { email: string }) {
+  const cd = createCooldown({
+    storageKey: `otp:${props.email}`,
+    duration: [30, 60, 120],
+    maxAttempts: 5,
+    onResend: async () => {
+      const res = await fetch('/api/otp/resend', { method: 'POST' })
+      if (res.status === 429) return { retryAfter: Number(res.headers.get('Retry-After')) }
+      if (!res.ok) throw new Error('Failed')
+    },
+  })
+
+  return (
+    <button type="button" {...triggerAttributes(cd)} onClick={() => cd.trigger()}>
+      {cd.status === 'counting' ? `Resend in ${cd.remaining}s` : 'Resend code'}
+    </button>
+  )
+}
+```
+
+Não desestruture o `cd`: tal como as props, os campos são getters, e desestruturar lê-os uma só vez. `cd.snapshot()` dá o snapshot inteiro como accessor.
+
+<PropsTable
+  rows={[
+    { name: 'createCooldown(options)', type: 'CooldownApi', description: 'As opções do useCooldown(). Campos reativos, mais snapshot(), trigger(), start() e reset().' },
+    { name: 'createCooldownProgress(cd)', type: 'Accessor<number>', description: 'Fração decorrida, de 0 a 1, atualizada a cada animation frame durante a contagem.' },
+    { name: 'triggerAttributes(cd)', type: 'object', description: 'Atributos ARIA e data para espalhar no botão.' },
+    { name: 'createAnnouncer(messages?)', type: 'function', description: 'Texto para uma live region, só quando o status muda.' },
+  ]}
+/>
+
+Chame-os num componente ou num `createRoot`. Deixam de escutar quando o owner é descartado.
+
+## SSR e SolidStart
+
+No servidor e durante a hydration, `cd.status` é `hydrating`; o estado real entra no mount, por isso o markup bate certo. Para renderizar o estado real no servidor, guarde o cooldown num cookie (ver [SSR e Next.js](/guides/ssr)): leia-o com `getServerCooldown()` de `input-cooldown/core` numa server function, e passe o resultado como `serverState` com um `createCookieStorage()`.

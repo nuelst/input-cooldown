@@ -1,7 +1,7 @@
 {
   "name": "input-cooldown",
   "version": "0.2.0",
-  "description": "Headless, drift-free resend/cooldown primitive for React. The companion to input-otp.",
+  "description": "Headless, drift-free resend/cooldown primitive for React, Vue, Svelte, Solid, Angular, React Native and web components. The companion to input-otp.",
   "license": "MIT",
   "author": "nuelst",
   "homepage": "https://input-cooldown.vercel.app",
@@ -25,7 +25,18 @@
     "otp",
     "countdown",
     "headless",
-    "accessible"
+    "accessible",
+    "web-component",
+    "custom-element",
+    "vanilla",
+    "vue",
+    "svelte",
+    "solid",
+    "solidjs",
+    "angular",
+    "signals",
+    "react-native",
+    "expo"
   ],
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -54,6 +65,66 @@
         "default": "./dist/core.cjs"
       }
     },
+    "./element": {
+      "import": {
+        "types": "./dist/element.d.ts",
+        "default": "./dist/element.js"
+      },
+      "require": {
+        "types": "./dist/element.d.cts",
+        "default": "./dist/element.cjs"
+      }
+    },
+    "./vue": {
+      "import": {
+        "types": "./dist/vue.d.ts",
+        "default": "./dist/vue.js"
+      },
+      "require": {
+        "types": "./dist/vue.d.cts",
+        "default": "./dist/vue.cjs"
+      }
+    },
+    "./svelte": {
+      "import": {
+        "types": "./dist/svelte.d.ts",
+        "default": "./dist/svelte.js"
+      },
+      "require": {
+        "types": "./dist/svelte.d.cts",
+        "default": "./dist/svelte.cjs"
+      }
+    },
+    "./solid": {
+      "import": {
+        "types": "./dist/solid.d.ts",
+        "default": "./dist/solid.js"
+      },
+      "require": {
+        "types": "./dist/solid.d.cts",
+        "default": "./dist/solid.cjs"
+      }
+    },
+    "./angular": {
+      "import": {
+        "types": "./dist/angular.d.ts",
+        "default": "./dist/angular.js"
+      },
+      "require": {
+        "types": "./dist/angular.d.cts",
+        "default": "./dist/angular.cjs"
+      }
+    },
+    "./native": {
+      "import": {
+        "types": "./dist/native.d.ts",
+        "default": "./dist/native.js"
+      },
+      "require": {
+        "types": "./dist/native.d.cts",
+        "default": "./dist/native.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "scripts": {
@@ -68,14 +139,30 @@
     "check:dist": "node scripts/check-dist.mjs"
   },
   "peerDependencies": {
-    "react": "^16.14.0 || ^17.0.0 || ^18.0.0 || ^19.0.0"
+    "react": "^16.14.0 || ^17.0.0 || ^18.0.0 || ^19.0.0",
+    "solid-js": ">=1.6.0",
+    "vue": ">=3.3.0",
+    "@angular/core": ">=19.0.0"
   },
   "peerDependenciesMeta": {
     "react": {
       "optional": true
+    },
+    "vue": {
+      "optional": true
+    },
+    "solid-js": {
+      "optional": true
+    },
+    "@angular/core": {
+      "optional": true
     }
   },
   "devDependencies": {
+    "@angular/common": "^20.3.36",
+    "@angular/compiler": "^20.3.36",
+    "@angular/core": "^20.3.36",
+    "@angular/platform-browser": "^20.3.36",
     "@arethetypeswrong/cli": "^0.18.5",
     "@size-limit/preset-small-lib": "^14.3.0",
     "@testing-library/react": "^16.0.1",
@@ -85,10 +172,13 @@
     "publint": "^0.3.25",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "rxjs": "^7.8.2",
     "size-limit": "^14.3.0",
+    "solid-js": "^1.9.20",
     "tsup": "^8.3.5",
     "typescript": "^5.6.3",
-    "vitest": "^2.1.8"
+    "vitest": "^2.1.8",
+    "vue": "^3.5.47"
   },
   "publishConfig": {
     "access": "public"

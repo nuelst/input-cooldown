@@ -1,0 +1,72 @@
+export const meta = {
+  title: 'Vue',
+  lead: "useCooldown() en composable Vue 3. Le même store, la même persistance et synchronisation, avec un état réactif pour vos templates.",
+}
+
+## Installation
+
+```bash title="Terminal"
+npm install input-cooldown
+```
+
+Vue 3.3 ou plus récent. Importez depuis `input-cooldown/vue` ; rien de React n'est chargé.
+
+## Utilisation
+
+```vue title="ResendCode.vue"
+<script setup lang="ts">
+import { triggerAttributes, useCooldown } from 'input-cooldown/vue'
+
+const props = defineProps<{ email: string }>()
+
+const cd = useCooldown({
+  storageKey: () => `otp:${props.email}`,
+  duration: [30, 60, 120],
+  maxAttempts: 5,
+  onResend: async () => {
+    const res = await fetch('/api/otp/resend', { method: 'POST' })
+    if (res.status === 429) return { retryAfter: Number(res.headers.get('Retry-After')) }
+    if (!res.ok) throw new Error('Failed')
+  },
+})
+</script>
+
+<template>
+  <button type="button" v-bind="triggerAttributes(cd)" @click="cd.trigger()">
+    <template v-if="cd.status === 'counting'">Resend in {{ cd.remaining }}s</template>
+    <template v-else>Resend code</template>
+  </button>
+</template>
+```
+
+`cd` est un objet réactif en lecture seule avec tous les champs du snapshot (`status`, `remaining`, `attempt`…) plus `trigger()`, `start()` et `reset()`. `storageKey` peut être une string, un ref ou un getter : quand il change, `cd` passe à l'état de cette key.
+
+`triggerAttributes(cd)` pose `aria-disabled`, `aria-busy`, `data-state` et `data-remaining`, donc les guides [styles](/guides/styling) et [accessibilité](/guides/accessibility) s'appliquent tels quels. Pour des annonces vocales, passez le résultat de `createAnnouncer()` à un élément `role="status"`.
+
+<PropsTable
+  rows={[
+    { name: 'useCooldown(options)', type: 'Readonly<CooldownApi>', description: 'Les options de useCooldown() ; storageKey accepte aussi un ref ou un getter.' },
+    { name: 'useCooldownProgress(cd)', type: 'Readonly<Ref<number>>', description: 'Fraction écoulée, de 0 à 1, mise à jour à chaque animation frame pendant le décompte.' },
+    { name: 'triggerAttributes(cd)', type: 'object', description: 'Attributs ARIA et data pour v-bind.' },
+    { name: 'createAnnouncer(messages?)', type: 'function', description: 'Texte pour une live region, seulement quand le status change.' },
+  ]}
+/>
+
+Appelez les deux composables dans `setup()`, ou dans un `effectScope()`. Ils arrêtent d'écouter quand le composant est démonté.
+
+## SSR et Nuxt
+
+Côté serveur, et pendant l'hydratation, `cd.status` vaut `hydrating`. Une fois monté, l'état réel prend le relais, donc le markup correspond toujours.
+
+Pour afficher l'état réel côté serveur, gardez le cooldown dans un cookie (voir [SSR et Next.js](/guides/ssr)) et passez `serverState`. Dans Nuxt, `useState` transmet la valeur du serveur au client, donc les deux rendus utilisent les mêmes données :
+
+```ts title="ResendCode.vue (Nuxt)"
+import { createCookieStorage, getServerCooldown } from 'input-cooldown/core'
+
+const storage = createCookieStorage()
+const key = `otp:${props.email}`
+const serverState = useState(`cooldown:${key}`, () =>
+  getServerCooldown(key, name => useCookie(name, { decode: v => v }).value),
+)
+const cd = useCooldown({ storageKey: key, storage, serverState: serverState.value, onResend })
+```

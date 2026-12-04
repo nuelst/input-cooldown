@@ -63,6 +63,8 @@ export const sessionAdapter: StorageAdapter = {
 
 每次渲染都要传入同一个适配器实例（在模块顶层定义）。新的适配器意味着新的 store。
 
+对于异步存储，添加 `pending(key)`：返回 true 期间 cooldown 保持 `hydrating`，key 加载完成后调用 `subscribe` 的监听器。[React Native](/frameworks/react-native) 的 `createAsyncStorage()` 就是这样工作的。
+
 ## 工具函数
 
 <PropsTable
@@ -72,6 +74,10 @@ export const sessionAdapter: StorageAdapter = {
     { name: 'durationFor(duration, attempt)', type: 'number', description: '退避序列中某次尝试对应的秒数。' },
     { name: 'remainingMs(state, now)', type: 'number', description: '剩余毫秒数，已防范系统时钟变化。' },
     { name: 'progressAt(state, now)', type: 'number', description: '冷却已经过去的比例，0 到 1。' },
+    { name: 'initialProgress(snapshot)', type: 'number', description: '仅根据快照计算首次渲染的已过比例，使 SSR 保持一致。' },
+    { name: 'watchProgress(state, onFrame)', type: '() => void', description: '在每个动画帧用进度调用函数。返回 stop()。' },
+    { name: 'triggerAttributes(snapshot, options?)', type: 'object', description: '适用于任何框架的触发器属性：aria-disabled、aria-busy、data-state 和 data-remaining。' },
+    { name: 'createAnnouncer(messages?)', type: '(snapshot) => string | null', description: '返回实时区域针对某个快照应播报的内容：仅在 status 变化时。' },
     { name: 'getServerCooldown(key, getCookie)', type: 'ServerCooldownState', description: '在服务器端读取 cookie：{ cooldown, now }，用于 serverState 选项。' },
     { name: 'cooldownCookie(key, state, options?)', type: 'object', description: '对象形式的 cookie，用于 Next.js 的 cookies().set()。' },
     { name: 'serializeCooldownCookie(key, state, options?)', type: 'string', description: 'Set-Cookie 头形式的 cookie。' },
