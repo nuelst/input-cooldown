@@ -34,7 +34,8 @@
     "vanilla": "原生 JS 与 Web Component",
     "vue": "Vue",
     "svelte": "Svelte",
-    "solid": "Solid"
+    "solid": "Solid",
+    "angular": "Angular"
   },
   "docs": {
     "documentation": "文档",

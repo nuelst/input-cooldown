@@ -69,4 +69,12 @@ module.exports = [
     limit: '1.85 kB',
     modifyRolldownConfig: production,
   },
+  {
+    name: 'input-cooldown/angular',
+    path: 'dist/angular.js',
+    import: '{ injectCooldown }',
+    ignore: ['@angular/core'],
+    limit: '1.95 kB',
+    modifyRolldownConfig: production,
+  },
 ]
