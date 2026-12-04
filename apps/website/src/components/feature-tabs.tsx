@@ -1,6 +1,6 @@
 'use client'
 
-import { AnimatePresence, motion } from 'motion/react'
+import { motion } from 'motion/react'
 import { useId, useRef, useState, type ReactNode } from 'react'
 
 import { springs } from '@/lib/motion'
@@ -18,7 +18,6 @@ export function FeatureTabs({ items, label }: { items: FeatureTab[]; label: stri
   const id = useId()
   const [index, setIndex] = useState(0)
   const tabsRef = useRef<(HTMLButtonElement | null)[]>([])
-  const current = items[index]!
 
   const select = (i: number) => {
     setIndex(i)
@@ -56,7 +55,7 @@ export function FeatureTabs({ items, label }: { items: FeatureTab[]; label: stri
               type="button"
               role="tab"
               aria-selected={active}
-              aria-controls={`${id}-panel`}
+              aria-controls={`${id}-panel-${item.key}`}
               tabIndex={active ? 0 : -1}
               onClick={() => setIndex(i)}
               className={cn(
@@ -77,29 +76,34 @@ export function FeatureTabs({ items, label }: { items: FeatureTab[]; label: stri
         })}
       </div>
 
-      <div
-        id={`${id}-panel`}
-        role="tabpanel"
-        aria-labelledby={`${id}-tab-${current.key}`}
-        className="mt-8"
-      >
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={current.key}
-            initial={{ opacity: 0, y: 8, filter: 'blur(4px)' }}
-            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            exit={{ opacity: 0, y: -4, filter: 'blur(4px)' }}
-            transition={{ duration: 0.2, ease: [0.25, 0.1, 0.25, 1] }}
-            className="grid gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-14"
+      {/* Every panel stays mounted, so a demo keeps its state across tabs */}
+      {items.map((item, i) => {
+        const active = i === index
+        return (
+          <div
+            key={item.key}
+            id={`${id}-panel-${item.key}`}
+            role="tabpanel"
+            aria-labelledby={`${id}-tab-${item.key}`}
+            hidden={!active}
+            inert={!active}
+            className="mt-8"
           >
-            <div className="lg:pt-2">
-              <h3 className="text-[22px] font-semibold tracking-[-0.02em] text-fg">{current.title}</h3>
-              <p className="mt-2 max-w-[360px] text-[15px] leading-relaxed text-muted">{current.text}</p>
-            </div>
-            <div className="min-w-0">{current.demo}</div>
-          </motion.div>
-        </AnimatePresence>
-      </div>
+            <motion.div
+              initial={false}
+              animate={active ? { opacity: 1, y: 0, filter: 'blur(0px)' } : { opacity: 0, y: 8, filter: 'blur(4px)' }}
+              transition={{ duration: 0.2, ease: [0.25, 0.1, 0.25, 1] }}
+              className="grid gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-14"
+            >
+              <div className="lg:pt-2">
+                <h3 className="text-[22px] font-semibold tracking-[-0.02em] text-fg">{item.title}</h3>
+                <p className="mt-2 max-w-[360px] text-[15px] leading-relaxed text-muted">{item.text}</p>
+              </div>
+              <div className="min-w-0">{item.demo}</div>
+            </motion.div>
+          </div>
+        )
+      })}
     </div>
   )
 }

@@ -11,7 +11,8 @@
     "theme": "Thème",
     "light": "Clair",
     "dark": "Sombre",
-    "system": "Système"
+    "system": "Système",
+    "playground": "Playground"
   },
   "footer": {
     "license": "Sous licence MIT. Créé par <author>nuelst</author>.",
@@ -54,7 +55,8 @@
     "menu": "Menu",
     "prop": "Prop",
     "type": "Type",
-    "default": "Par défaut"
+    "default": "Par défaut",
+    "closeToc": "Fermer la table des matières"
   },
   "code": {
     "copy": "Copier le code",
@@ -138,5 +140,33 @@
     "ready": "Vous pouvez demander un nouveau code dès maintenant.",
     "error": "Impossible d'envoyer le code. Réessayez.",
     "exhausted": "Plus aucune tentative."
+  },
+  "search": {
+    "button": "Rechercher",
+    "placeholder": "Rechercher dans la documentation…",
+    "empty": "Aucun résultat pour « {query} »",
+    "count": "{count, plural, =0 {Aucun résultat} one {# résultat} other {# résultats}}"
+  },
+  "playground": {
+    "title": "Playground",
+    "lead": "Chaque option devient un contrôle. L’aperçu lance un vrai cooldown face à un faux serveur, et le code suit.",
+    "options": "Options",
+    "durationHint": "Secondes entre deux envois. Une liste de backoff fixe une valeur par tentative ; la dernière se répète.",
+    "fixed": "Fixe",
+    "backoff": "Backoff",
+    "seconds": "Secondes",
+    "steps": "Étapes de backoff, en secondes",
+    "maxAttemptsHint": "Nombre total d’envois. Vide signifie sans limite.",
+    "expiresAfterHint": "Secondes après la fin d’un cooldown avant que le compteur de tentatives soit oublié.",
+    "autoStartHint": "Démarre au montage, pour une page ouverte juste après un envoi.",
+    "announceHint": "Une live region polie qui annonce les changements d’état.",
+    "server": "Faux serveur",
+    "serverHint": "Ce que répond l’API simulée. Le 429 renvoie '{ retryAfter }' et c’est la valeur du serveur qui compte.",
+    "serverOk": "OK",
+    "serverError": "Erreur",
+    "resetOptions": "Réinitialiser les options",
+    "code": "Code",
+    "reset": "Réinitialiser",
+    "attempt": "Tentative {attempt} sur {max}"
   }
 }

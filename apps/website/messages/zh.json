@@ -11,7 +11,8 @@
     "theme": "主题",
     "light": "浅色",
     "dark": "深色",
-    "system": "跟随系统"
+    "system": "跟随系统",
+    "playground": "Playground"
   },
   "footer": {
     "license": "MIT 许可证。由 <author>nuelst</author> 开发。",
@@ -54,7 +55,8 @@
     "menu": "菜单",
     "prop": "属性",
     "type": "类型",
-    "default": "默认值"
+    "default": "默认值",
+    "closeToc": "关闭目录"
   },
   "code": {
     "copy": "复制代码",
@@ -138,5 +140,33 @@
     "ready": "现在可以重新获取验证码了。",
     "error": "验证码发送失败，请重试。",
     "exhausted": "已没有剩余的尝试次数。"
+  },
+  "search": {
+    "button": "搜索文档",
+    "placeholder": "搜索文档…",
+    "empty": "没有找到“{query}”的结果",
+    "count": "{count, plural, other {# 个结果}}"
+  },
+  "playground": {
+    "title": "Playground",
+    "lead": "每个选项都是一个控件。预览会针对模拟服务器运行真实的冷却，代码随之更新。",
+    "options": "选项",
+    "durationHint": "两次发送之间的秒数。退避列表为每次尝试设定一个值，最后一个值会重复。",
+    "fixed": "固定",
+    "backoff": "退避",
+    "seconds": "秒",
+    "steps": "退避步骤（秒）",
+    "maxAttemptsHint": "总共可以发送几次。留空表示不限制。",
+    "expiresAfterHint": "冷却结束后多少秒，尝试次数会被清除。",
+    "autoStartHint": "挂载时就开始计时，适用于刚发送完就打开的页面。",
+    "announceHint": "一个 polite 实时区域，只播报状态变化。",
+    "server": "模拟服务器",
+    "serverHint": "模拟 API 的响应。429 会返回 '{ retryAfter }'，以服务器给出的时间为准。",
+    "serverOk": "成功",
+    "serverError": "错误",
+    "resetOptions": "重置选项",
+    "code": "代码",
+    "reset": "重置",
+    "attempt": "第 {attempt} 次，共 {max} 次"
   }
 }
