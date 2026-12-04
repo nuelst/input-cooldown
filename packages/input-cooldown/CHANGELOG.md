@@ -1,5 +1,23 @@
 # input-cooldown
 
+## 0.3.0
+
+### Minor Changes
+
+- [#17](https://github.com/nuelst/input-cooldown/pull/17) [`1436015`](https://github.com/nuelst/input-cooldown/commit/14360156f6bfe44fbdf8db1b4e5a403f119a8181) Thanks [@nuelst](https://github.com/nuelst)! - Add framework-agnostic helpers to `input-cooldown/core`: `triggerAttributes()` for the trigger's ARIA and data attributes, `createAnnouncer()` for live-region messages that only speak on status changes, and `initialProgress()` / `watchProgress()` for smooth progress. The React components now use them, with no change in behavior.
+
+- [#19](https://github.com/nuelst/input-cooldown/pull/19) [`1a8df9c`](https://github.com/nuelst/input-cooldown/commit/1a8df9c7d70eff8b2be94e60f18e290fa1ae5e0a) Thanks [@nuelst](https://github.com/nuelst)! - Add `input-cooldown/angular`: `injectCooldown()` returns the cooldown as signals (`state`, `status`, `remaining`, `canResend`, `attributes`) plus `trigger()`, `start()` and `reset()`, and `injectCooldownProgress()` a progress signal. Angular 19+, with or without zone.js; the real state takes over in `afterNextRender`, so SSR and hydration match.
+
+- [#21](https://github.com/nuelst/input-cooldown/pull/21) [`51e4fa6`](https://github.com/nuelst/input-cooldown/commit/51e4fa68612ec7a7b981c4afb451fb81707e3a46) Thanks [@nuelst](https://github.com/nuelst)! - Add `input-cooldown/element`, for pages without a framework: a `<cooldown-button>` custom element (no shadow DOM, wraps your own button) registered with `defineCooldownElement()`, and `bindTrigger(button, store)` to wire any button to a cooldown store.
+
+- [#22](https://github.com/nuelst/input-cooldown/pull/22) [`aa8fa98`](https://github.com/nuelst/input-cooldown/commit/aa8fa98d2050fcce4fef38025b57c15c3709ae6d) Thanks [@nuelst](https://github.com/nuelst)! - Add `input-cooldown/native` for React Native and Expo: `useCooldown()` with AppState for visibility, `createAsyncStorage(AsyncStorage)` to persist across restarts, `useCooldownAnnouncer()` for VoiceOver/TalkBack, and `useCooldownProgress()`. The core gains two optional extension points for this: a `visibility` option (default: `document.visibilityState`) and `StorageAdapter.pending(key)` for async storages, which keeps the cooldown `hydrating` (and `autoStart` waiting) until the key has loaded. The localStorage adapter no longer assumes `window.addEventListener` exists.
+
+- [#23](https://github.com/nuelst/input-cooldown/pull/23) [`27f5228`](https://github.com/nuelst/input-cooldown/commit/27f5228429f4910256c9a8d74ecf58d36bc2dd5d) Thanks [@nuelst](https://github.com/nuelst)! - Add `input-cooldown/solid`: `createCooldown()` with reactive getter fields (`cd.status`, `cd.remaining`) and `createCooldownProgress()`, for Solid 1.6+. The server snapshot renders first, so SSR and hydration match.
+
+- [#24](https://github.com/nuelst/input-cooldown/pull/24) [`23016ef`](https://github.com/nuelst/input-cooldown/commit/23016ef87c982702f2da0fe84e50f1a6ac5e4eac) Thanks [@nuelst](https://github.com/nuelst)! - Add `input-cooldown/svelte`: `cooldown()` returns a Svelte store (`$cd`) with `trigger()`, `start()` and `reset()`, and `progress(cd)` a store of the elapsed fraction. It follows the store contract, so it works in Svelte 4 and 5 without depending on svelte.
+
+- [#20](https://github.com/nuelst/input-cooldown/pull/20) [`2bfee4e`](https://github.com/nuelst/input-cooldown/commit/2bfee4e24c11dfd7bfec643093bc9eb4408b8872) Thanks [@nuelst](https://github.com/nuelst)! - Add `input-cooldown/vue`: `useCooldown()` and `useCooldownProgress()` composables for Vue 3.3+. The state is a read-only reactive object, `storageKey` can be a ref or getter, and SSR/hydration render the server snapshot first, like the React hook.
+
 ## 0.2.0
 
 ### Minor Changes
