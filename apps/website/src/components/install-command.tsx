@@ -1,8 +1,15 @@
+'use client'
+
+import { commandVariants } from '@/lib/package-manager'
+import { usePackageManager } from '@/lib/use-package-manager'
+
 import { CopyButton } from './copy-button'
 
-const command = 'npm install input-cooldown'
+const commands = commandVariants('npm install input-cooldown')!
 
+/** Follows the package manager picked in the docs (pnpm until one is picked). */
 export function InstallCommand() {
+  const command = commands[usePackageManager()]
   return (
     <div className="flex h-10 items-center gap-3 rounded-full border border-line bg-subtle pr-1 pl-4 font-mono text-[13px] text-muted">
       <span>
