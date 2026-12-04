@@ -21,6 +21,7 @@
     "basics": "Básico",
     "api": "API",
     "guides": "Guias",
+    "recipes": "Receitas",
     "frameworks": "Outros frameworks",
     "gettingStarted": "Primeiros passos",
     "howItWorks": "Como funciona",
@@ -36,7 +37,8 @@
     "svelte": "Svelte",
     "solid": "Solid",
     "angular": "Angular",
-    "reactNative": "React Native"
+    "reactNative": "React Native",
+    "shadcn": "shadcn/ui"
   },
   "docs": {
     "documentation": "Documentação",

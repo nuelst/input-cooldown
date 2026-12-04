@@ -21,6 +21,7 @@
     "basics": "基础",
     "api": "API",
     "guides": "指南",
+    "recipes": "实践示例",
     "frameworks": "其他框架",
     "gettingStarted": "快速开始",
     "howItWorks": "工作原理",
@@ -36,7 +37,8 @@
     "svelte": "Svelte",
     "solid": "Solid",
     "angular": "Angular",
-    "reactNative": "React Native"
+    "reactNative": "React Native",
+    "shadcn": "shadcn/ui"
   },
   "docs": {
     "documentation": "文档",

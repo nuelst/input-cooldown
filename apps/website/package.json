@@ -4,16 +4,20 @@
   "type": "module",
   "scripts": {
     "dev": "next dev --port 3050",
-    "build": "next build",
+    "build": "shadcn build && next build",
     "start": "next start --port 3050",
-    "type-check": "tsc --noEmit"
+    "type-check": "tsc --noEmit",
+    "registry:build": "shadcn build"
   },
   "dependencies": {
+    "@base-ui/react": "^1.9.0",
     "@mdx-js/loader": "^3.1.1",
     "@mdx-js/react": "^3.1.1",
     "@next/mdx": "^15.5.29",
     "@tailwindcss/postcss": "^4.3.5",
+    "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "cn": "^0.5.2",
     "geist": "^1.9.2",
     "input-cooldown": "workspace:*",
     "input-otp": "^1.4.2",
@@ -35,6 +39,7 @@
     "@types/node": "^22.10.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "shadcn": "^4.24.0",
     "typescript": "^5.6.3"
   }
 }

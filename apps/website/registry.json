@@ -1,0 +1,39 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "input-cooldown",
+  "homepage": "https://input-cooldown.vercel.app/recipes/shadcn",
+  "items": [
+    {
+      "name": "resend-button",
+      "type": "registry:ui",
+      "title": "Resend Button",
+      "description": "A resend button with a persisted, drift-free cooldown: backoff, max attempts, Retry-After and screen reader announcements. Works with the Radix and Base UI Button.",
+      "dependencies": ["input-cooldown", "cn"],
+      "registryDependencies": ["button"],
+      "files": [
+        {
+          "path": "src/registry/resend-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "otp-verification",
+      "type": "registry:block",
+      "title": "OTP Verification",
+      "description": "A 6-digit code input (input-otp) with a resend button whose cooldown survives reloads.",
+      "dependencies": ["input-cooldown", "input-otp", "cn"],
+      "registryDependencies": ["button", "input-otp"],
+      "files": [
+        {
+          "path": "src/registry/otp-verification.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/registry/resend-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    }
+  ]
+}

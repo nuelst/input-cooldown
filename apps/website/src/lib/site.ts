@@ -46,6 +46,10 @@ export const docsNav: NavGroup[] = [
     ],
   },
   {
+    title: 'recipes',
+    items: [{ title: 'shadcn', slug: 'recipes/shadcn' }],
+  },
+  {
     title: 'frameworks',
     items: [
       { title: 'vanilla', slug: 'frameworks/vanilla' },
