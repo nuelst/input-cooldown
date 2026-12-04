@@ -84,6 +84,9 @@ importers:
       geist:
         specifier: ^1.9.2
         version: 1.9.2(next@15.5.29(@babel/core@7.29.16)(@types/node@22.20.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+      github-slugger:
+        specifier: ^2.0.0
+        version: 2.0.0
       input-cooldown:
         specifier: workspace:*
         version: link:../../packages/input-cooldown

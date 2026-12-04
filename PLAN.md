@@ -126,18 +126,20 @@ thin.
 
 ## 6. Docs site
 
-- [ ] **Mobile table of contents:** a bottom sheet like the portfolio's
-  (`toc-sheet.tsx`). Today the TOC only shows from `xl` up. **[M]**
-- [ ] **Search** (⌘K) across the docs pages, per locale. **[M]**
-- [ ] **Playground page:** every option as a control, with the generated code
-  next to it. **[M]**
-- [ ] **No-JS fallback for `Reveal`:** sections are invisible until the
-  animation runs. Show them by default and only animate when JS is
-  on. **[S]**
-- [ ] **Keep demo state when switching feature tabs** (today each tab starts
-  from zero). **[S]**
-- [ ] **Analytics** (Vercel Analytics), to see which pages and languages are
-  used. **[S]**
+- [x] **Mobile table of contents:** below `xl`, a pill at the bottom shows the
+  current section and opens a bottom sheet (Base UI `Drawer`). **[M]**
+- [x] **Search** (⌘K, Ctrl+K or `/`) across the docs, per locale. The index is
+  built at build time into `/search-index/<locale>.json` and loaded on first
+  open; matching is accent-insensitive, with no search library. **[M]**
+- [x] **Playground page** (`/playground`): every option as a control, a live
+  preview against a fake server, and the generated code. **[M]**
+- [x] **No-JS fallback for `Reveal`:** a `<noscript>` style shows the sections
+  when JavaScript is off. **[S]**
+- [x] **Keep demo state when switching feature tabs:** every panel stays
+  mounted, the inactive ones are `hidden`. **[S]**
+- [x] **Analytics** (Vercel Analytics), rendered only on Vercel builds. It
+  starts collecting once Web Analytics is enabled in the Vercel project
+  (Analytics → Enable) and the site is redeployed. **[S]**
 
 ## Suggested order
 
