@@ -45,6 +45,9 @@ export default async function LocaleLayout({ children, params }: Props) {
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <noscript>
+          <style>{'[data-reveal]{opacity:1!important;transform:none!important;filter:none!important}'}</style>
+        </noscript>
       </head>
       <body>
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
