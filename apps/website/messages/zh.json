@@ -32,7 +32,8 @@
     "accessibility": "无障碍",
     "ssr": "SSR 与 Next.js",
     "vanilla": "原生 JS 与 Web Component",
-    "vue": "Vue"
+    "vue": "Vue",
+    "svelte": "Svelte"
   },
   "docs": {
     "documentation": "文档",

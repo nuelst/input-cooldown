@@ -1,0 +1,71 @@
+export const meta = {
+  title: 'Svelte',
+  lead: 'cooldown() devuelve un store de Svelte. Léelo con $cd en Svelte 4 y 5, sin depender del propio svelte.',
+}
+
+## Instalar
+
+```bash title="Terminal"
+npm install input-cooldown
+```
+
+Importa desde `input-cooldown/svelte`. Sigue el contrato de store, así que funciona en Svelte 4 y 5 y en SvelteKit.
+
+## Uso
+
+```svelte title="ResendCode.svelte"
+<script lang="ts">
+  import { cooldown, triggerAttributes } from 'input-cooldown/svelte'
+
+  let { email }: { email: string } = $props()
+
+  const cd = cooldown({
+    storageKey: `otp:${email}`,
+    duration: [30, 60, 120],
+    maxAttempts: 5,
+    onResend: async () => {
+      const res = await fetch('/api/otp/resend', { method: 'POST' })
+      if (res.status === 429) return { retryAfter: Number(res.headers.get('Retry-After')) }
+      if (!res.ok) throw new Error('Failed')
+    },
+  })
+</script>
+
+<button type="button" {...triggerAttributes($cd)} onclick={() => cd.trigger()}>
+  {#if $cd.status === 'counting'}Resend in {$cd.remaining}s{:else}Resend code{/if}
+</button>
+```
+
+`$cd` es el snapshot (`status`, `remaining`, `attempt`…). `cd.trigger()`, `cd.start()` y `cd.reset()` están en el store. En Svelte 4, escribe `export let email` y `on:click`.
+
+<Callout>
+  Crea el store dentro del componente, no en un módulo compartido: en el servidor, un store a nivel de módulo lo compartirían todas las peticiones.
+</Callout>
+
+<PropsTable
+  rows={[
+    { name: 'cooldown(options)', type: 'CooldownReadable', description: 'Las opciones de useCooldown(). Un store del snapshot, más trigger(), start() y reset().' },
+    { name: 'progress(cd)', type: 'Readable<number>', description: 'Fracción transcurrida, de 0 a 1, actualizada en cada animation frame mientras cuenta.' },
+    { name: 'triggerAttributes($cd)', type: 'object', description: 'Atributos ARIA y data para esparcir en el botón.' },
+    { name: 'createAnnouncer(messages?)', type: 'function', description: 'Texto para una live region, solo cuando cambia el status.' },
+  ]}
+/>
+
+Los timers solo corren mientras haya alguna suscripción. Cuando el último componente se desuscribe, el store deja de escuchar.
+
+## SSR y SvelteKit
+
+Los suscriptores reciben primero el snapshot del servidor: `hydrating`, o el estado de la cookie si pasas `serverState`. El estado real llega en una microtask, después de la hydration y antes de que el navegador pinte, así que el markup siempre coincide.
+
+Para renderizar el estado real en el servidor, guarda el cooldown en una cookie (ver [SSR y Next.js](/guides/ssr)) y léelo en una función `load`:
+
+```ts title="+page.server.ts"
+import { getServerCooldown } from 'input-cooldown/core'
+
+export function load({ cookies, url }) {
+  const key = `otp:${url.searchParams.get('email')}`
+  return { serverState: getServerCooldown(key, name => cookies.get(name)) }
+}
+```
+
+Después pasa `data.serverState` y un `createCookieStorage()` a `cooldown()`.

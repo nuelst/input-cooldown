@@ -54,4 +54,11 @@ module.exports = [
     limit: '1.95 kB',
     modifyRolldownConfig: production,
   },
+  {
+    name: 'input-cooldown/svelte',
+    path: 'dist/svelte.js',
+    import: '{ cooldown }',
+    limit: '1.8 kB',
+    modifyRolldownConfig: production,
+  },
 ]

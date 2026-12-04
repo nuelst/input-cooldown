@@ -29,7 +29,8 @@
     "web-component",
     "custom-element",
     "vanilla",
-    "vue"
+    "vue",
+    "svelte"
   ],
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -76,6 +77,16 @@
       "require": {
         "types": "./dist/vue.d.cts",
         "default": "./dist/vue.cjs"
+      }
+    },
+    "./svelte": {
+      "import": {
+        "types": "./dist/svelte.d.ts",
+        "default": "./dist/svelte.js"
+      },
+      "require": {
+        "types": "./dist/svelte.d.cts",
+        "default": "./dist/svelte.cjs"
       }
     },
     "./package.json": "./package.json"
