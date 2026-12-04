@@ -1,0 +1,73 @@
+export const meta = {
+  title: 'Auth.js',
+  lead: 'Magic links com o provider Resend. O Auth.js não limita os emails de verificação, por isso acrescenta um limite e põe o cooldown no botão "enviar de novo".',
+}
+
+## O provider
+
+O login por email precisa de um adapter de base de dados. O provider Resend lê o `AUTH_RESEND_KEY`.
+
+```ts title="auth.ts"
+import NextAuth from 'next-auth'
+import Resend from 'next-auth/providers/resend'
+
+export const { handlers, auth, signIn, signOut } = NextAuth({
+  adapter, // your database adapter
+  providers: [Resend({ from: 'no-reply@example.com' })],
+})
+```
+
+## Um envio limitado
+
+O Auth.js não limita quantas vezes se pode pedir um link. Fá-lo a server action, com o `resendLimit` da [receita de Next.js](/recipes/nextjs). Com `redirect: false`, o `signIn` retorna em vez de navegar para a página "verifica o teu email".
+
+```ts title="app/login/actions.ts"
+'use server'
+
+import { signIn } from '@/auth'
+import { resendLimit } from '@/lib/ratelimit'
+
+export async function sendLink(email: string) {
+  const { success, reset } = await resendLimit.limit(`email:${email.toLowerCase()}`)
+  if (!success) return { endsAt: reset }
+
+  await signIn('resend', { email, redirect: false })
+  return { endsAt: reset }
+}
+```
+
+## O botão "enviar de novo"
+
+Mostra-o na página "verifica o teu email". O primeiro link acabou de ser enviado, por isso o cooldown arranca sozinho, e continua certo se o utilizador fizer reload ou abrir a página noutro separador.
+
+```tsx title="app/login/check-email.tsx"
+'use client'
+
+import { Cooldown } from 'input-cooldown'
+import { sendLink } from './actions'
+
+export function SendAgain({ email }: { email: string }) {
+  return (
+    <Cooldown.Root
+      storageKey={`magic-link:${email}`}
+      duration={30}
+      maxAttempts={3}
+      autoStart
+      onResend={() => sendLink(email)}
+    >
+      <Cooldown.Trigger>
+        {cd =>
+          cd.status === 'counting' ? <>Send again in <Cooldown.Value /></>
+          : cd.status === 'exhausted' ? 'Check your spam folder'
+          : 'Send the link again'
+        }
+      </Cooldown.Trigger>
+      <Cooldown.Announcer />
+    </Cooldown.Root>
+  )
+}
+```
+
+<Callout>
+  Por omissão, um magic link é válido durante 24 horas. Um segundo link raramente ajuda se o primeiro ficou no spam, por isso o `maxAttempts` evita que o utilizador peça cinco.
+</Callout>

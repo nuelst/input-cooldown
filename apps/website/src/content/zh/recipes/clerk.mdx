@@ -1,0 +1,65 @@
+export const meta = {
+  title: 'Clerk',
+  lead: "使用邮箱验证码的自定义登录和注册流程。Clerk 要求两次验证码之间等待 30 秒：使用相同的值，按钮就不会误导用户。",
+}
+
+这些示例使用当前的 Clerk API（`@clerk/nextjs` v7+、`@clerk/react` v6+），方法返回 `{ error }` 而不是抛出异常。
+
+## 使用邮箱验证码登录
+
+`signIn.emailCode.sendCode()` 发送验证码，重新发送时也调用它。
+
+```tsx title="app/sign-in/verify.tsx"
+'use client'
+
+import { useSignIn } from '@clerk/nextjs'
+import { Cooldown } from 'input-cooldown'
+
+export function ResendSignInCode({ email }: { email: string }) {
+  const { signIn } = useSignIn()
+
+  return (
+    <Cooldown.Root
+      storageKey={`clerk-sign-in:${email}`}
+      duration={30}
+      autoStart
+      onResend={async () => {
+        const { error } = await signIn.emailCode.sendCode()
+        if (error) throw error
+      }}
+    >
+      <Cooldown.Trigger>
+        {cd => (cd.status === 'counting' ? <>Send a new code in <Cooldown.Value /></> : 'Send a new code')}
+      </Cooldown.Trigger>
+      <Cooldown.Announcer />
+    </Cooldown.Root>
+  )
+}
+```
+
+`autoStart` 处理第一次发送的验证码，即 `signIn.create({ identifier: email })` 之后发送的那个。用 `signIn.emailCode.verifyCode({ code })` 校验。
+
+## 注册验证
+
+同一个按钮，换一个调用：
+
+```tsx
+const { signUp } = useSignUp()
+
+onResend={async () => {
+  const { error } = await signUp.verifications.sendEmailCode()
+  if (error) throw error
+}}
+```
+
+用 `signUp.verifications.verifyEmailCode({ code })` 校验。
+
+## 限流
+
+- 发送验证码后，用户必须等待 **30 秒** 才能再次请求。这就是 `duration`。
+- 验证码有效期为 10 分钟。
+- 达到 API 限制时，Clerk 返回 **429** 并带有 `Retry-After` 头。
+
+<Callout>
+  发送失败会抛出错误，按钮显示 `error`，用户可以重试，不会消耗次数。Clerk 的错误包含 `code`、`message` 和 `longMessage`。如需说明原因，可在按钮旁显示 `longMessage`。
+</Callout>

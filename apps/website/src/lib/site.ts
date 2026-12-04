@@ -47,7 +47,14 @@ export const docsNav: NavGroup[] = [
   },
   {
     title: 'recipes',
-    items: [{ title: 'shadcn', slug: 'recipes/shadcn' }],
+    items: [
+      { title: 'shadcn', slug: 'recipes/shadcn' },
+      { title: 'nextjs', slug: 'recipes/nextjs' },
+      { title: 'supabase', slug: 'recipes/supabase' },
+      { title: 'clerk', slug: 'recipes/clerk' },
+      { title: 'authjs', slug: 'recipes/authjs' },
+      { title: 'reactRouterTanstack', slug: 'recipes/react-router-tanstack' },
+    ],
   },
   {
     title: 'frameworks',

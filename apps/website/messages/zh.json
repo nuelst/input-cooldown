@@ -38,7 +38,12 @@
     "solid": "Solid",
     "angular": "Angular",
     "reactNative": "React Native",
-    "shadcn": "shadcn/ui"
+    "shadcn": "shadcn/ui",
+    "nextjs": "Next.js",
+    "supabase": "Supabase",
+    "clerk": "Clerk",
+    "authjs": "Auth.js",
+    "reactRouterTanstack": "React Router 与 TanStack"
   },
   "docs": {
     "documentation": "文档",
