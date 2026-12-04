@@ -165,6 +165,15 @@
     font: 12px var(--mono); color: var(--fg-faint);
   }
   .code-body { position: relative; }
+  .pm-tabs { padding-left: 12px; gap: 10px; }
+  .pm-tab {
+    height: 26px; padding: 0 8px; border: 1px solid transparent; border-radius: 7px;
+    font: 12.5px var(--mono); color: var(--fg-faint); cursor: pointer;
+    transition: color 150ms, background-color 150ms;
+  }
+  .pm-tab:hover { color: var(--fg-muted); }
+  .pm-tab:focus-visible { outline: 2px solid var(--fg-faint); outline-offset: 1px; }
+  .pm-tab-active { color: var(--fg); background: var(--bg); border-color: var(--border); }
   .code pre {
     margin: 0; padding: 16px 18px; overflow-x: auto;
     background: transparent !important;

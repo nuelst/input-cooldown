@@ -58,7 +58,8 @@
   },
   "code": {
     "copy": "Copy code",
-    "copied": "Copied"
+    "copied": "Copied",
+    "packageManager": "Package manager"
   },
   "landing": {
     "eyebrow": "The companion to input-otp",

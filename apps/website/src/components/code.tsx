@@ -1,8 +1,10 @@
 import { FileCode2, Terminal } from 'lucide-react'
 
 import { highlight } from '@/lib/highlight'
+import { commandVariants } from '@/lib/package-manager'
 
 import { CopyButton } from './copy-button'
+import { PackageCommand } from './package-command'
 
 /** Server component: highlighted at build time. */
 export async function Code({
@@ -14,6 +16,9 @@ export async function Code({
   lang?: string
   title?: string
 }) {
+  const commands = lang === 'bash' || lang === 'sh' ? commandVariants(code) : null
+  if (commands) return <PackageCommand commands={commands} html={await highlightVariants(commands, lang)} />
+
   const html = await highlight(code, lang)
   return (
     <figure className="code">
