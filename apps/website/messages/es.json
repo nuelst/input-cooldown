@@ -54,7 +54,8 @@
     "menu": "Menú",
     "prop": "Prop",
     "type": "Tipo",
-    "default": "Por defecto"
+    "default": "Por defecto",
+    "closeToc": "Cerrar índice"
   },
   "code": {
     "copy": "Copiar código",

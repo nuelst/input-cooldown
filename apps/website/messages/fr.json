@@ -54,7 +54,8 @@
     "menu": "Menu",
     "prop": "Prop",
     "type": "Type",
-    "default": "Par défaut"
+    "default": "Par défaut",
+    "closeToc": "Fermer la table des matières"
   },
   "code": {
     "copy": "Copier le code",

@@ -54,7 +54,8 @@
     "menu": "菜单",
     "prop": "属性",
     "type": "类型",
-    "default": "默认值"
+    "default": "默认值",
+    "closeToc": "关闭目录"
   },
   "code": {
     "copy": "复制代码",

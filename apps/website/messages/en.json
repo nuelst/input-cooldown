@@ -54,7 +54,8 @@
     "menu": "Menu",
     "prop": "Prop",
     "type": "Type",
-    "default": "Default"
+    "default": "Default",
+    "closeToc": "Close table of contents"
   },
   "code": {
     "copy": "Copy code",
