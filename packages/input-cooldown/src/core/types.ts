@@ -62,6 +62,18 @@ export interface StorageAdapter {
   remove(key: string): void
   /** Called when another store (same page) or another tab changes the key. */
   subscribe?(key: string, onChange: () => void): () => void
+  /**
+   * For async storages (e.g. AsyncStorage): true while `key` is still
+   * loading. The cooldown stays `hydrating` (and can't resend) until it
+   * returns false; call the `subscribe` listeners once loaded.
+   */
+  pending?(key: string): boolean
+}
+
+/** Whether the app is in the background, e.g. from React Native's AppState. */
+export interface VisibilitySource {
+  hidden(): boolean
+  subscribe(onChange: () => void): () => void
 }
 
 export interface CooldownOptions {
@@ -96,6 +108,12 @@ export interface CooldownOptions {
   onError?: (error: unknown) => void
   /** Clock, for tests. Default: Date.now. */
   now?: () => number
+  /**
+   * Where "the page is hidden" comes from. Default: `document.visibilityState`.
+   * While hidden, the timer only wakes up at the end. Read once, when the
+   * store is created.
+   */
+  visibility?: VisibilitySource
   /**
    * What the server read from the request cookie, from `getServerCooldown()`.
    * With it, the server HTML and the hydration render show the real status

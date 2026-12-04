@@ -89,13 +89,20 @@ Keep the API small. Add things only when a real use case asks for them.
 The core (`input-cooldown/core`) does not depend on React, so adapters stay
 thin.
 
-- [ ] **Vanilla / web component:** `<cooldown-button>`, or a documented
-  example that uses `createCooldownStore` directly. Cheapest way to reach any
-  stack. **[M]**
-- [ ] **Vue** (`input-cooldown/vue`, a composable) and **Svelte** (a store).
-  Ship them one at a time, as subpath exports or separate packages. **[M] each**
-- [ ] **Solid** and **React Native** (AsyncStorage adapter, AppState instead
-  of `visibilitychange`). **[M] each**
+- [x] **Vanilla / web component:** `<cooldown-button>` and `bindTrigger()`
+  at `input-cooldown/element`, plus a documented example that uses
+  `createCooldownStore` directly. **[M]**
+- [x] **Vue** (`input-cooldown/vue`, composables) and **Svelte**
+  (`input-cooldown/svelte`, a store with no dependency on svelte). Shipped as
+  subpath exports of the same package. **[M] each**
+- [x] **Solid** (`input-cooldown/solid`) and **React Native**
+  (`input-cooldown/native`: AsyncStorage adapter, AppState instead of
+  `visibilitychange`). The core gained a `visibility` option and
+  `StorageAdapter.pending()` for this. **[M] each**
+- [x] **Angular** (`input-cooldown/angular`, signals), added to the original
+  list. Angular 19+, see `docs/design.md` §3.11. **[M]**
+- Shared by all of them: `triggerAttributes()`, `createAnnouncer()` and
+  `initialProgress()` / `watchProgress()` in the core.
 
 ## 5. Ecosystem & adoption
 

@@ -3,8 +3,9 @@
 [![npm](https://img.shields.io/npm/v/input-cooldown)](https://www.npmjs.com/package/input-cooldown)
 [![bundle size](https://img.shields.io/bundlejs/size/input-cooldown)](https://bundlejs.com/?q=input-cooldown)
 
-Headless, drift-free **resend / cooldown** primitive for React. The companion
-to [`input-otp`](https://github.com/guilhermerodz/input-otp).
+Headless, drift-free **resend / cooldown** primitive for React, with adapters
+for Vue, Svelte, Solid, Angular, React Native and plain web components. The
+companion to [`input-otp`](https://github.com/guilhermerodz/input-otp).
 
 **Docs:** https://input-cooldown.vercel.app
 
@@ -19,7 +20,7 @@ to [`input-otp`](https://github.com/guilhermerodz/input-otp).
 - Accessible: `aria-disabled`, a live region that speaks only on status changes
 - `asChild` on the trigger, a progress hook for rings and bars, localised
   durations with `Intl`
-- React 16.14 to 19
+- React 16.14 to 19, plus [other frameworks](#other-frameworks)
 - Zero dependencies, about 2.8 kB min+brotli for the components (1.5 kB for
   the vanilla store at `input-cooldown/core`), checked by `size-limit` in CI
 
@@ -46,6 +47,24 @@ import { Cooldown } from 'input-cooldown'
 
 Or use the hook directly: `const cd = useCooldown({ storageKey, ... })`.
 Style with `[data-state="counting" | "ready" | ...]` and `[aria-disabled]`.
+
+## Other frameworks
+
+The core has no framework in it, so each adapter is a thin layer over the
+same store, in the same package:
+
+| Import | For | API |
+|---|---|---|
+| `input-cooldown/element` | no framework | `<cooldown-button>`, `bindTrigger()` |
+| `input-cooldown/vue` | Vue 3.3+ | `useCooldown()`, `useCooldownProgress()` |
+| `input-cooldown/svelte` | Svelte 4 and 5 | `cooldown()` store, `progress()` |
+| `input-cooldown/solid` | Solid 1.6+ | `createCooldown()`, `createCooldownProgress()` |
+| `input-cooldown/angular` | Angular 19+ | `injectCooldown()`, `injectCooldownProgress()` |
+| `input-cooldown/native` | React Native 0.65+, Expo | `useCooldown()`, `createAsyncStorage()`, `useCooldownAnnouncer()` |
+| `input-cooldown/core` | anything else | `createCooldownStore()` and helpers |
+
+Every framework is an optional peer dependency: install only the one you use.
+See the [docs](https://input-cooldown.vercel.app/frameworks/vanilla) for each.
 
 ## Development
 

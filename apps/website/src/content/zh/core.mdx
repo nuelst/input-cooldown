@@ -63,6 +63,8 @@ export const sessionAdapter: StorageAdapter = {
 
 每次渲染都要传入同一个适配器实例（在模块顶层定义）。新的适配器意味着新的 store。
 
+对于异步存储，添加 `pending(key)`：返回 true 期间 cooldown 保持 `hydrating`，key 加载完成后调用 `subscribe` 的监听器。[React Native](/frameworks/react-native) 的 `createAsyncStorage()` 就是这样工作的。
+
 ## 工具函数
 
 <PropsTable

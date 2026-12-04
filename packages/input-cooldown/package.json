@@ -1,7 +1,7 @@
 {
   "name": "input-cooldown",
   "version": "0.2.0",
-  "description": "Headless, drift-free resend/cooldown primitive for React. The companion to input-otp.",
+  "description": "Headless, drift-free resend/cooldown primitive for React, Vue, Svelte, Solid, Angular, React Native and web components. The companion to input-otp.",
   "license": "MIT",
   "author": "nuelst",
   "homepage": "https://input-cooldown.vercel.app",
@@ -34,7 +34,9 @@
     "solid",
     "solidjs",
     "angular",
-    "signals"
+    "signals",
+    "react-native",
+    "expo"
   ],
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -111,6 +113,16 @@
       "require": {
         "types": "./dist/angular.d.cts",
         "default": "./dist/angular.cjs"
+      }
+    },
+    "./native": {
+      "import": {
+        "types": "./dist/native.d.ts",
+        "default": "./dist/native.js"
+      },
+      "require": {
+        "types": "./dist/native.d.cts",
+        "default": "./dist/native.cjs"
       }
     },
     "./package.json": "./package.json"

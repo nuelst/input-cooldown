@@ -6,6 +6,7 @@ import type {
   CooldownSnapshot,
   PersistedCooldown,
   StartOptions,
+  VisibilitySource,
 } from './types'
 
 const DEFAULT_DURATION = 30
@@ -38,8 +39,18 @@ export interface CooldownStore {
 }
 
 const isBrowser = () => typeof window !== 'undefined'
-const isHidden = () =>
-  typeof document !== 'undefined' && document.visibilityState === 'hidden'
+
+/** The default visibility: the document's, when there is one. */
+const documentVisibility: VisibilitySource | undefined =
+  typeof document === 'undefined'
+    ? undefined
+    : {
+        hidden: () => document.visibilityState === 'hidden',
+        subscribe(onChange) {
+          document.addEventListener('visibilitychange', onChange)
+          return () => document.removeEventListener('visibilitychange', onChange)
+        },
+      }
 
 function sameSnapshot(a: CooldownSnapshot, b: CooldownSnapshot) {
   return (
@@ -73,6 +84,11 @@ export function createCooldownStore(initial: CooldownOptions): CooldownStore {
   let cleanups: (() => void)[] = []
 
   const now = () => (opts.now ?? Date.now)()
+  const visibility = opts.visibility ?? documentVisibility
+  const isHidden = () => visibility?.hidden() ?? false
+  // autoStart waits until an async storage has loaded the key.
+  let autoStartPending = Boolean(opts.autoStart)
+  const isPending = () => storage.pending?.(key) ?? false
 
   /** Reads persisted state, dropping it once it expired. */
   function read(at: number): PersistedCooldown | null {
@@ -129,8 +145,18 @@ export function createCooldownStore(initial: CooldownOptions): CooldownStore {
   }
 
   function compute(): CooldownSnapshot {
+    if (isPending()) return HYDRATING_SNAPSHOT
     const at = now()
     return build(read(at), at, true)
+  }
+
+  /** Runs autoStart once the persisted state is known. */
+  function maybeAutoStart(): boolean {
+    if (!autoStartPending || !isBrowser() || isPending()) return false
+    autoStartPending = false
+    if (read(now())) return false
+    start()
+    return true
   }
 
   // Rendered on the server and during hydration. With serverState, both use
@@ -153,6 +179,7 @@ export function createCooldownStore(initial: CooldownOptions): CooldownStore {
   }
 
   function refresh() {
+    if (maybeAutoStart()) return // start() refreshed already
     const next = compute()
     const prev = snapshot
     if (!sameSnapshot(prev, next)) {
@@ -217,14 +244,9 @@ export function createCooldownStore(initial: CooldownOptions): CooldownStore {
     listeners.add(listener)
     if (listeners.size === 1 && isBrowser()) {
       if (storage.subscribe) cleanups.push(storage.subscribe(key, refresh))
-      if (typeof document !== 'undefined') {
-        // Hidden tabs keep real time running (the server's rate limit does);
-        // we only skip renders, then catch up here.
-        document.addEventListener('visibilitychange', refresh)
-        cleanups.push(() =>
-          document.removeEventListener('visibilitychange', refresh),
-        )
-      }
+      // Hidden tabs keep real time running (the server's rate limit does);
+      // we only skip renders, then catch up here.
+      if (visibility) cleanups.push(visibility.subscribe(refresh))
     }
     refresh()
     return () => {
@@ -238,7 +260,7 @@ export function createCooldownStore(initial: CooldownOptions): CooldownStore {
     }
   }
 
-  if (opts.autoStart && isBrowser() && !read(now())) start()
+  maybeAutoStart()
 
   return {
     getSnapshot: () => snapshot,
