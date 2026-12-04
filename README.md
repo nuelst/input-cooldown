@@ -3,6 +3,8 @@
 [![npm](https://img.shields.io/npm/v/input-cooldown)](https://www.npmjs.com/package/input-cooldown)
 [![bundle size](https://img.shields.io/bundlejs/size/input-cooldown)](https://bundlejs.com/?q=input-cooldown)
 
+![The countdown keeps going after the page reloads](https://raw.githubusercontent.com/nuelst/input-cooldown/main/docs/post/reload.gif)
+
 Headless, drift-free **resend / cooldown** primitive for React, with adapters
 for Vue, Svelte, Solid, Angular, React Native and plain web components. The
 companion to [`input-otp`](https://github.com/guilhermerodz/input-otp).
