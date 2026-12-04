@@ -14,14 +14,14 @@ module.exports = [
     path: 'dist/index.js',
     import: '*',
     ignore: ['react'],
-    limit: '4.8 kB',
+    limit: '5 kB',
     modifyRolldownConfig: production,
   },
   {
     name: 'input-cooldown/core',
     path: 'dist/core.js',
     import: '*',
-    limit: '3.2 kB',
+    limit: '3.6 kB',
     modifyRolldownConfig: production,
   },
   {

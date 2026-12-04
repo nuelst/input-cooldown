@@ -1,6 +1,11 @@
 import * as React from 'react'
 
-import { formatRemaining, type CooldownStatus } from './core'
+import {
+  createAnnouncer,
+  formatRemaining,
+  triggerAttributes,
+  type AnnouncerMessages,
+} from './core'
 import { CooldownContext, useCooldownContext } from './context'
 import { Slot } from './slot'
 import { useCooldown, type CooldownApi, type UseCooldownOptions } from './use-cooldown'
@@ -74,10 +79,7 @@ export const CooldownTrigger = React.forwardRef<
   const blocked = disabled || !api.canResend
   const triggerProps = {
     ...props,
-    'aria-disabled': blocked || undefined,
-    'aria-busy': api.status === 'loading' || undefined,
-    'data-state': api.status,
-    'data-remaining': api.status === 'counting' ? api.remaining : undefined,
+    ...triggerAttributes(api, { disabled }),
     onClick: (e: React.MouseEvent<HTMLButtonElement>) => {
       onClick?.(e)
       if (e.defaultPrevented || blocked) return
@@ -134,16 +136,7 @@ CooldownValue.displayName = 'Cooldown.Value'
 
 export interface CooldownAnnouncerProps {
   /** Message per status. Return null to stay silent. */
-  messages?: Partial<
-    Record<CooldownStatus, ((api: CooldownApi) => string | null) | string | null>
-  >
-}
-
-const DEFAULT_MESSAGES: CooldownAnnouncerProps['messages'] = {
-  counting: api => `You can request a new code in ${api.remaining} seconds.`,
-  ready: 'You can request a new code now.',
-  error: 'Could not send the code. Try again.',
-  exhausted: 'No more attempts left.',
+  messages?: AnnouncerMessages<CooldownApi>
 }
 
 const visuallyHidden: React.CSSProperties = {
@@ -165,20 +158,14 @@ const visuallyHidden: React.CSSProperties = {
 export function CooldownAnnouncer({ messages }: CooldownAnnouncerProps) {
   const api = useCooldownContext()
   const [message, setMessage] = React.useState('')
-  const lastStatus = React.useRef<CooldownStatus>(api.status)
-  const merged = { ...DEFAULT_MESSAGES, ...messages }
-  const latest = React.useRef({ api, merged })
-  latest.current = { api, merged }
+  const [announce] = React.useState(() => createAnnouncer<CooldownApi>())
+  const latest = React.useRef({ api, messages })
+  latest.current = { api, messages }
 
   React.useEffect(() => {
-    const prev = lastStatus.current
-    lastStatus.current = api.status
-    if (prev === api.status || prev === 'hydrating') return
-    const { api: a, merged: m } = latest.current
-    const entry = m[api.status]
-    const text = typeof entry === 'function' ? entry(a) : entry
+    const text = announce(latest.current.api, latest.current.messages)
     if (text) setMessage(text)
-  }, [api.status])
+  }, [api.status, announce])
 
   return (
     <span role="status" aria-live="polite" style={visuallyHidden}>
