@@ -33,7 +33,8 @@
     "ssr": "SSR 与 Next.js",
     "vanilla": "原生 JS 与 Web Component",
     "vue": "Vue",
-    "svelte": "Svelte"
+    "svelte": "Svelte",
+    "solid": "Solid"
   },
   "docs": {
     "documentation": "文档",

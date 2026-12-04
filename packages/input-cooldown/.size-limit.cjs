@@ -61,4 +61,12 @@ module.exports = [
     limit: '1.8 kB',
     modifyRolldownConfig: production,
   },
+  {
+    name: 'input-cooldown/solid',
+    path: 'dist/solid.js',
+    import: '{ createCooldown }',
+    ignore: ['solid-js'],
+    limit: '1.85 kB',
+    modifyRolldownConfig: production,
+  },
 ]

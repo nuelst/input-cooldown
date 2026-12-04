@@ -33,7 +33,8 @@
     "ssr": "SSR y Next.js",
     "vanilla": "Vanilla y web component",
     "vue": "Vue",
-    "svelte": "Svelte"
+    "svelte": "Svelte",
+    "solid": "Solid"
   },
   "docs": {
     "documentation": "Documentación",
