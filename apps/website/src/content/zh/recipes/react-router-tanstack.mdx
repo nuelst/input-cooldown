@@ -1,0 +1,86 @@
+export const meta = {
+  title: 'React Router 与 TanStack Start',
+  lead: '服务器上是同样的限制，客户端是同样的按钮，只是 endpoint 不同。',
+}
+
+两个示例都使用 [Next.js 示例](/recipes/nextjs) 中的 `resendLimit`：Upstash Ratelimit，按邮箱计算，用 `reset` 作为冷却结束时间。
+
+## React Router（framework mode）
+
+resource route 是只有 `action`、没有组件的路由，就是一个普通 endpoint。它像任何 API 一样返回 429 和 `Retry-After` 头。
+
+```ts title="app/routes/api.otp.resend.ts"
+import type { Route } from './+types/api.otp.resend'
+import { resendLimit } from '~/lib/ratelimit'
+import { sendCode } from '~/lib/otp'
+
+export async function action({ request }: Route.ActionArgs) {
+  const { email } = await request.json()
+  const { success, reset } = await resendLimit.limit(`email:${email.toLowerCase()}`)
+  const retryAfter = Math.max(1, Math.ceil((reset - Date.now()) / 1000))
+
+  if (!success) {
+    return Response.json({ retryAfter }, { status: 429, headers: { 'Retry-After': String(retryAfter) } })
+  }
+  await sendCode(email)
+  return Response.json({ endsAt: reset })
+}
+```
+
+```ts title="app/routes.ts"
+route('api/otp/resend', 'routes/api.otp.resend.ts'),
+```
+
+按钮用 `fetch` 调用它，这样就能拿到状态码和响应头：
+
+```tsx
+<Cooldown.Root
+  storageKey={`otp:${email}`}
+  duration={30}
+  autoStart
+  onResend={async () => {
+    const res = await fetch('/api/otp/resend', { method: 'POST', body: JSON.stringify({ email }) })
+    if (res.status === 429) return { retryAfter: Number(res.headers.get('Retry-After')) }
+    if (!res.ok) throw new Error('Could not send the code')
+    return res.json()
+  }}
+/>
+```
+
+<Callout>
+  `useFetcher()` 也可以用，但 fetcher 只暴露 action 返回的数据，不暴露响应状态码。普通的 `fetch` 能让 429 保持可见。
+</Callout>
+
+## TanStack Start
+
+server function 返回普通对象，它本身就是 `ResendResult`。
+
+```ts title="src/server/otp.ts"
+import { createServerFn } from '@tanstack/react-start'
+import { setResponseStatus } from '@tanstack/react-start/server'
+import { resendLimit } from '~/lib/ratelimit'
+import { sendCode } from '~/lib/otp'
+
+export const resendCode = createServerFn({ method: 'POST' })
+  .validator((data: { email: string }) => data)
+  .handler(async ({ data }) => {
+    const { success, reset } = await resendLimit.limit(`email:${data.email.toLowerCase()}`)
+    if (!success) {
+      setResponseStatus(429)
+      return { endsAt: reset }
+    }
+    await sendCode(data.email)
+    return { endsAt: reset }
+  })
+```
+
+```tsx
+<Cooldown.Root
+  storageKey={`otp:${email}`}
+  duration={30}
+  autoStart
+  onResend={() => resendCode({ data: { email } })}
+/>
+```
+
+429 状态码用于日志和监控，按钮只需要 `endsAt`。

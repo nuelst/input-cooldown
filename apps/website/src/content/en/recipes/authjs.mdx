@@ -1,0 +1,73 @@
+export const meta = {
+  title: 'Auth.js',
+  lead: 'Magic links with the Resend provider. Auth.js has no limit on verification emails, so add one, and put the cooldown on the "send again" button.',
+}
+
+## The provider
+
+Email sign-in needs a database adapter. The Resend provider reads `AUTH_RESEND_KEY`.
+
+```ts title="auth.ts"
+import NextAuth from 'next-auth'
+import Resend from 'next-auth/providers/resend'
+
+export const { handlers, auth, signIn, signOut } = NextAuth({
+  adapter, // your database adapter
+  providers: [Resend({ from: 'no-reply@example.com' })],
+})
+```
+
+## A limited send
+
+Auth.js doesn't limit how often a link can be requested. The server action does it, with the `resendLimit` from the [Next.js recipe](/recipes/nextjs). With `redirect: false`, `signIn` returns instead of navigating to the "check your email" page.
+
+```ts title="app/login/actions.ts"
+'use server'
+
+import { signIn } from '@/auth'
+import { resendLimit } from '@/lib/ratelimit'
+
+export async function sendLink(email: string) {
+  const { success, reset } = await resendLimit.limit(`email:${email.toLowerCase()}`)
+  if (!success) return { endsAt: reset }
+
+  await signIn('resend', { email, redirect: false })
+  return { endsAt: reset }
+}
+```
+
+## The "send again" button
+
+Show it on your "check your email" page. The first link was just sent, so the cooldown starts on its own, and stays right if the user reloads or opens the page in another tab.
+
+```tsx title="app/login/check-email.tsx"
+'use client'
+
+import { Cooldown } from 'input-cooldown'
+import { sendLink } from './actions'
+
+export function SendAgain({ email }: { email: string }) {
+  return (
+    <Cooldown.Root
+      storageKey={`magic-link:${email}`}
+      duration={30}
+      maxAttempts={3}
+      autoStart
+      onResend={() => sendLink(email)}
+    >
+      <Cooldown.Trigger>
+        {cd =>
+          cd.status === 'counting' ? <>Send again in <Cooldown.Value /></>
+          : cd.status === 'exhausted' ? 'Check your spam folder'
+          : 'Send the link again'
+        }
+      </Cooldown.Trigger>
+      <Cooldown.Announcer />
+    </Cooldown.Root>
+  )
+}
+```
+
+<Callout>
+  A magic link is valid for 24 hours by default. A second link rarely helps if the first is stuck in spam, so `maxAttempts` keeps users from asking for five.
+</Callout>

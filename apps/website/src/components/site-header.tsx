@@ -6,6 +6,7 @@ import { site } from '@/lib/site'
 import { HeaderFrame } from './header-frame'
 import { GithubIcon } from './icons'
 import { LanguageSwitcher } from './language-switcher'
+import { Search } from './search'
 import { ThemeToggle } from './theme-toggle'
 
 const navLink = 'text-[13px] text-muted transition-colors hover:text-fg'
@@ -23,11 +24,15 @@ export function SiteHeader() {
         <Link href="/getting-started" className={navLink}>
           {t('docs')}
         </Link>
+        <Link href="/playground" className={`${navLink} max-sm:hidden`}>
+          {t('playground')}
+        </Link>
         <span className="rounded-md border border-line px-1.5 py-px font-mono text-[11px] text-faint max-sm:hidden">
           v{site.version}
         </span>
       </div>
       <nav className="flex items-center gap-1 sm:gap-2" aria-label={site.name}>
+        <Search />
         <a href={site.npm} target="_blank" rel="noreferrer" className={`${navLink} px-2 max-sm:hidden`}>
           {t('npm')}
         </a>

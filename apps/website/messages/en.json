@@ -11,7 +11,8 @@
     "theme": "Theme",
     "light": "Light",
     "dark": "Dark",
-    "system": "System"
+    "system": "System",
+    "playground": "Playground"
   },
   "footer": {
     "license": "MIT licensed. Built by <author>nuelst</author>.",
@@ -21,6 +22,7 @@
     "basics": "Basics",
     "api": "API",
     "guides": "Guides",
+    "recipes": "Recipes",
     "frameworks": "Other frameworks",
     "gettingStarted": "Getting Started",
     "howItWorks": "How it works",
@@ -36,7 +38,13 @@
     "svelte": "Svelte",
     "solid": "Solid",
     "angular": "Angular",
-    "reactNative": "React Native"
+    "reactNative": "React Native",
+    "shadcn": "shadcn/ui",
+    "nextjs": "Next.js",
+    "supabase": "Supabase",
+    "clerk": "Clerk",
+    "authjs": "Auth.js",
+    "reactRouterTanstack": "React Router & TanStack"
   },
   "docs": {
     "documentation": "Documentation",
@@ -47,11 +55,13 @@
     "menu": "Menu",
     "prop": "Prop",
     "type": "Type",
-    "default": "Default"
+    "default": "Default",
+    "closeToc": "Close table of contents"
   },
   "code": {
     "copy": "Copy code",
-    "copied": "Copied"
+    "copied": "Copied",
+    "packageManager": "Package manager"
   },
   "landing": {
     "eyebrow": "The companion to input-otp",
@@ -130,5 +140,33 @@
     "ready": "You can request a new code now.",
     "error": "Could not send the code. Try again.",
     "exhausted": "No more attempts left."
+  },
+  "search": {
+    "button": "Search docs",
+    "placeholder": "Search the docs…",
+    "empty": "No results for “{query}”",
+    "count": "{count, plural, =0 {No results} one {# result} other {# results}}"
+  },
+  "playground": {
+    "title": "Playground",
+    "lead": "Every option as a control. The preview runs a real cooldown against a fake server, and the code follows along.",
+    "options": "Options",
+    "durationHint": "Seconds between sends. A backoff list sets one value per attempt; the last one repeats.",
+    "fixed": "Fixed",
+    "backoff": "Backoff",
+    "seconds": "Seconds",
+    "steps": "Backoff steps, in seconds",
+    "maxAttemptsHint": "How many sends in total. Empty means no limit.",
+    "expiresAfterHint": "Seconds after a cooldown ends before the attempt count is forgotten.",
+    "autoStartHint": "Start counting on mount, for a page opened right after a send.",
+    "announceHint": "A polite live region that speaks status changes.",
+    "server": "Fake server",
+    "serverHint": "What the simulated API answers. 429 returns '{ retryAfter }' and the server’s number wins.",
+    "serverOk": "OK",
+    "serverError": "Error",
+    "resetOptions": "Reset options",
+    "code": "Code",
+    "reset": "Reset",
+    "attempt": "Attempt {attempt} of {max}"
   }
 }

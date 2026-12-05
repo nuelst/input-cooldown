@@ -1,3 +1,4 @@
+import { Analytics } from '@vercel/analytics/next'
 import { GeistMono } from 'geist/font/mono'
 import { GeistSans } from 'geist/font/sans'
 import type { Metadata } from 'next'
@@ -45,9 +46,14 @@ export default async function LocaleLayout({ children, params }: Props) {
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <noscript>
+          <style>{'[data-reveal]{opacity:1!important;transform:none!important;filter:none!important}'}</style>
+        </noscript>
       </head>
       <body>
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        {/* Only on Vercel: elsewhere the script route doesn't exist */}
+        {process.env.VERCEL && <Analytics />}
       </body>
     </html>
   )

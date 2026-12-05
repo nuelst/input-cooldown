@@ -109,7 +109,7 @@ function Slot({ char, isActive, hasFakeCaret }: SlotProps) {
 
 
 /** The attributes <Cooldown.Trigger> puts on the button, live. */
-function LiveAttributes({ cd }: { cd: CooldownApi }) {
+export function LiveAttributes({ cd }: { cd: CooldownApi }) {
   const attrs: [string, string | undefined][] = [
     ['data-state', cd.status],
     ['data-remaining', cd.status === 'counting' ? String(cd.remaining) : undefined],

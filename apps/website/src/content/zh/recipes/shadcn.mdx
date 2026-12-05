@@ -1,0 +1,81 @@
+export const meta = {
+  title: 'shadcn/ui',
+  lead: '一个带样式的重新发送按钮和一个完整的 OTP 验证区块，用 shadcn CLI 安装。它们使用你自己的 Button 和 InputOTP，Radix 或 Base UI 均可。',
+}
+
+## OTP 验证
+
+一个 6 位验证码输入框，下方带有重新发送按钮。cooldown 从第一次发送验证码时开始，刷新页面后依然保留。试试 `123456`。
+
+<ShadcnDemo item="otp-verification" />
+
+```bash title="Terminal"
+npx shadcn@latest add https://input-cooldown.vercel.app/r/otp-verification.json
+```
+
+这会添加 `components/otp-verification.tsx` 和 `components/ui/resend-button.tsx`，如果还没有的话，也会添加 shadcn 的 `button` 和 `input-otp`。
+
+```tsx title="app/verify/page.tsx"
+'use client'
+
+import { OtpVerification } from '@/components/otp-verification'
+
+export default function VerifyPage() {
+  return (
+    <OtpVerification
+      email="ana@example.com"
+      onVerify={async code => (await fetch('/api/otp/verify', { method: 'POST', body: code })).ok}
+      onResend={async () => {
+        const res = await fetch('/api/otp/resend', { method: 'POST' })
+        if (res.status === 429) return { retryAfter: Number(res.headers.get('Retry-After')) }
+        if (!res.ok) throw new Error('Failed')
+      }}
+    />
+  )
+}
+```
+
+<PropsTable
+  rows={[
+    { name: 'email', type: 'string', description: '显示在文本中，并作为 cooldown 的作用域：otp:${email}。' },
+    { name: 'onVerify', type: '(code) => boolean | Promise<boolean>', description: '验证码错误时返回 false 或抛出错误。' },
+    { name: 'onResend', type: '() => ResendResult', description: '发送新验证码。遇到 429 时返回 { retryAfter }。' },
+    { name: 'duration', type: 'number | number[]', default: '[30, 60, 120]', description: '两次重新发送之间的秒数，或退避列表。' },
+    { name: 'maxAttempts', type: 'number', default: '5', description: '发送这么多次后进入 exhausted。' },
+  ]}
+/>
+
+## 重新发送按钮
+
+只有按钮，用于你自己的表单。
+
+<ShadcnDemo item="resend-button" />
+
+```bash title="Terminal"
+npx shadcn@latest add https://input-cooldown.vercel.app/r/resend-button.json
+```
+
+```tsx
+import { ResendButton } from '@/components/ui/resend-button'
+
+<ResendButton storageKey={`otp:${email}`} duration={[30, 60, 120]} maxAttempts={5} onResend={resend} />
+```
+
+它接受 [useCooldown()](/use-cooldown) 的所有选项，另外还有：
+
+<PropsTable
+  rows={[
+    { name: 'labels', type: 'object', description: '每个 status 的文本：idle、counting(time)、loading、error、exhausted。' },
+    { name: 'variant', type: 'Button variant', default: "'outline'", description: '传给你的 Button。' },
+    { name: 'size', type: 'Button size', description: '传给你的 Button。' },
+    { name: 'announce', type: 'boolean', default: 'true', description: '向读屏器播报 status 变化。' },
+  ]}
+/>
+
+安装后文件归你所有：可以直接修改文本、布局或样式。
+
+## Radix 与 Base UI
+
+两个条目都适用于任意一种风格。按钮直接用 `useCooldown()` 连接，而不是 `<Cooldown.Trigger asChild>`：在 Base UI 项目中，shadcn CLI 安装文件时会改写 `asChild` 属性，结果会出现按钮嵌套按钮。
+
+在你自己的代码中，`<Cooldown.Trigger asChild>` 同样适用于 Base UI 的 Button，因为它只是克隆子元素。

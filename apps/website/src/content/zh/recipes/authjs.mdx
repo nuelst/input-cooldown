@@ -1,0 +1,73 @@
+export const meta = {
+  title: 'Auth.js',
+  lead: '使用 Resend provider 的 magic link。Auth.js 不限制验证邮件的发送频率，所以要自己加上限制，并把冷却放在“重新发送”按钮上。',
+}
+
+## Provider
+
+邮箱登录需要数据库 adapter。Resend provider 读取 `AUTH_RESEND_KEY`。
+
+```ts title="auth.ts"
+import NextAuth from 'next-auth'
+import Resend from 'next-auth/providers/resend'
+
+export const { handlers, auth, signIn, signOut } = NextAuth({
+  adapter, // your database adapter
+  providers: [Resend({ from: 'no-reply@example.com' })],
+})
+```
+
+## 受限的发送
+
+Auth.js 不限制请求链接的频率，由 server action 来限制，使用 [Next.js 示例](/recipes/nextjs) 中的 `resendLimit`。传入 `redirect: false` 时，`signIn` 会直接返回，而不是跳转到“查看邮箱”页面。
+
+```ts title="app/login/actions.ts"
+'use server'
+
+import { signIn } from '@/auth'
+import { resendLimit } from '@/lib/ratelimit'
+
+export async function sendLink(email: string) {
+  const { success, reset } = await resendLimit.limit(`email:${email.toLowerCase()}`)
+  if (!success) return { endsAt: reset }
+
+  await signIn('resend', { email, redirect: false })
+  return { endsAt: reset }
+}
+```
+
+## “重新发送”按钮
+
+把它放在“查看邮箱”页面上。第一封链接刚刚发出，所以冷却会自动开始；用户刷新或在另一个标签页打开页面时，倒计时依然准确。
+
+```tsx title="app/login/check-email.tsx"
+'use client'
+
+import { Cooldown } from 'input-cooldown'
+import { sendLink } from './actions'
+
+export function SendAgain({ email }: { email: string }) {
+  return (
+    <Cooldown.Root
+      storageKey={`magic-link:${email}`}
+      duration={30}
+      maxAttempts={3}
+      autoStart
+      onResend={() => sendLink(email)}
+    >
+      <Cooldown.Trigger>
+        {cd =>
+          cd.status === 'counting' ? <>Send again in <Cooldown.Value /></>
+          : cd.status === 'exhausted' ? 'Check your spam folder'
+          : 'Send the link again'
+        }
+      </Cooldown.Trigger>
+      <Cooldown.Announcer />
+    </Cooldown.Root>
+  )
+}
+```
+
+<Callout>
+  magic link 默认有效 24 小时。如果第一封进了垃圾邮件，再发一封也很少有用，所以用 `maxAttempts` 防止用户连续请求五次。
+</Callout>

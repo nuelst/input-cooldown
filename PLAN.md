@@ -106,30 +106,40 @@ thin.
 
 ## 5. Ecosystem & adoption
 
-- [ ] **shadcn/ui registry item:** a styled `ResendButton` that people can
-  install with the shadcn CLI. This is how input-otp spread. **[M]**
-- [ ] **Recipes in the docs:**
-  - Next.js server action that returns `retryAfter`;
-  - Supabase Auth OTP;
-  - Clerk / Auth.js;
-  - Remix / TanStack Start. **[M]**
-- [ ] **Publish the post** (draft in `POST.md`, still untracked) with a short
-  GIF of reload → the countdown keeps going. **[S]**
+- [x] **shadcn/ui registry:** `resend-button` (ui) and `otp-verification`
+  (block), served from `/r/*.json` on the docs site and built by
+  `shadcn build` before `next build`. Docs at `/recipes/shadcn`. **[M]**
+  - Works with both the Radix and the Base UI styles. The button uses
+    `useCooldown` directly instead of `Cooldown.Trigger asChild`, because the
+    shadcn CLI strips `asChild` when it installs into a Base UI project
+    (Base UI composes with `render`). In your own code, `asChild` still works
+    with either Button.
+  - No Base UI-style `render` prop on `Cooldown.Trigger` for now, to keep the
+    API small. Add it if someone asks.
+  - Registry code only uses APIs that are already on npm (0.2.0).
+- [x] **Recipes in the docs:** Next.js server actions (Upstash Ratelimit,
+  `reset` → `endsAt`), Supabase Auth, Clerk, Auth.js, and React Router &
+  TanStack Start. Each was checked against the official docs. **[M]**
+- [x] **Post:** `docs/post/post.mdx` (blog), `docs/post/thread.md` (LinkedIn
+  and X/Bluesky) and `docs/post/reload.gif`, also in the README. Publishing is
+  manual. **[S]**
 
 ## 6. Docs site
 
-- [ ] **Mobile table of contents:** a bottom sheet like the portfolio's
-  (`toc-sheet.tsx`). Today the TOC only shows from `xl` up. **[M]**
-- [ ] **Search** (⌘K) across the docs pages, per locale. **[M]**
-- [ ] **Playground page:** every option as a control, with the generated code
-  next to it. **[M]**
-- [ ] **No-JS fallback for `Reveal`:** sections are invisible until the
-  animation runs. Show them by default and only animate when JS is
-  on. **[S]**
-- [ ] **Keep demo state when switching feature tabs** (today each tab starts
-  from zero). **[S]**
-- [ ] **Analytics** (Vercel Analytics), to see which pages and languages are
-  used. **[S]**
+- [x] **Mobile table of contents:** below `xl`, a pill at the bottom shows the
+  current section and opens a bottom sheet (Base UI `Drawer`). **[M]**
+- [x] **Search** (⌘K, Ctrl+K or `/`) across the docs, per locale. The index is
+  built at build time into `/search-index/<locale>.json` and loaded on first
+  open; matching is accent-insensitive, with no search library. **[M]**
+- [x] **Playground page** (`/playground`): every option as a control, a live
+  preview against a fake server, and the generated code. **[M]**
+- [x] **No-JS fallback for `Reveal`:** a `<noscript>` style shows the sections
+  when JavaScript is off. **[S]**
+- [x] **Keep demo state when switching feature tabs:** every panel stays
+  mounted, the inactive ones are `hidden`. **[S]**
+- [x] **Analytics** (Vercel Analytics), rendered only on Vercel builds. It
+  starts collecting once Web Analytics is enabled in the Vercel project
+  (Analytics → Enable) and the site is redeployed. **[S]**
 
 ## Suggested order
 

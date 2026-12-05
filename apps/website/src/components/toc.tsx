@@ -9,7 +9,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { springs } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
-type Heading = { id: string; text: string; level: number; index: string }
+export type Heading = { id: string; text: string; level: number; index: string }
 
 /** Space under the sticky header when scrolling to a heading. */
 const SCROLL_OFFSET = 88
@@ -38,7 +38,7 @@ function numberHeadings(elements: HTMLElement[]): Heading[] {
 }
 
 /** Reads the article headings, follows the one in view and scrolls to one on click. */
-function useHeadings() {
+export function useHeadings() {
   const pathname = usePathname()
   const [headings, setHeadings] = useState<Heading[]>([])
   const [activeId, setActiveId] = useState('')
@@ -135,16 +135,20 @@ export function Toc() {
  * Headings drawn as a ruler. Rows have a fixed height, so the active bar and the
  * hover state are placed by index, without measuring the DOM.
  */
-function TocList({
+export function TocList({
   headings,
   activeId,
   onNavigate,
   className,
+  rowHeight = ROW_HEIGHT,
+  linkClassName = 'text-[13px]',
 }: {
   headings: Heading[]
   activeId: string
   onNavigate: (event: React.MouseEvent<HTMLAnchorElement>, id: string) => void
   className?: string
+  rowHeight?: number
+  linkClassName?: string
 }) {
   const [hovered, setHovered] = useState<number | null>(null)
   const listRef = useRef<HTMLUListElement>(null)
@@ -160,11 +164,11 @@ function TocList({
     mountedRef.current = true
     if (!list || activeIndex < 0 || list.scrollHeight <= list.clientHeight) return
     const delta =
-      activeIndex * ROW_HEIGHT + ROW_HEIGHT / 2 - list.scrollTop - list.clientHeight / 2
+      activeIndex * rowHeight + rowHeight / 2 - list.scrollTop - list.clientHeight / 2
     if (Math.abs(delta) > 40) {
       list.scrollBy({ top: delta, behavior: firstRun || reducedMotion() ? 'auto' : 'smooth' })
     }
-  }, [activeIndex])
+  }, [activeIndex, rowHeight])
 
   return (
     <ul ref={listRef} onPointerLeave={() => setHovered(null)} className={cn('relative', className)}>
@@ -174,7 +178,7 @@ function TocList({
           className="pointer-events-none absolute top-0 left-0 z-10 h-[1.5px] w-6 -translate-y-1/2 rounded-full bg-fg"
           initial={false}
           animate={{
-            top: activeIndex * ROW_HEIGHT + ROW_HEIGHT / 2,
+            top: activeIndex * rowHeight + rowHeight / 2,
             left: activeNested ? NESTED_OFFSET : 0,
           }}
           transition={springs.indicator}
@@ -189,7 +193,7 @@ function TocList({
           <li
             key={heading.id}
             className="relative"
-            style={{ height: ROW_HEIGHT }}
+            style={{ height: rowHeight }}
             onPointerEnter={e => {
               if (e.pointerType === 'mouse') setHovered(i)
             }}
@@ -210,7 +214,7 @@ function TocList({
               <span
                 aria-hidden
                 className="absolute top-1/2 left-0 flex flex-col justify-evenly"
-                style={{ height: ROW_HEIGHT }}
+                style={{ height: rowHeight }}
               >
                 {[0, 1, 2].map(tick => (
                   <span key={tick} className="block h-px w-2 bg-line" />
@@ -223,7 +227,8 @@ function TocList({
               aria-current={active ? 'location' : undefined}
               title={heading.text}
               className={cn(
-                'relative flex h-full items-center text-[13px] transition-colors duration-200',
+                'relative flex h-full items-center transition-colors duration-200',
+                linkClassName,
                 nested ? 'pl-[42px]' : 'pl-[30px]',
                 active || isHovered ? 'text-fg' : 'text-faint',
               )}

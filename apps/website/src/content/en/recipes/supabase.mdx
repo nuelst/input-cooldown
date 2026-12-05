@@ -1,0 +1,79 @@
+export const meta = {
+  title: 'Supabase Auth',
+  lead: 'Email codes with signInWithOtp, and a button that follows the per-user limit Supabase already enforces.',
+}
+
+## Send a code, not a link
+
+`signInWithOtp` sends a magic link by default. The email template decides: put `{{ .Token }}` in the **Magic link or OTP** template, and also in **Confirm sign up** if new users sign in this way.
+
+```ts
+const { error } = await supabase.auth.signInWithOtp({
+  email,
+  options: { shouldCreateUser: false },
+})
+```
+
+Check the code with `verifyOtp`:
+
+```ts
+const { error } = await supabase.auth.verifyOtp({ email, token: code, type: 'email' })
+```
+
+## Resend
+
+`auth.resend()` covers signup confirmation, email change and phone OTPs. For a sign-in code, call `signInWithOtp` again.
+
+By default Supabase allows one OTP per user every **60 seconds** (Authentication → Rate Limits). Use the same number as `duration`, so the button never offers a send the server will refuse.
+
+```tsx title="components/resend.tsx"
+'use client'
+
+import { Cooldown } from 'input-cooldown'
+import { isAuthApiError } from '@supabase/supabase-js'
+import { supabase } from '@/lib/supabase'
+
+const INTERVAL = 60 // keep in sync with Authentication → Rate Limits
+
+export function Resend({ email }: { email: string }) {
+  return (
+    <Cooldown.Root
+      storageKey={`otp:${email}`}
+      duration={INTERVAL}
+      autoStart
+      onResend={async () => {
+        const { error } = await supabase.auth.signInWithOtp({
+          email,
+          options: { shouldCreateUser: false },
+        })
+        if (!error) return
+        if (isAuthApiError(error) && error.status === 429) {
+          return { retryAfter: INTERVAL }
+        }
+        throw error
+      }}
+    >
+      <Cooldown.Trigger>
+        {cd => (cd.status === 'counting' ? <>Resend in <Cooldown.Value /></> : 'Resend code')}
+      </Cooldown.Trigger>
+      <Cooldown.Announcer />
+    </Cooldown.Root>
+  )
+}
+```
+
+## Rate limit errors
+
+Supabase answers **429** when a limit is hit. Identify errors by `error.code`, not by the message:
+
+| Code | Meaning |
+| --- | --- |
+| `over_email_send_rate_limit` | Too many emails to this address. |
+| `over_request_rate_limit` | Too many requests from this IP. |
+| `otp_expired` | The code has expired. Send a new one. |
+
+<Callout>
+  The 429 doesn't say how long is left, so `retryAfter: INTERVAL` is the upper bound. Any other error throws: the button shows `error` and the user can retry without losing an attempt.
+</Callout>
+
+The built-in email provider also has a project-wide limit of a few emails per hour. Set up custom SMTP before going live.

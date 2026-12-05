@@ -1,0 +1,86 @@
+export const meta = {
+  title: 'React Router et TanStack Start',
+  lead: 'La même limite côté serveur, le même bouton côté client. Seul l’endpoint change.',
+}
+
+Les deux exemples utilisent le `resendLimit` de la [recette Next.js](/recipes/nextjs) : Upstash Ratelimit, par email, avec `reset` comme fin du cooldown.
+
+## React Router (framework mode)
+
+Une resource route, une route avec une `action` et sans composant, est un endpoint normal. Elle répond 429 avec un header `Retry-After`, comme n’importe quelle API.
+
+```ts title="app/routes/api.otp.resend.ts"
+import type { Route } from './+types/api.otp.resend'
+import { resendLimit } from '~/lib/ratelimit'
+import { sendCode } from '~/lib/otp'
+
+export async function action({ request }: Route.ActionArgs) {
+  const { email } = await request.json()
+  const { success, reset } = await resendLimit.limit(`email:${email.toLowerCase()}`)
+  const retryAfter = Math.max(1, Math.ceil((reset - Date.now()) / 1000))
+
+  if (!success) {
+    return Response.json({ retryAfter }, { status: 429, headers: { 'Retry-After': String(retryAfter) } })
+  }
+  await sendCode(email)
+  return Response.json({ endsAt: reset })
+}
+```
+
+```ts title="app/routes.ts"
+route('api/otp/resend', 'routes/api.otp.resend.ts'),
+```
+
+Le bouton l’appelle avec `fetch`, qui lui donne le status et le header :
+
+```tsx
+<Cooldown.Root
+  storageKey={`otp:${email}`}
+  duration={30}
+  autoStart
+  onResend={async () => {
+    const res = await fetch('/api/otp/resend', { method: 'POST', body: JSON.stringify({ email }) })
+    if (res.status === 429) return { retryAfter: Number(res.headers.get('Retry-After')) }
+    if (!res.ok) throw new Error('Could not send the code')
+    return res.json()
+  }}
+/>
+```
+
+<Callout>
+  `useFetcher()` fonctionne aussi, mais un fetcher n’expose que les données de l’action, pas le status de la réponse. Un simple `fetch` garde le 429 visible.
+</Callout>
+
+## TanStack Start
+
+Une server function renvoie un objet simple, qui est déjà un `ResendResult`.
+
+```ts title="src/server/otp.ts"
+import { createServerFn } from '@tanstack/react-start'
+import { setResponseStatus } from '@tanstack/react-start/server'
+import { resendLimit } from '~/lib/ratelimit'
+import { sendCode } from '~/lib/otp'
+
+export const resendCode = createServerFn({ method: 'POST' })
+  .validator((data: { email: string }) => data)
+  .handler(async ({ data }) => {
+    const { success, reset } = await resendLimit.limit(`email:${data.email.toLowerCase()}`)
+    if (!success) {
+      setResponseStatus(429)
+      return { endsAt: reset }
+    }
+    await sendCode(data.email)
+    return { endsAt: reset }
+  })
+```
+
+```tsx
+<Cooldown.Root
+  storageKey={`otp:${email}`}
+  duration={30}
+  autoStart
+  onResend={() => resendCode({ data: { email } })}
+/>
+```
+
+Le status 429 sert à vos logs et à votre monitoring. Le bouton n’a besoin que de `endsAt`.
