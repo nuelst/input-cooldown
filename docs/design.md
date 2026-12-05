@@ -238,8 +238,8 @@ minimal look (Tailwind v4, motion, Geist and Geist Mono fonts):
   `messages/<code>.json` with the same keys as `en.json` and translate the MDX
   files in `src/content/<code>/`.
 
-## 6. Roadmap
+## 6. Status
 
-See [`PLAN.md`](../PLAN.md). The site is live at
-https://input-cooldown.vercel.app and the package is on npm
-(`input-cooldown`, 0.1.0).
+The site is live at https://input-cooldown.vercel.app and the package is on
+npm (`input-cooldown`). Releases are listed in
+`packages/input-cooldown/CHANGELOG.md`.
