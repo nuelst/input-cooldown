@@ -124,7 +124,7 @@ export function Toc() {
             event.preventDefault()
             navigateTo(id)
           }}
-          className="mt-4 max-h-[65vh] overflow-x-hidden overflow-y-auto"
+          className="no-scrollbar mt-4 max-h-[65vh] overflow-x-hidden overflow-y-auto"
         />
       </nav>
     </MotionConfig>

@@ -80,6 +80,13 @@
   :focus-visible { outline: 2px solid var(--border-strong); outline-offset: 2px; border-radius: 4px; }
 }
 
+/* Hide the scrollbar only where a compact scrolling surface opts in. */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
 /* ---------------------------------------------------------- demo controls */
 /* Plain classes on purpose: the demos show how to style the headless parts
    with data-state and aria-disabled. */
