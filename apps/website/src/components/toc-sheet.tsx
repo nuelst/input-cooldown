@@ -87,7 +87,7 @@ export function TocSheet() {
                 }}
                 rowHeight={40}
                 linkClassName="text-sm"
-                className="mx-5 mb-2 min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain"
+                className="no-scrollbar mx-5 mb-2 min-h-0 overflow-x-hidden overflow-y-auto overscroll-contain"
               />
             </Drawer.Content>
           </Drawer.Popup>

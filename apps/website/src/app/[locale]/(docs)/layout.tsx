@@ -8,7 +8,7 @@ import { SiteHeader } from '@/components/site-header'
 import { Toc } from '@/components/toc'
 import { TocSheet } from '@/components/toc-sheet'
 
-const sticky = 'sticky top-14 h-[calc(100dvh-3.5rem)] self-start overflow-y-auto py-10'
+const sticky = 'no-scrollbar sticky top-14 h-[calc(100dvh-3.5rem)] self-start overflow-y-auto py-10'
 
 export default function DocsLayout({ children }: { children: ReactNode }) {
   const t = useTranslations('docs')

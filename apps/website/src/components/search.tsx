@@ -140,7 +140,7 @@ export function Search() {
       >
         <SearchIcon className="size-3.5 shrink-0" aria-hidden />
         <span className="max-sm:sr-only">{t('button')}</span>
-        <kbd className="ml-auto rounded-md border border-line px-1.5 font-sans text-[11px] max-sm:hidden">
+        <kbd className="ml-auto rounded-lg border border-line px-1.5 font-sans text-[11px] max-sm:hidden">
           {mac ? '⌘' : 'Ctrl '}K
         </kbd>
       </Dialog.Trigger>
@@ -181,7 +181,7 @@ export function Search() {
             <kbd className="rounded-md border border-line px-1.5 text-[11px] text-faint">Esc</kbd>
           </div>
 
-          <ul ref={listRef} id={`${id}-list`} role="listbox" aria-label={t('button')} className="min-h-0 overflow-y-auto p-2 empty:hidden">
+          <ul ref={listRef} id={`${id}-list`} role="listbox" aria-label={t('button')} className="no-scrollbar min-h-0 overflow-y-auto p-2 empty:hidden">
             {results.map((r, i) => (
               <li
                 key={r.href}
