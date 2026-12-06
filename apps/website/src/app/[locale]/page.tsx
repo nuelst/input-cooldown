@@ -221,7 +221,7 @@ const progress = (Date.now() - startedAt) / (endsAt - startedAt)`,
 
         {/* Closing call to action */}
         <section className="px-5 pt-8 pb-24 sm:px-10">
-          <Reveal className="relative overflow-hidden rounded-3xl border border-line bg-subtle/50 px-6 py-16 text-center sm:py-20">
+          <Reveal className="relative overflow-hidden rounded-3xl px-6 py-16 text-center sm:py-20">
             <div
               aria-hidden
               className="dot-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]"

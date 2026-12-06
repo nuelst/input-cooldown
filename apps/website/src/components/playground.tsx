@@ -251,7 +251,7 @@ function TextInput({
       aria-label={label}
       placeholder={placeholder}
       inputMode={inputMode}
-      className="h-9 rounded-lg border border-line bg-bg px-3 font-mono text-[13px] text-fg outline-none placeholder:text-faint focus-visible:border-line-strong"
+      className="h-9 rounded-xl border border-line bg-bg px-3 font-mono text-[13px] text-fg outline-none placeholder:text-faint focus-visible:border-line-strong"
     />
   )
 }
