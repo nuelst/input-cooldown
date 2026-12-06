@@ -140,7 +140,7 @@ export function Search() {
       >
         <SearchIcon className="size-3.5 shrink-0" aria-hidden />
         <span className="max-sm:sr-only">{t('button')}</span>
-        <kbd className="ml-auto rounded-md border border-line px-1.5 font-sans text-[11px] max-sm:hidden">
+        <kbd className="ml-auto rounded-lg border border-line px-1.5 font-sans text-[11px] max-sm:hidden">
           {mac ? '⌘' : 'Ctrl '}K
         </kbd>
       </Dialog.Trigger>
